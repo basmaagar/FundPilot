@@ -1,0 +1,121 @@
+{
+ "program_id": "pact_maroc_pme",
+ "checked_on": "2026-12-09",
+ "channel": "Agence Maroc PME, demande en ligne via marocpme.gov.ma (page par programme, ex. marocpme.gov.ma/pact...). La presse (wafir.ma) cite ce portail pour Forsa, un autre programme; pour PACT, le kit CRI renvoie aux pages du site Maroc PME.",
+ "documents_status": "unpublished",
+ "documents": [
+  {
+   "id": "extrait_registre_commerce",
+   "name_fr": "Extrait du registre de commerce / modele J",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "attestation_fiscale",
+   "name_fr": "Attestation de regularite fiscale",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "attestation_cnss",
+   "name_fr": "Attestation de la CNSS",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "justificatif_chiffre_affaires_3_ans",
+   "name_fr": "Justificatif du chiffre d'affaires des 3 derniers exercices (condition: 200 MDH maximum)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "devis_prestataire",
+   "name_fr": "Devis / offre du cabinet ou prestataire (conseil, certification, etudes)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "business_plan_startup",
+   "name_fr": "Business plan (projets de moins d'un an)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  }
+ ],
+ "forms": [],
+ "extra_inputs_fr": [
+  "Chiffre d'affaires annuel sur les 3 derniers exercices (200 MDH maximum; projets de moins d'un an avec CA previsionnel 200 MDH maximum)",
+  "Detention du capital (filiale exclue si plus de 50% detenu par une societe de plus de 200 MDH)",
+  "Programme vise (Scale Up, Qualite, Performance, Organisation, Gestion, Transmission, Restructuration, Decarbonation/Eau) et cout de la prestation",
+  "Objectif de l'accompagnement et prestataire envisage"
+ ],
+ "steps_fr": [
+  "Choisir le programme PACT adapte sur marocpme.gov.ma.",
+  "Verifier l'eligibilite (societe, cooperative ou groupement prive marocain, CA de 200 MDH maximum).",
+  "Deposer la demande en ligne sur le portail Maroc PME avec les pieces demandees (liste a confirmer).",
+  "Etude par Maroc PME; la subvention couvre une part du cout de la prestation selon le programme (taux 50% a 90%, plafonds du kit/de la presse).",
+  "Realisation de la prestation puis remboursement de la part subventionnee (modalites non confirmees)."
+ ],
+ "ask_operator": [
+  "Liste des pieces par programme PACT (aucune liste officielle trouvee)",
+  "Formulaire ou questionnaire en ligne et ses champs",
+  "Programmes ouverts sous PACTE TPME 2026-2030 et fenetres de candidature",
+  "Passage par une banque partenaire ou un cabinet agree obligatoire?",
+  "Modalites de paiement de la subvention (avance ou remboursement)"
+ ],
+ "not_found": [
+  "Site marocpme.gov.ma: non ouvert (hors liste autorisee), aucune page PACT indexee par la recherche",
+  "Liste de pieces ou formulaire pour PACT: non trouves (kit CRI aout 2026, challenge.ma, lavieeco.com, maroc.ma sans procedure)",
+  "Forsa (wafir.ma): demande en ligne via marocpme.gov.ma mais programme different (pret d'honneur), pieces non listees",
+  "Les documents 'typical' sont l'usage courant pour une subvention de conseil et ne viennent d'aucune source PACT"
+ ],
+ "sources": [
+  {
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "title": "Kit d'accompagnement de l'entreprise, aout 2026 (section Maroc PME / PACT)",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_operator"
+  },
+  {
+   "url": "https://www.challenge.ma/pacte-tpme-8-leviers-pour-changer-dechelle-320550/",
+   "title": "Pacte TPME: 8 leviers pour changer d'echelle",
+   "publisher": "Challenge.ma",
+   "reliability": "press"
+  },
+  {
+   "url": "https://www.lavieeco.com/affaires/pacte-tpme-un-nouveau-dispositif-daccompagnement-et-de-soutien/",
+   "title": "PACTE TPME: un nouveau dispositif d'accompagnement et de soutien",
+   "publisher": "La Vie Eco",
+   "reliability": "press"
+  },
+  {
+   "url": "https://maroc.ma/fr/actualites/rabat-lancement-du-pacte-tpme-pour-dynamiser-la-croissance-et-la-transformation-des-tpme",
+   "title": "Rabat: lancement du PACTE TPME",
+   "publisher": "MAP via maroc.ma",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://wafir.ma/fr/entreprises/maroc-pme-forsa",
+   "title": "Maroc PME Forsa",
+   "publisher": "Wafir",
+   "reliability": "other"
+  }
+ ]
+}

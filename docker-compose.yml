@@ -1,0 +1,20 @@
+# n8n in Docker (the only part of FundPilot that runs in a container: the agent needs a visible browser on your PC).
+#   start:   docker compose up -d        stop:   docker compose down        logs:   docker compose logs -f n8n
+# It reuses your existing n8n data (workflows, Gmail credential, encryption key) from %USERPROFILE%\.n8n.
+# Add to .env so n8n can reach FundPilot:   FUNDPILOT_DELIVERY_PUBLIC_URL=http://host.docker.internal:8766
+#                                           FUNDPILOT_DELIVERY_HOST=0.0.0.0
+services:
+  n8n:
+    image: n8nio/n8n:latest        # Docker Hub copy of the same image (docker.n8n.io is the official registry). Once it works, pin a version (e.g. :2.50.14) so an update never surprises you
+    container_name: fundpilot-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"                    # reachable from this PC only, not from your network
+    environment:
+      - TZ=Africa/Casablanca
+      - GENERIC_TIMEZONE=Africa/Casablanca
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=false   # a Windows folder cannot carry Linux file permissions
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - "${USERPROFILE}/.n8n:/home/node/.n8n"

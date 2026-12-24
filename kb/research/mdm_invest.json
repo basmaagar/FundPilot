@@ -1,0 +1,190 @@
+{
+ "program_id": "mdm_invest",
+ "checked_on": "2026-12-09",
+ "channel": "Demande déposée exclusivement auprès de la banque de l'entreprise bénéficiaire (quel que soit le reste du financement). Le dispositif est géré par Tamwilcom ; aucune plateforme électronique ni fenêtre de dépôt trouvée.",
+ "documents_status": "partly_published",
+ "documents": [
+  {
+   "id": "preuve_statut_mre",
+   "name_fr": "Justificatif de résidence à l'étranger : carte de séjour en cours de validité, pièce d'identité étrangère ou carte consulaire",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://www.casainvest.ma/sites/default/files/MDM%20INVEST.pdf",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "preuve_retour_definitif",
+   "name_fr": "Justificatif du retour définitif au Maroc dans l'année précédant le dépôt (nature du document non précisée)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.casainvest.ma/sites/default/files/MDM%20TAMWIL.pdf",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "dossier_complet_banque",
+   "name_fr": "Dossier complet déposé à la banque (contenu non publié ; le traitement ne démarre qu'à réception du dossier complet)",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://www.casainvest.ma/sites/default/files/MDM%20TAMWIL.pdf",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "business_plan",
+   "name_fr": "Business plan / étude de projet",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.lesmre.com/fr/guides/mdm-invest-subvention-etat-mre",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "etude_marche",
+   "name_fr": "Étude de marché",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.lesmre.com/fr/guides/mdm-invest-subvention-etat-mre",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "justificatifs_depenses_investissement",
+   "name_fr": "Justificatifs des dépenses d'investissement réalisées (pour le versement après réalisation)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.lesmre.com/fr/guides/mdm-invest-subvention-etat-mre",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "cin_porteurs",
+   "name_fr": "CIN / pièce d'identité des associés",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "registre_commerce_modele_7",
+   "name_fr": "Extrait du registre de commerce (modèle 7) ou certificat négatif si société en création",
+   "required": null,
+   "applies_to": "sarl",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "statuts",
+   "name_fr": "Statuts de la société (et PV), ou projet de statuts",
+   "required": null,
+   "applies_to": "sarl",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "devis_proforma",
+   "name_fr": "Devis et factures proforma des équipements et travaux",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "previsionnels",
+   "name_fr": "Prévisionnels financiers et plan de financement (min. 20% fonds propres)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.casainvest.ma/sites/default/files/MDM%20INVEST.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "releves_bancaires",
+   "name_fr": "Relevés bancaires récents des associés/société",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  }
+ ],
+ "forms": [],
+ "extra_inputs_fr": [
+  "Montant total du projet (au moins 1 MDH) et part de fonds propres (au moins 20%)",
+  "Nature du projet : création ou extension, secteur éligible, projet non encore réalisé au dépôt",
+  "Preuve du statut MRE ou du retour définitif dans l'année",
+  "Plan de financement du solde (crédit bancaire et/ou autres apports)",
+  "Présentation du projet via l'entreprise bénéficiaire (la demande est déposée par la société, pas par la personne)"
+ ],
+ "steps_fr": [
+  "Vérifier l'éligibilité (MRE ou retour définitif dans l'année, projet d'au moins 1 MDH, secteur éligible, projet non réalisé)",
+  "Constituer le dossier (business plan, justificatifs de statut MRE, devis) avec la banque",
+  "Déposer la demande auprès de la banque, exclusivement",
+  "La banque instruit et transmet à Tamwilcom ; le traitement démarre à réception du dossier complet",
+  "Réaliser le projet ; la prime de 10% (plafond 5 MDH) est versée après réalisation, sur justificatifs"
+ ],
+ "ask_operator": [
+  "Liste officielle des pièces du dossier MDM Invest (non publiée dans les sources lues)",
+  "Formulaire ou modèle de demande de la banque / de Tamwilcom",
+  "Délai de traitement de MDM Invest (15 jours ouvrés cités seulement pour MDM Tamwil)",
+  "Banques partenaires habilitées",
+  "Nature exacte de la preuve de retour définitif",
+  "Justificatifs exigés pour le versement après réalisation",
+  "Pièces 'typical' reprises de la liste d'un dossier de crédit d'investissement BMCI, non spécifique à MDM Invest. tamwilcom.ma pages could not be opened in this session (fetch not allowed unless returned by a search; searches returned no tamwilcom.ma result). Operator-page facts rely on the existing KB entry. Écart de seuil : MDM Invest 1 MDH min ; MDM Tamwil (produit distinct) 2,5 MDH min."
+ ],
+ "not_found": [
+  "Formulaire officiel de demande MDM Invest : aucun trouvé",
+  "Checklist officielle de pièces par forme juridique : non trouvée",
+  "Plateforme électronique de dépôt : aucune trouvée",
+  "Page tamwilcom.ma non ouverte directement dans cette session"
+ ],
+ "sources": [
+  {
+   "url": "https://www.casainvest.ma/sites/default/files/MDM%20INVEST.pdf",
+   "title": "MDM Invest (fiche)",
+   "publisher": "CRI Casablanca-Settat (fiche Tamwilcom hébergée)",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://www.casainvest.ma/sites/default/files/MDM%20TAMWIL.pdf",
+   "title": "MDM Tamwil (fiche)",
+   "publisher": "CRI Casablanca-Settat (fiche Tamwilcom hébergée)",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "title": "Kit de l'accompagnement de l'Entreprise, août 2026",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://www.lesmre.com/fr/guides/mdm-invest-subvention-etat-mre",
+   "title": "MDM Invest, subvention d'État MRE",
+   "publisher": "lesmre.com",
+   "reliability": "other"
+  },
+  {
+   "url": "https://www.lesmre.com/fr/actualites/mdm-invest-et-mdm-tamwil-comment-financer-un-projet-au-maroc-en-2026",
+   "title": "MDM Invest et MDM Tamwil en 2026",
+   "publisher": "lesmre.com",
+   "reliability": "press"
+  },
+  {
+   "url": "https://www.ccme.org.ma/mdm-invest-par-ou-commencer/",
+   "title": "MDM Invest, par où commencer (interview BMCE 2016)",
+   "publisher": "CCME / Yabiladi",
+   "reliability": "press"
+  },
+  {
+   "url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "title": "Guide pratique (crédits Intelaka et dossier bancaire)",
+   "publisher": "BMCI",
+   "reliability": "partner_bank_brochure"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+# --- application
+streamlit
+numpy
+opencv-python
+matplotlib
+python-dotenv
+
+# --- identité : lecture de la CIN (au moins un moteur OCR)
+rapidocr_onnxruntime      # moteur ONNX, modèles inclus, fonctionne hors ligne
+pytesseract               # + installer le programme Tesseract (installateur Windows)
+# paddleocr paddlepaddle==3.3.1    # moteur facultatif
+# insightface onnxruntime          # reconnaissance faciale plus précise (facultatif)
+
+# --- assistant de financement
+langgraph                 # facultatif à l'exécution : sans lui, un moteur intégré exécute le même graphe
+onnxruntime               # seulement pour les embeddings locaux facultatifs (--provider local)
+tokenizers                # idem
+# Gemini est appelé en HTTPS simple : aucun paquet supplémentaire
+
+# --- coffre d'identité et passage au téléphone
+cryptography              # chiffre le coffre local (facultatif, recommandé)
+qrcode                    # QR code du passage au téléphone (facultatif : le lien est affiché aussi)
+psutil                    # choisit la carte Wi-Fi pour le lien du téléphone (facultatif)
+boto3                     # seulement pour le coffre AWS S3 (FUNDPILOT_STORE=s3)
+# moto[s3]                # seulement pour lancer storage/test_storage.py sans compte AWS
+
+# --- agent de dépôt
+playwright>=1.45          # puis : python -m playwright install chromium

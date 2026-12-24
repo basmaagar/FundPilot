@@ -1,0 +1,142 @@
+{
+ "program_id": "green_invest",
+ "checked_on": "2026-12-09",
+ "channel": "Banques partenaires (point d'entrée du prêt) ; Tamwilcom Business Center Casablanca et centres régionaux cités. La ligne KfW de 31 M EUR destinée aux TPME est en préparation (2026) : banques commerciales marocaines uniquement.",
+ "documents_status": "unpublished",
+ "documents": [
+  {
+   "id": "dossier_banque_partenaire",
+   "name_fr": "Dossier de financement déposé via une banque partenaire (contenu non publié)",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://casainvest.ma/sites/default/files/translations/Publications/Guide%20des%20Programmes%20de%20Financement%20en%20d%C3%A9carbonation.pdf",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "statuts",
+   "name_fr": "Statuts de la société",
+   "required": null,
+   "applies_to": "sarl",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "registre_commerce",
+   "name_fr": "Extrait du registre de commerce (modèle 7)",
+   "required": null,
+   "applies_to": "sarl",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "cin_dirigeants",
+   "name_fr": "CIN des dirigeants/associés",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "bilans_3_derniers",
+   "name_fr": "3 derniers bilans / états de synthèse et attestations fiscale et sociale",
+   "required": null,
+   "applies_to": "sarl",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "devis_proforma",
+   "name_fr": "Devis et factures proforma des équipements, installations et constructions",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "business_plan_plan_financement",
+   "name_fr": "Business plan et plan de financement (fonds propres >= 20%)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://casainvest.ma/sites/default/files/translations/Publications/Guide%20des%20Programmes%20de%20Financement%20en%20d%C3%A9carbonation.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "etude_technique_gain_environnemental",
+   "name_fr": "Étude technique ou audit justifiant la catégorie verte (ex. réduction >= 20% pour efficacité énergétique/dépollution)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://casainvest.ma/sites/default/files/translations/Publications/Guide%20des%20Programmes%20de%20Financement%20en%20d%C3%A9carbonation.pdf",
+   "quote": "",
+   "confidence": "typical"
+  }
+ ],
+ "forms": [],
+ "extra_inputs_fr": [
+  "Catégorie du projet : énergie renouvelable, efficacité énergétique et dépollution (réduction >= 20%), gestion des déchets, fabrication d'équipements verts",
+  "Coût du projet ; fonds propres >= 20% ; part Tamwilcom jusqu'à 40% du prêt, plafond 10 MDH à 2,5% HT ; construction <= 20% du coût",
+  "Durée jusqu'à 12 ans, différé jusqu'à 4 ans (guide CRI non daté)",
+  "Société de droit marocain viable et solvable, hors promotion immobilière et pêche",
+  "Évaluation du projet par la banque, éventuellement avec expertise"
+ ],
+ "steps_fr": [
+  "Préparer le dossier et le déposer auprès d'une banque partenaire",
+  "La banque évalue le projet, éventuellement avec expertise",
+  "Tamwilcom examine le dossier et donne son accord",
+  "La banque établit le contrat de prêt",
+  "La banque débloque les fonds"
+ ],
+ "ask_operator": [
+  "Statut exact : produit actif aujourd'hui ou ligne KfW en préparation seulement",
+  "Liste des banques partenaires habilitées",
+  "Liste officielle des pièces et formulaire",
+  "Critères d'éligibilité techniques détaillés (seuils de réduction, secteurs exclus)",
+  "Le plafond 10 MDH / 40% du kit coïncide-t-il avec la ligne KfW pour TPME",
+  "Statut : Green Invest existe encore comme produit (kit août 2026, plafond 10 MDH ; guide décarbonation : 40%, 10 MDH). Le Matin (mars et juin 2026) indique que la ligne KfW de 31 M EUR est en préparation, sans lancement confirmé. Pas de renommage trouvé. Pièces 'typical' d'après un dossier de crédit d'investissement bancaire. tamwilcom.ma pages could not be opened in this session (fetch not allowed unless returned by a search; searches returned no tamwilcom.ma result). Operator-page facts rely on the existing KB entry."
+ ],
+ "not_found": [
+  "Formulaire Green Invest : aucun trouvé",
+  "Liste officielle de pièces : non trouvée",
+  "Page Green Invest de tamwilcom.ma non ouverte directement",
+  "Appel ou fenêtre de dépôt : aucun trouvé",
+  "Aucun renommage trouvé"
+ ],
+ "sources": [
+  {
+   "url": "https://casainvest.ma/sites/default/files/translations/Publications/Guide%20des%20Programmes%20de%20Financement%20en%20d%C3%A9carbonation.pdf",
+   "title": "Guide des programmes de financement en décarbonation",
+   "publisher": "CRI Casablanca-Settat (document non daté)",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "title": "Kit de l'accompagnement de l'Entreprise, août 2026 (p.43)",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://lematin.ma/economie/transition-verte-des-tpme-31-millions-deuros-de-la-kfw-pour-tamwilcom/336726",
+   "title": "Transition verte des TPME : 31 M EUR de la KfW pour Tamwilcom (26 mars 2026)",
+   "publisher": "Le Matin",
+   "reliability": "press"
+  },
+  {
+   "url": "https://lematin.ma/economie/green-invest-tamwilcom-se-prepare-a-deployer-sa-ligne-de-credit-vert/352285",
+   "title": "Green Invest : Tamwilcom se prépare à déployer sa ligne de crédit vert (24 juin 2026)",
+   "publisher": "Le Matin",
+   "reliability": "press"
+  },
+  {
+   "url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "title": "Guide pratique (dossier bancaire d'investissement)",
+   "publisher": "BMCI",
+   "reliability": "partner_bank_brochure"
+  }
+ ]
+}

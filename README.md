@@ -1,0 +1,103 @@
+# FundPilot
+
+Assistant de financement pour les entreprises au Maroc : il **trouve le programme adapté**, **vérifie l'éligibilité** avec des règles sourcées, **vérifie l'identité** (CIN et visage, en local), **rédige le dossier en français** (documents Word) et le **dépose** sur un portail de démonstration, avec suivi par e-mail.
+
+> Les indications d'éligibilité viennent d'un vérificateur de règles et d'une base de 13 programmes aux sources datées. Elles ne constituent pas une décision officielle.
+
+## Le parcours
+
+| | Étape | Page |
+|---|---|---|
+| I | **Choix** : un programme connu, ou un objectif à financer | `app.py` (accueil), `pages/1_Programme.py`, `pages/3_Goal.py` |
+| II | **Piste** : éligibilité, raisons et sources, ou classement des pistes | idem |
+| III | **Identité** : CIN, comparaison du visage, test de présence | `pages/4_Identite.py` |
+| IV | **Dossier** : questions manquantes et documents Word | `pages/2_Assistant.py` |
+| V | **Envoi** : dépôt sur le portail et suivi | `pages/2_Assistant.py` |
+
+## Principes
+
+- **Le modèle de langage ne décide jamais** de l'éligibilité, ne calcule aucun chiffre et ne voit jamais les images d'identité.
+- **Chaque appel à un modèle a un repli déterministe** : sans clé d'API, tout fonctionne.
+- **Les données restent locales.** Les images d'identité sont de courte durée, effacées après usage, et chiffrées si le paquet `cryptography` est installé. Les traces masquent les valeurs des champs.
+- **Outils gratuits uniquement.** Docker sert uniquement à n8n.
+
+## Installation (Windows)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m playwright install chromium      # seulement pour l'agent de dépôt
+copy .env.example .env                     # puis remplissez ce dont vous avez besoin (tout est facultatif)
+streamlit run app.py
+```
+
+Lecture de la CIN : `rapidocr_onnxruntime` fonctionne sans autre installation ; Tesseract est un moteur de plus (installateur Windows).
+
+## Structure du dépôt
+
+```
+FundPilot/
+├── app.py                 accueil : deux chemins (programme connu, ou objectif)
+├── pages/                 pages Streamlit (1_Programme, 2_Assistant, 3_Goal, 4_Identite)
+├── identity/              CIN : détection, OCR, visage, poses, capture en direct
+├── kb/                    base de connaissances (13 programmes), éligibilité, assistant à objectif
+├── rag/                   recherche hybride (mots-clés + embeddings) avec citations
+├── agents/                chat LangGraph, classement, schéma du profil
+├── dossier/               génération des documents Word en français
+├── delivery/              e-mails via n8n (+ repli SMTP), accusés de réception
+├── submitter/             agent de dépôt (navigateur, politique de sécurité)
+├── storage/               coffre d'identité (local ou S3), consentement, passage au téléphone
+├── ui/                    thème, libellés, vues, services partagés
+├── portal/                portail de démonstration (fictif, statique)
+├── n8n/                   workflows n8n (voir n8n/README.md)
+├── tools/                 outils manuels : bench OCR, calibration, diagnostic
+├── static/fonts/          polices servies en local (aucun appel à Google)
+├── .streamlit/config.toml thème et options
+├── docker-compose.yml     n8n seulement
+├── .env.example           variables d'environnement (copier en .env)
+└── requirements.txt
+```
+
+## Tests
+
+Chaque module a ses tests à côté de son code. Depuis la racine :
+
+```powershell
+python -m unittest kb.test_eligibility kb.test_documents kb.test_goal kb.test_goal_page
+python -m unittest agents.test_agents agents.test_french
+python -m unittest dossier.test_dossier rag.test_rag
+python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
+python -m unittest storage.test_storage submitter.test_submitter
+python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines
+```
+
+`storage.test_storage` demande `moto[s3]` pour ses tests S3 ; les autres tests n'ont besoin ni de réseau ni de clé.
+
+## Envoi d'e-mails avec n8n
+
+n8n tourne dans Docker (`docker compose up -d`) et envoie les e-mails après votre accord explicite. Le message envoyé à n8n ne contient aucune donnée d'identité. Les workflows sont dans `n8n/` : **remplacez `REMPLACEZ_PAR_LE_SECRET_FUNDPILOT` par votre propre secret** (le même que `FUNDPILOT_N8N_SECRET`) avant de les importer. Détails dans `n8n/README.md`.
+
+## Portail de démonstration
+
+`portal/` est un faux guichet statique, publié aussi sur https://basmaagar.github.io/guichet-demo/. Rien n'y est envoyé ni stocké ; il n'imite aucun opérateur réel. La démo hébergée n'utilise que des identités synthétiques.
+
+## Outils manuels (`tools/`)
+
+```powershell
+python -m tools.bench_ocr --in data/warped --gt data/ground_truth.json    # comparer les moteurs OCR
+python -m tools.calibrate_layout                                          # dessiner les zones de la CIN
+python -m tools.doctor                                                    # vérifier S3 et n8n
+```
+
+Les modules d'identité se lancent aussi à la main, par exemple `python -m identity.face_match` ou `python -m identity.live_capture --ocr`.
+
+## Limites
+
+- Les 13 programmes sont rédigés à la main : l'information vieillit, chaque fiche porte sa date de vérification.
+- Le dépôt automatique ne vise que le portail de démonstration.
+- La reconnaissance de la CIN dépend de la qualité de la photo.
+
+## Licences
+
+Polices Cormorant Garamond et Hanken Grotesk (SIL Open Font License), dans `static/fonts/` avec leurs licences.

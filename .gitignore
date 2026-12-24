@@ -1,0 +1,23 @@
+# --- données personnelles et sorties locales (jamais versionnées)
+data/
+Selfie/
+out/
+Claude outputs/
+*.jpg
+*.jpeg
+*.png
+!docs/*.png
+layout.json
+/profile.json
+
+# --- secrets et environnement
+.env
+.streamlit/secrets.toml
+.venv/
+
+# --- caches et modèles téléchargés
+__pycache__/
+*.pyc
+.pytest_cache/
+rag/models/
+rag/index/

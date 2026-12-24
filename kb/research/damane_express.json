@@ -1,0 +1,206 @@
+{
+ "program_id": "damane_express",
+ "checked_on": "2026-12-09",
+ "channel": "Banque, société de leasing ou association conventionnée, qui prépare le dossier et le transmet à Tamwilcom (échange électronique avec le prêteur, traitement sous 48 h selon les données du programme). Un site tiers (Wafir.ma) décrit un dépôt direct en ligne sur 'Tamwilcom Online' : non confirmé par une source officielle et contradictoire avec les sources officielles.",
+ "documents_status": "unpublished",
+ "documents": [
+  {
+   "id": "business_plan",
+   "name_fr": "Business plan (ou note d'opportunité simplifiée selon un site tiers)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/entreprises/tamwilcom",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "note_opportunite",
+   "name_fr": "Note d'opportunité simplifiée (au lieu du business plan complet, selon un site tiers)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/tamwilcom-credit-pme-maroc-2026-damane-tamwin-garantie-etat",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "etats_financiers",
+   "name_fr": "États financiers / comptes annuels (2 ans suffiraient selon un site tiers; 3 ans pour le leasing selon Crédit du Maroc)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/tamwilcom-credit-pme-maroc-2026-damane-tamwin-garantie-etat",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "comptes_previsionnels",
+   "name_fr": "Comptes prévisionnels",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/entreprises/tamwilcom",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "statuts",
+   "name_fr": "Statuts de la société",
+   "required": null,
+   "applies_to": "sarl",
+   "source_url": "https://wafir.ma/fr/entreprises/tamwilcom",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "cin_dirigeant",
+   "name_fr": "CIN du dirigeant / des associés (pour l'auto-entrepreneur : CIN)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/tamwilcom-credit-pme-maroc-2026-damane-tamwin-garantie-etat",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "identifiant_fiscal",
+   "name_fr": "Identifiant fiscal (IF)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/entreprises/tamwilcom",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "ice",
+   "name_fr": "Identifiant commun de l'entreprise (ICE)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/tamwilcom-credit-pme-maroc-2026-damane-tamwin-garantie-etat",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "factures_proforma",
+   "name_fr": "Factures proforma des équipements à financer",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N6_Les_financements_dinvestissements.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "releves_bancaires_6_mois",
+   "name_fr": "Relevés bancaires des 6 derniers mois et état des engagements auprès des autres établissements (dossier leasing)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "dossier_juridique_complet",
+   "name_fr": "Dossier juridique complet : statuts, PV, modèle J récent, attestation de patente, CIN des associés et gérants (dossier leasing)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "contrats_clients",
+   "name_fr": "Contrats clients et/ou accords de partenariat (dossier leasing)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "etude_marche",
+   "name_fr": "Analyse de marché actuelle (dossier leasing)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "presentation_entreprise",
+   "name_fr": "Présentation de l'entreprise (dossier leasing)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  }
+ ],
+ "forms": [],
+ "extra_inputs_fr": [
+  "Montant du crédit, du leasing (max 1 MDH) ou du prêt d'honneur (max 300 000 DH); plafond de risque de 2 MDH par entreprise et par prêteur selon l'opérateur",
+  "Type de crédit : court terme (commission 0,5 % HT) ou moyen/long terme, leasing, prêt d'honneur (1,5 % HT forfaitaire)",
+  "Description du projet ou du besoin de trésorerie, secteur (immobilier et pêche hauturière exclus)",
+  "Indiquer si l'entreprise est promue ou dirigée majoritairement par des femmes (garantie 80 % au lieu de 75 %)",
+  "Garanties complémentaires exigées par la banque : non documentées"
+ ],
+ "steps_fr": [
+  "Choisir la banque, la société de leasing ou l'association conventionnée.",
+  "Constituer le dossier classique de demande de crédit auprès de l'établissement (liste propre à chaque établissement).",
+  "L'établissement demande la garantie Damane Express à Tamwilcom par échange électronique.",
+  "Traitement par Tamwilcom (48 heures maximum selon l'opérateur), puis décision de crédit et signature."
+ ],
+ "ask_operator": [
+  "Liste officielle des pièces du dossier (aucune publiée)",
+  "Plafond par crédit (1 MDH) ou plafond de risque (2 MDH) : conflit entre sources",
+  "Existence d'une plateforme de dépôt direct pour l'entreprise ('Tamwilcom Online' citée seulement par Wafir.ma)",
+  "Pièces propres aux auto-entrepreneurs, SARL, SA, coopératives",
+  "Fiche produit Damane Express VF FR.pdf : non lue"
+ ],
+ "not_found": [
+  "Formulaire officiel de demande de garantie Damane Express",
+  "Liste officielle de pièces sur tamwilcom.ma ou ministère des Finances (la page garantie du ministère ne mentionne même pas Damane Express)",
+  "Check-list Damane Express publiée par Attijariwafa, BCP, CIH, Crédit Agricole du Maroc ou Bank of Africa",
+  "Pages tamwilcom.ma/fr/garantie : lecture refusée par l'outil (URL non issue d'une recherche)",
+  "Liste par forme juridique"
+ ],
+ "sources": [
+  {
+   "url": "https://wafir.ma/fr/entreprises/tamwilcom",
+   "title": "Tamwilcom (fiche Wafir)",
+   "publisher": "Wafir.ma (site tiers; décrit 50-60 % et 4 MDH, en conflit avec l'opérateur: fiabilité faible)",
+   "reliability": "other"
+  },
+  {
+   "url": "https://wafir.ma/fr/guide/tamwilcom-credit-pme-maroc-2026-damane-tamwin-garantie-etat",
+   "title": "Tamwilcom crédit PME Maroc 2026 : Damane, Tamwin, garantie État",
+   "publisher": "Wafir.ma (site tiers; indique ne pas être courtier)",
+   "reliability": "other"
+  },
+  {
+   "url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N6_Les_financements_dinvestissements.pdf",
+   "title": "Notice N6 Les financements d'investissements",
+   "publisher": "Crédit du Maroc",
+   "reliability": "partner_bank_brochure"
+  },
+  {
+   "url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "title": "Notice N7 Le financement Leasing",
+   "publisher": "Crédit du Maroc",
+   "reliability": "partner_bank_brochure"
+  },
+  {
+   "url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_explicative_des_credits_entreprises.pdf",
+   "title": "Notice explicative des crédits entreprises",
+   "publisher": "Crédit du Maroc",
+   "reliability": "partner_bank_brochure"
+  },
+  {
+   "url": "https://lematin.ma/economie/tamwilcom-digitalise-le-processus-doctroi-des-financements/195727",
+   "title": "Tamwilcom digitalise le processus d'octroi des financements",
+   "publisher": "Le Matin",
+   "reliability": "press"
+  },
+  {
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "title": "Kit d'accompagnement de l'Entreprise, août 2026",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_government_portal"
+  }
+ ]
+}

@@ -1,0 +1,204 @@
+{
+ "program_id": "charte_tpme",
+ "checked_on": "2026-12-09",
+ "channel": "Depot electronique du dossier aupres du CRI de la region du projet, via la plateforme CRI-invest.ma (nom de plateforme donne par la presse, pas par un texte officiel lu).",
+ "documents_status": "partly_published",
+ "documents": [
+  {
+   "id": "extrait_statuts",
+   "name_fr": "Extrait des statuts de la societe",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html",
+   "quote": "Extrait des statuts",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "pv_organe_deliberant",
+   "name_fr": "Copie du dernier proces-verbal de l'organe deliberant (PV du conseil / assemblee)",
+   "required": null,
+   "applies_to": null,
+   "source_url": "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "attestation_fiscale",
+   "name_fr": "Attestation administrative de regularite fiscale datant de moins de 6 mois",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "attestation_cnss",
+   "name_fr": "Attestation de la CNSS",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "etats_financiers_3_ans",
+   "name_fr": "Etats de synthese des 3 derniers exercices (ou ceux etablis pour une societe de moins de 3 ans)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "pieces_identite",
+   "name_fr": "Pieces d'identification (CIN du representant / dirigeant)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://fr.le360.ma/economie/charte-de-linvestissement-le-dispositif-de-soutien-aux-tpme-desormais-operationnel_GDNGOTXTA5E5RLGHRYQJD3XFUI/",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "formulaire_declaration_investissement",
+   "name_fr": "Formulaire de declaration d'investissement",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://fr.le360.ma/economie/charte-de-linvestissement-le-dispositif-de-soutien-aux-tpme-desormais-operationnel_GDNGOTXTA5E5RLGHRYQJD3XFUI/",
+   "quote": "formulaire de déclaration d'investissement",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "business_plan",
+   "name_fr": "Business plan detaille",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://lematin.ma/economie/subventions-aux-tpme-ce-que-vous-pouvez-obtenir-comment-en-beneficier/272979/amp",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "fiche_projet",
+   "name_fr": "Fiche projet",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://lematin.ma/economie/subventions-aux-tpme-ce-que-vous-pouvez-obtenir-comment-en-beneficier/272979/amp",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "budget_previsionnel",
+   "name_fr": "Budget previsionnel",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://lematin.ma/economie/subventions-aux-tpme-ce-que-vous-pouvez-obtenir-comment-en-beneficier/272979/amp",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "plan_financement",
+   "name_fr": "Plan de financement (au moins 10% en fonds propres selon la presse)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://lematin.ma/economie/subventions-aux-tpme-ce-que-vous-pouvez-obtenir-comment-en-beneficier/272979/amp",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "justificatifs_juridiques_fiscaux",
+   "name_fr": "Documents juridiques et fiscaux / justificatifs administratifs",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://lematin.ma/economie/subventions-aux-tpme-ce-que-vous-pouvez-obtenir-comment-en-beneficier/272979/amp",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  }
+ ],
+ "forms": [
+  {
+   "name_fr": "Formulaire de declaration d'investissement (cite par la presse, non vu)",
+   "url": "",
+   "fields_summary": "Contenu non publie dans les sources ouvertes. Le decret ne contient pas le formulaire. La presse (le360) le cite parmi les pieces."
+  }
+ ],
+ "extra_inputs_fr": [
+  "Montant total du projet (entre 1 et 50 MDH selon le360 et le kit CRI) et part en fonds propres (au moins 10%)",
+  "Nombre d'emplois stables a creer (ratio d'au moins 1,5 par MDH investi, 1 pour le tourisme, selon le decret et le360)",
+  "Lieu de realisation du projet (region/province, pour la prime territoriale categorie A ou B)",
+  "Chiffre d'affaires annuel (1 a 200 MDH) ou date d'immatriculation au RC de moins de 3 ans",
+  "Activite du projet (liste des activites prioritaires pour la prime sectorielle)",
+  "Description du projet et calendrier (realisation sous 3 ans apres signature de la convention)"
+ ],
+ "steps_fr": [
+  "Verifier l'eligibilite TPME (chiffre d'affaires, montant du projet, fonds propres, ratio d'emplois).",
+  "Constituer le dossier avec les pieces fixees par arrete du Chef du gouvernement (Art. 13 du decret 2-25-342); un dossier incomplet est rejete.",
+  "Deposer le dossier par voie electronique aupres du CRI de la region du projet (plateforme CRI-invest.ma selon la presse).",
+  "Le CRI verifie la completude et l'eligibilite, calcule l'investissement primable et les primes, prepare la convention.",
+  "Selection des projets selon la date de reception dans la limite des credits (Art. 16).",
+  "Approbation du projet de convention par la CRUI, puis signature de la convention d'investissement avec l'Etat.",
+  "Realisation du projet (3 ans par defaut); versement des primes par le CRI selon les tranches et justificatifs."
+ ],
+ "ask_operator": [
+  "Liste officielle des pieces fixee par arrete du Chef du gouvernement (un des quatre arretes publies au BO du 6 novembre 2025 selon la presse)",
+  "Modele du formulaire de declaration d'investissement et son contenu",
+  "Pieces differentes selon la forme juridique (SARL, SA, auto-entrepreneur, cooperative)",
+  "Un auto-entrepreneur ou une personne physique est-il eligible (le decret vise des societes)",
+  "Delai de traitement par le CRI et la CRUI (non fixe par le decret)"
+ ],
+ "not_found": [
+  "Arrete fixant la liste des pieces: non lu (article ledesk.ma derriere un paywall, resume seulement); recherches adala/sgg sans resultat exploitable pour cet arrete",
+  "Trousse de dossier / formulaire telechargeable sur cri-invest.ma ou un CRI regional: non trouve",
+  "Delai de depot ou fenetre d'ouverture: aucun trouve (au fil de l'eau selon le decret)",
+  "Kits CRI Casablanca-Settat (decembre 2025 et aout 2026) et la Charte: aucune liste de pieces",
+  "Documents propres aux auto-entrepreneurs: non trouves"
+ ],
+ "sources": [
+  {
+   "url": "https://adala.justice.gov.ma/api/uploads/2025/09/16/Décret n° 2-25-342 du 15 hija 1446 relatif à la mise en œuvre du dispositif de soutien spécifique destiné aux très petites, petites et moyennes -1758031691265.pdf",
+   "title": "Decret n° 2-25-342 du 15 hija 1446 (dispositif de soutien aux TPME)",
+   "publisher": "Gouvernement du Maroc via adala.justice.gov.ma",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html",
+   "title": "Subventions et secteurs prioritaires: tout savoir sur le nouveau dispositif pour les TPME",
+   "publisher": "Hespress FR",
+   "reliability": "press"
+  },
+  {
+   "url": "https://fr.le360.ma/economie/charte-de-linvestissement-le-dispositif-de-soutien-aux-tpme-desormais-operationnel_GDNGOTXTA5E5RLGHRYQJD3XFUI/",
+   "title": "Charte de l'investissement: le dispositif de soutien aux TPME desormais operationnel",
+   "publisher": "Le360",
+   "reliability": "press"
+  },
+  {
+   "url": "https://lematin.ma/economie/subventions-aux-tpme-ce-que-vous-pouvez-obtenir-comment-en-beneficier/272979/amp",
+   "title": "Subventions aux TPME: ce que vous pouvez obtenir, comment en beneficier",
+   "publisher": "Le Matin",
+   "reliability": "press"
+  },
+  {
+   "url": "https://ledesk.ma/2025/11/08/quatre-arretes-parachevent-le-dispositif-de-soutien-a-linvestissement-des-tpme/",
+   "title": "Quatre arretes parachevent le dispositif de soutien a l'investissement des TPME",
+   "publisher": "Le Desk",
+   "reliability": "press"
+  },
+  {
+   "url": "https://fr.hespress.com/449448-soutien-a-linvestissement-le-maroc-renforce-son-arsenal-pour-les-tpme.html",
+   "title": "Soutien a l'investissement: le Maroc renforce son arsenal pour les TPME",
+   "publisher": "Hespress FR",
+   "reliability": "press"
+  },
+  {
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "title": "Kit d'accompagnement de l'entreprise, aout 2026",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_operator"
+  },
+  {
+   "url": "https://www.casainvest.ma/sites/default/files/Charte_Investissement_vFR.pdf",
+   "title": "Charte de l'investissement",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_operator"
+  }
+ ]
+}

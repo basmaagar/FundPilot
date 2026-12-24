@@ -1,0 +1,138 @@
+{
+ "program_id": "tahfiz_anapec",
+ "checked_on": "2026-12-09",
+ "channel": "ANAPEC: protocole Tahfiz prepare sur le portail ANAPEC, puis depot du protocole signe et cachete dans une agence ANAPEC; DGI et CNSS interviennent pour l'existence de l'entreprise et l'affiliation des salaries.",
+ "documents_status": "published",
+ "documents": [
+  {
+   "id": "cin",
+   "name_fr": "Carte d'identite nationale (du representant)",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://rabat.eregulations.org/procedure/169/125?l=ar",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "identifiant_fiscal",
+   "name_fr": "Identifiant fiscal",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://rabat.eregulations.org/procedure/169/125?l=ar",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "extrait_registre_commerce",
+   "name_fr": "Extrait du registre de commerce",
+   "required": true,
+   "applies_to": "sarl",
+   "source_url": "https://rabat.eregulations.org/procedure/169/125?l=ar",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "projet_protocole_tahfiz",
+   "name_fr": "Projet de protocole Tahfiz (rempli en ligne, signe et cachete)",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://rabat.eregulations.org/procedure/169/125?l=ar",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "contrat_insertion_idmaj",
+   "name_fr": "Contrat d'insertion IDMAJ",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://rabat.eregulations.org/procedure/169/125?l=ar",
+   "quote": "",
+   "confidence": "official"
+  },
+  {
+   "id": "copie_legalisee_contrat_travail",
+   "name_fr": "Contrat de travail (copie legalisee) a deposer avec le protocole",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://upsilon-consulting.com/tahfiz/",
+   "quote": "copie légalisée",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "preuve_immatriculation_cnss_salarie",
+   "name_fr": "Preuve d'immatriculation du salarie a la CNSS",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://upsilon-consulting.com/tahfiz/",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  }
+ ],
+ "forms": [
+  {
+   "name_fr": "Protocole TAHFIZ (a renseigner sur le portail ANAPEC)",
+   "url": "https://www.anapec.org",
+   "fields_summary": "Aucun modele telechargeable trouve. Contenu exact non vu; le recruteur le renseigne en ligne (identite de l'entreprise, salaries concernes) puis il est signe, cachete et depose en agence."
+  }
+ ],
+ "extra_inputs_fr": [
+  "Date de creation de l'entreprise/association/cooperative (fenetre d'eligibilite a confirmer)",
+  "Nombre de salaries (jusqu'a 5 beneficiaires de l'exoneration; 10 salaries maximum selon le kit CRI)",
+  "Identite et salaire brut mensuel des salaries recrutes en CDI (plafond 10 000 DH)",
+  "Date de recrutement et date de debut d'activite (embauche dans les 24 mois)",
+  "Numero d'affiliation CNSS de l'employeur"
+ ],
+ "steps_fr": [
+  "Declarer l'existence de l'entreprise ou de l'association aupres de la DGI.",
+  "Inscrire le salarie sur le portail ANAPEC.",
+  "Renseigner le protocole Tahfiz sur le portail ANAPEC (etape 1 de la procedure officielle).",
+  "Immatriculer le salarie a la CNSS.",
+  "Deposer le protocole signe et cachete avec les pieces dans une agence ANAPEC (etape 2).",
+  "Obtenir le protocole signe par l'ANAPEC (etape 3; duree annoncee 1 a 2 jours, gratuit).",
+  "Verser les cotisations a la CNSS, attendre l'ouverture des droits, puis declarer la liste finale des salaries beneficiaires."
+ ],
+ "ask_operator": [
+  "Fenetre de creation: 2015-2019 (page ANAPEC eregulations FR), 2015-2022 (procedure eregulations 169/125) ou 2015-2026 (kit CRI 2026 et presse sur la LF 2023); prolongation au-dela du 31/12/2026?",
+  "Le contrat IDMAJ est-il exige pour tout recrutement Tahfiz ou seulement pour certains cas, et le CDI est-il aussi accepte?",
+  "Pieces exactes actuelles et modele du protocole",
+  "Les pieces varient-elles selon la forme (association, cooperative, SARL)?"
+ ],
+ "not_found": [
+  "Texte legal (Code general des impots) sur la fenetre de creation: non lu",
+  "Modele telechargeable du protocole Tahfiz sur anapec.org: non trouve (site non ouvert)",
+  "PLF 2027 (Le Matin): aucune mention de Tahfiz ni de prolongation de l'exoneration IR",
+  "Les pages eregulations sont des copies d'archive statiques; leur actualite n'est pas confirmee"
+ ],
+ "sources": [
+  {
+   "url": "https://rabat.eregulations.org/procedure/169/125?l=ar",
+   "title": "Procedure Protocole TAHFIZ (ANAPEC)",
+   "publisher": "Portail eRegulations Maroc",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://rabat.eregulations.org/menu/163?l=fr",
+   "title": "ANAPEC: procedures (Tahfiz)",
+   "publisher": "Portail eRegulations Maroc",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://upsilon-consulting.com/tahfiz/",
+   "title": "TAHFIZ: Incitation au recrutement au Maroc",
+   "publisher": "Upsilon Consulting",
+   "reliability": "other"
+  },
+  {
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "title": "Kit d'accompagnement de l'entreprise, aout 2026",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_operator"
+  },
+  {
+   "url": "https://lematin.ma/economie/emploi-le-plf-2027-mise-sur-les-primes-a-lembauche-et-la-formation/372038/amp",
+   "title": "Emploi: le PLF 2027 mise sur les primes a l'embauche",
+   "publisher": "Le Matin",
+   "reliability": "press"
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+{
+ "program_id": "tech_start",
+ "checked_on": "2026-12-09",
+ "channel": "Structures d'accompagnement partenaires (SAP) labellisées par Tamwilcom (idéation, incubation, pré-accélération) ; Tamwilcom Business Center Casablanca cité par le kit CRI. Chaque SAP publie ses propres appels (ex. R&D Maroc par e-mail, Enactus par formulaire en ligne).",
+ "documents_status": "partly_published",
+ "documents": [
+  {
+   "id": "annexe_1_infos_startup_equipe",
+   "name_fr": "Annexe 1 : informations générales sur la startup, formation et expérience de l'équipe",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "annexe_2_presentation_projet",
+   "name_fr": "Annexe 2 : présentation du projet (3 à 10 pages) avec avancement et besoins de financement",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "annexe_3_declaration_honneur",
+   "name_fr": "Annexe 3 : déclaration sur l'honneur signée par le dirigeant",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "cv_equipe",
+   "name_fr": "CV des porteurs de projet (dirigeant et associés)",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "cin_membres_equipe",
+   "name_fr": "Copie de la CIN de chaque membre de l'équipe",
+   "required": true,
+   "applies_to": "all",
+   "source_url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "registre_commerce_formule_7",
+   "name_fr": "Extrait du registre de commerce (formule 7)",
+   "required": true,
+   "applies_to": "sarl",
+   "source_url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "statuts",
+   "name_fr": "Statuts de la société",
+   "required": true,
+   "applies_to": "sarl",
+   "source_url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "preuve_poc",
+   "name_fr": "Preuve de validation du POC (démo, rapport, lettres de pilote)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "preuve_brevet",
+   "name_fr": "Preuve du brevet (pour le plafond de 400 000 MAD)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://fr.le360.ma/economie/financement-des-startups-innovantes-tamwilcom-devoile-la-liste-des-structures-daccompagnement_YRW5EH374RBLRMAGLI72UPJDFA/",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "budget_programme_mvp",
+   "name_fr": "Budget détaillé du programme d'investissement MVP (devis, répartition 80/20)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "quote": "",
+   "confidence": "typical"
+  }
+ ],
+ "forms": [
+  {
+   "name_fr": "Dossier de candidature R&D Maroc 60 startups (Annexes 1 à 3), appel 2024 clos",
+   "url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "fields_summary": "Annexe 1 informations startup et équipe avec CV ; Annexe 2 présentation du projet (3 à 10 pages), avancement, besoins de financement ; Annexe 3 déclaration sur l'honneur. Envoi par e-mail à la SAP."
+  },
+  {
+   "name_fr": "Formulaire en ligne Enactus Level Up Idéation (appel clos le 30 mars 2026, segment idéation, non Tech Start)",
+   "url": "https://lematin.ma/economie/enactus-morocco-et-tamwilcom-lancent-un-nouvel-appel-a-projets/329179",
+   "fields_summary": "Formulaire en ligne en arabe, français ou anglais ; évaluation sur critères humains, technologiques, financiers et commerciaux. Champs non publiés."
+  }
+ ],
+ "extra_inputs_fr": [
+  "Preuve de POC validé et description du prototype/MVP à développer",
+  "Budget du programme d'investissement : subvention jusqu'à 80%, plafond 200 000 MAD (400 000 MAD avec brevet)",
+  "Engagement de financer au moins 20% sur fonds propres avant décaissement",
+  "Dépenses éligibles : prestations techniques, propriété intellectuelle, personnel, hébergement, marketing (selon KB)",
+  "Entreprise de droit marocain, immatriculée depuis 5 ans au plus, fondateurs résidant au Maroc (critères des appels SAP 2024)",
+  "Secteur d'innovation (AgriTech, HealthTech, CleanTech, Industrie 4.0, EdTech, cybersécurité, fintech selon l'appel R&D Maroc)"
+ ],
+ "steps_fr": [
+  "Identifier une SAP labellisée Tamwilcom (liste 2024 : Enactus, Incubooster, Univers Startup, EIC, Cluster CE3M, Cluster EnR, EBF, R&D Maroc, Réseau Entreprendre Maroc, Startup Maroc, Impact Lab, SB3S)",
+  "Répondre à l'appel à candidatures de la SAP (e-mail ou formulaire en ligne) avant la clôture",
+  "Sélection, pitch devant le comité de la SAP, puis accompagnement/incubation",
+  "Préparation du dossier de financement avec la SAP et passage devant le comité de financement",
+  "Décision et versement de la subvention (modalités non publiées)"
+ ],
+ "ask_operator": [
+  "Liste officielle des SAP actuellement labellisées en 2026 et appels ouverts",
+  "Liste officielle des pièces du dossier de financement Tech Start (après sélection par la SAP)",
+  "Définition officielle de 'startup' et preuve de POC acceptée",
+  "Modalités de décaissement et justificatifs de dépenses",
+  "Une SAP peut-elle se saisir directement ou faut-il passer par Tamwilcom Business Center",
+  "Lien avec Innov Start / Innov Idea / Innov Dev (anciennes appellations)",
+  "Statut : Tech Start toujours listé dans le kit CRI d'août 2026 (subvention 200 000 DH / 400 000 DH avec brevet), aucun renommage trouvé. Liste de pièces issue d'un appel SAP 2024 (R&D Maroc) ; chaque SAP peut demander autre chose. tamwilcom.ma pages could not be opened in this session (fetch not allowed unless returned by a search; searches returned no tamwilcom.ma result). Operator-page facts rely on the existing KB entry."
+ ],
+ "not_found": [
+  "Formulaire Tech Start de Tamwilcom : aucun trouvé",
+  "Liste officielle de pièces Tech Start : non trouvée",
+  "Plateforme électronique nationale : aucune trouvée",
+  "Pages tamwilcom.ma non ouvertes directement dans cette session",
+  "Fenêtre de dépôt nationale : aucune (calendrier propre à chaque SAP)",
+  "Appel Réseau Entreprendre MY MVP 2024 (clôturé 24 sept. 2024) : liste de pièces non publiée dans l'article"
+ ],
+ "sources": [
+  {
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "title": "Kit de l'accompagnement de l'Entreprise, août 2026 (p.36)",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "title": "Règlement de l'appel à projets R&D Maroc 60 startups (2024)",
+   "publisher": "R&D Maroc",
+   "reliability": "other"
+  },
+  {
+   "url": "https://fr.le360.ma/economie/financement-des-startups-innovantes-tamwilcom-devoile-la-liste-des-structures-daccompagnement_YRW5EH374RBLRMAGLI72UPJDFA/",
+   "title": "Tamwilcom dévoile la liste des structures d'accompagnement partenaires (8 janv. 2024)",
+   "publisher": "Le360",
+   "reliability": "press"
+  },
+  {
+   "url": "https://lematin.ma/economie/reseau-entreprendre-maroc-accompagne-les-startups-innovantes/240876",
+   "title": "Réseau Entreprendre Maroc accompagne les startups innovantes (MY MVP)",
+   "publisher": "Le Matin",
+   "reliability": "press"
+  },
+  {
+   "url": "https://fnh.ma/article/actualite-entreprises/r-d-maroc-fonds-innov-invest",
+   "title": "R&D Maroc : Fonds Innov Invest",
+   "publisher": "Finances News Hebdo",
+   "reliability": "press"
+  },
+  {
+   "url": "https://lematin.ma/economie/enactus-morocco-et-tamwilcom-lancent-un-nouvel-appel-a-projets/329179",
+   "title": "Enactus Morocco et Tamwilcom lancent un nouvel appel à projets (2026)",
+   "publisher": "Le Matin",
+   "reliability": "press"
+  },
+  {
+   "url": "https://fnh.ma/article/actualite-entreprises/tamwilcom-startup",
+   "title": "Lancement du Fonds Innov Invest 2 (appel aux SAP)",
+   "publisher": "Finances News Hebdo",
+   "reliability": "press"
+  }
+ ]
+}

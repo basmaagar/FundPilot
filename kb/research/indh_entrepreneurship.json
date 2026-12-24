@@ -1,0 +1,112 @@
+{
+ "program_id": "indh_entrepreneurship",
+ "checked_on": "2026-12-09",
+ "channel": "Division de l'action sociale de la province ou prefecture; appels a projets locaux. Exemple Agadir Ida-Outanane (2026): formulaires sur agadir-indh.gov.ma ou a la division action sociale, depot au bureau d'ordre de la prefecture.",
+ "documents_status": "unpublished",
+ "documents": [
+  {
+   "id": "cin",
+   "name_fr": "Copie de la CIN du porteur de projet",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "fiche_projet_business_plan",
+   "name_fr": "Fiche projet / business plan simplifie avec budget",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "devis_proforma",
+   "name_fr": "Devis ou factures pro forma des equipements",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "statuts_pv_cooperative",
+   "name_fr": "Statuts, PV et liste des membres (cooperatives)",
+   "required": null,
+   "applies_to": "cooperative",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "attestation_cnss_cooperative",
+   "name_fr": "Preuve d'un salarie declare a la CNSS (exigee par l'appel d'Agadir pour les cooperatives)",
+   "required": null,
+   "applies_to": "cooperative",
+   "source_url": "https://www.maroc.ma/fr/actualites/agadir-appel-projets-relatif-lamelioration-des-revenus-et-linclusion-economique-des-jeunes",
+   "quote": "employee registered with the CNSS",
+   "confidence": "partner_or_secondary"
+  }
+ ],
+ "forms": [
+  {
+   "name_fr": "Formulaires de candidature de l'appel a projets local (exemple Agadir Ida-Outanane)",
+   "url": "agadir-indh.gov.ma",
+   "fields_summary": "Cite par maroc.ma (agence de presse); page non ouverte, contenu non vu. Les formulaires sont locaux et varient selon la prefecture/province; aucun modele national trouve."
+  }
+ ],
+ "extra_inputs_fr": [
+  "Age du porteur (18 a 45 ans selon kit CRI; 18 a 35 dans l'appel d'Agadir)",
+  "Situation: sans emploi remunere, non scolarise, sans aide publique anterieure, entite creee depuis moins de 12 mois (kit CRI)",
+  "Cout total du projet et apport personnel (au moins 10% pour la ligne a 90%)",
+  "Secteur et description de l'activite generatrice de revenus; emplois attendus",
+  "Pour les cooperatives: au moins 5 membres dont 50% de femmes (appel d'Agadir)"
+ ],
+ "steps_fr": [
+  "Se renseigner aupres de la division de l'action sociale ou de la plateforme jeunesse locale sur l'appel a projets ouvert.",
+  "Retirer ou telecharger les formulaires de candidature de l'appel.",
+  "Se faire accompagner pour preparer le projet (coaching avant creation selon le kit CRI).",
+  "Deposer le dossier complet au bureau d'ordre de la prefecture/province avant la date limite de l'appel.",
+  "Etude et evaluation par le comite provincial/prefectoral (CPDH); signature d'une convention puis deblocage lie a la realisation."
+ ],
+ "ask_operator": [
+  "Liste des pieces exigee par la division de l'action sociale de votre province",
+  "Appel a projets ouvert actuellement et date limite",
+  "Plafond et taux applicables (100 000 DH/90% selon le kit 2026, 200 000 DH pour l'economie sociale, ancien 300 000 DH/60%)",
+  "Auto-entrepreneur: eligible et avec quelles pieces (carte auto-entrepreneur)"
+ ],
+ "not_found": [
+  "Liste officielle de pieces sur indh.ma: non trouvee (site non ouvert, non autorise par la recherche)",
+  "Formulaire national de demande: aucun; formulaires locaux seulement",
+  "Liste de pieces dans les appels d'Agadir et de Taroudant: absente des articles",
+  "Page de Taounate (SNRT): non ouverte, erreur"
+ ],
+ "sources": [
+  {
+   "url": "https://www.maroc.ma/fr/actualites/agadir-appel-projets-relatif-lamelioration-des-revenus-et-linclusion-economique-des-jeunes",
+   "title": "Agadir: appel a projets relatif a l'amelioration des revenus et l'inclusion economique des jeunes",
+   "publisher": "MAP via maroc.ma",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://www.maroc.ma/index%2ephp/fr/actualites/taroudant-appel-projets-pour-lamelioration-des-revenus-et-linclusion-economique-des-jeunes",
+   "title": "Taroudant: appel a projets pour l'amelioration des revenus",
+   "publisher": "MAP via maroc.ma",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "title": "Kit d'accompagnement de l'entreprise, aout 2026",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_operator"
+  },
+  {
+   "url": "https://www.casainvest.ma/sites/default/files/Kit%20de%20l%E2%80%99accompagnement%20de%20l%E2%80%99Entreprise-decembre-2025%20(3).pdf",
+   "title": "Kit d'accompagnement de l'entreprise, decembre 2025",
+   "publisher": "CRI Casablanca-Settat",
+   "reliability": "official_operator"
+  }
+ ]
+}

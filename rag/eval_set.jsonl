@@ -1,0 +1,57 @@
+{"q": "What is the maximum bank credit guaranteed by Intelaka?", "gold": ["intelaka::terms"]}
+{"q": "Quel est le taux de garantie Intelaka pour les femmes ?", "gold": ["intelaka::terms", "intelaka::eligibility"]}
+{"q": "Which documents do I need for an Intelaka loan?", "gold": ["intelaka::documents"]}
+{"q": "Is real estate promotion eligible for Intelaka?", "gold": ["intelaka::eligibility"]}
+{"q": "What turnover limit applies to Intelaka?", "gold": ["intelaka::eligibility"]}
+{"q": "Bank guarantee for a young self-employed person starting a business", "gold": ["intelaka::overview"]}
+{"q": "How much does Damane Express guarantee?", "gold": ["damane_express::terms"]}
+{"q": "Leasing or credit up to 1 MDH for working capital", "gold": ["damane_express::terms", "damane_express::overview"]}
+{"q": "Why do sources disagree on the Damane Express guarantee rate?", "gold": ["damane_express::caveats"]}
+{"q": "Where do I submit a Damane Express application?", "gold": ["damane_express::how_to_apply"]}
+{"q": "Financement pour une entreprise dirigée par une femme avec cofinancement de 40%", "gold": ["ilayki_invest::terms", "ilayki_invest::overview"]}
+{"q": "Ilayki Invest interest rate and duration", "gold": ["ilayki_invest::terms"]}
+{"q": "How long does Ilayki Invest take to process a file?", "gold": ["ilayki_invest::how_to_apply"]}
+{"q": "Which sectors does Ilayki Invest cover?", "gold": ["ilayki_invest::eligibility"]}
+{"q": "Maximum INDH grant for young entrepreneurs", "gold": ["indh_entrepreneurship::terms"]}
+{"q": "What is the INDH age limit?", "gold": ["indh_entrepreneurship::eligibility"]}
+{"q": "Who gets priority in INDH entrepreneurship support?", "gold": ["indh_entrepreneurship::eligibility"]}
+{"q": "Where do I apply for INDH funding?", "gold": ["indh_entrepreneurship::how_to_apply"]}
+{"q": "INDH ceiling 100,000 DH versus 300,000 DH, which is right?", "gold": ["indh_entrepreneurship::caveats"]}
+{"q": "Grant for rural women starting a cooperative", "gold": ["indh_entrepreneurship::eligibility", "indh_entrepreneurship::overview"]}
+{"q": "Tech Start grant amount if I have a patent", "gold": ["tech_start::terms"]}
+{"q": "Do I need a validated proof of concept for Tech Start?", "gold": ["tech_start::eligibility"]}
+{"q": "Subvention pour startup innovante couvrant 80% des coûts", "gold": ["tech_start::terms", "tech_boost::terms"]}
+{"q": "Interest-free honour loan for a startup reaching product-market fit", "gold": ["tech_boost::overview", "tech_boost::terms"]}
+{"q": "Tech Boost maximum loan for breakthrough innovation", "gold": ["tech_boost::terms"]}
+{"q": "Financing for Moroccans living abroad who want to create a company", "gold": ["mdm_invest::overview"]}
+{"q": "MDM Invest equity requirement", "gold": ["mdm_invest::eligibility", "mdm_invest::terms"]}
+{"q": "Subsidy covering consulting and diagnostic costs for a company", "gold": ["pact_maroc_pme::overview"]}
+{"q": "PACT Scale Up subsidy cap", "gold": ["pact_maroc_pme::terms"]}
+{"q": "PACT programmes eligible firm turnover 200 MDH", "gold": ["pact_maroc_pme::eligibility"]}
+{"q": "Income tax exemption for hiring with ANAPEC", "gold": ["tahfiz_anapec::terms", "tahfiz_anapec::overview"]}
+{"q": "Until when must the company be created to benefit from Tahfiz?", "gold": ["tahfiz_anapec::eligibility", "tahfiz_anapec::how_to_apply", "tahfiz_anapec::caveats"]}
+{"q": "Tahfiz CNSS registration and maximum number of employees", "gold": ["tahfiz_anapec::eligibility"]}
+{"q": "Investment premium percentage for creating stable jobs", "gold": ["charte_tpme::terms"]}
+{"q": "Territorial premium for category A and B provinces", "gold": ["charte_tpme::terms"]}
+{"q": "Documents required for the investment charter premium", "gold": ["charte_tpme::documents"]}
+{"q": "How do I apply to the regional investment centre for premiums?", "gold": ["charte_tpme::how_to_apply"]}
+{"q": "Minimum investment and own funds for the TPME scheme", "gold": ["charte_tpme::eligibility"]}
+{"q": "Is the jobs ratio 1 or 1.5 per million invested?", "gold": ["charte_tpme::caveats", "charte_tpme::eligibility"]}
+{"q": "Which priority sectors get the 10% premium?", "gold": ["charte_tpme::terms"]}
+{"q": "Tamwilcom phone number", "gold": ["intelaka::how_to_apply", "damane_express::how_to_apply", "ilayki_invest::how_to_apply", "tech_start::how_to_apply", "tech_boost::how_to_apply", "mdm_invest::how_to_apply"]}
+{"q": "Is MDM Invest a loan or a grant?", "gold": ["mdm_invest::terms", "mdm_invest::overview", "mdm_invest::caveats"]}
+{"q": "MDM Invest 10% of the project capped at 5 MDH", "gold": ["mdm_invest::terms"]}
+{"q": "Damane Express commission and processing time", "gold": ["damane_express::terms"]}
+{"q": "Quel est le plafond de risque de Damane Express par entreprise et par banque ?", "gold": ["damane_express::terms"]}
+{"q": "Is the Intelaka guarantee free of charge?", "gold": ["intelaka::terms"]}
+{"q": "Honour loans covered by Intelaka up to 300,000 DH", "gold": ["intelaka::terms"]}
+{"q": "Which provinces get the 15% territorial premium?", "gold": ["charte_tpme::terms", "charte_tpme::eligibility"]}
+{"q": "How many stable jobs per million MAD does the TPME decree require?", "gold": ["charte_tpme::eligibility"]}
+{"q": "Maximum share of capital held by a large company for the TPME premium", "gold": ["charte_tpme::eligibility"]}
+{"q": "Can the investment premiums be combined and up to what percentage?", "gold": ["charte_tpme::terms"]}
+{"q": "How many employees can benefit from Tahfiz?", "gold": ["tahfiz_anapec::terms", "tahfiz_anapec::overview"]}
+{"q": "Is Ilayki Invest still available or was it replaced by Tamwil Moumtaz?", "gold": ["ilayki_invest::caveats"]}
+{"q": "Which Tamwilcom programmes have not been confirmed on the official page?", "gold": ["ilayki_invest::caveats", "tech_boost::caveats", "pact_maroc_pme::caveats"]}
+{"q": "PACTE TPME plan launched in 2026 four axes", "gold": ["pact_maroc_pme::overview", "pact_maroc_pme::caveats"]}
+{"q": "Which expenses does Tech Start finance?", "gold": ["tech_start::terms"]}
+{"q": "Who must I go through to apply for Tech Start?", "gold": ["tech_start::how_to_apply", "tech_start::terms"]}

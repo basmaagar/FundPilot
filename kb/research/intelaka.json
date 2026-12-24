@@ -1,0 +1,202 @@
+{
+ "program_id": "intelaka",
+ "checked_on": "2026-12-09",
+ "channel": "Banque partenaire (12 établissements sous convention selon un article secondaire); la banque prépare le dossier et le transmet à Tamwilcom par échange électronique. Pas de dépôt direct par le demandeur documenté par une source officielle.",
+ "documents_status": "unpublished",
+ "documents": [
+  {
+   "id": "cin_promoteur",
+   "name_fr": "Carte d'identité nationale (CIN) du promoteur",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "cv_promoteur",
+   "name_fr": "CV professionnel du promoteur",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "justificatif_experience",
+   "name_fr": "Diplômes ou attestations justifiant l'expérience (demandé par certaines banques)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://lematin.ma/express/2022/programme-intelaka-cri-musclent-offre-accompagnement/381609.html",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "certificat_residence",
+   "name_fr": "Certificat de résidence délivré par la commune",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "statuts",
+   "name_fr": "Statuts de la société",
+   "required": null,
+   "applies_to": "sarl",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "registre_commerce",
+   "name_fr": "Registre de commerce (RC)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.upsilon-consulting.com/2021/03/programme-intilaka/",
+   "quote": "CIN, registre de commerce, étude de faisabilité",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "identifiant_fiscal",
+   "name_fr": "Identifiant fiscal (IF)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "ice",
+   "name_fr": "Identifiant commun de l'entreprise (ICE)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "business_plan",
+   "name_fr": "Business plan détaillé (10 à 15 pages, plan financier sur 5 ans)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "etude_faisabilite",
+   "name_fr": "Étude de faisabilité",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.upsilon-consulting.com/2021/03/programme-intilaka/",
+   "quote": "étude de faisabilité",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "devis_fournisseurs",
+   "name_fr": "Devis fournisseurs des équipements à financer",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "bail_ou_titre_propriete",
+   "name_fr": "Contrat de bail commercial ou titre de propriété du local (certaines banques demandent le bail du foncier support du projet)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://lematin.ma/express/2022/programme-intelaka-cri-musclent-offre-accompagnement/381609.html",
+   "quote": "contrat de bail du foncier support du projet",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "releves_bancaires_apport",
+   "name_fr": "Relevés bancaires sur 6 mois justifiant l'apport personnel",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "attestation_absence_incident_tamwilcom",
+   "name_fr": "Attestation Tamwilcom d'absence d'incident de paiement",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  }
+ ],
+ "forms": [],
+ "extra_inputs_fr": [
+  "Montant du crédit demandé (plafond de risque 1,2 MDH par entreprise) et éventuel prêt d'honneur (max 300 000 DH)",
+  "Description du projet, secteur (immobilier et pêche hauturière exclus), date de création de l'entreprise (moins de 5 ans) et chiffre d'affaires HT (10 MDH max)",
+  "Apport personnel : certaines banques en région exigent 10 % à 30 % du programme d'investissement (presse, 2022)",
+  "Garanties : la garantie Tamwilcom est gratuite; la banque peut demander d'autres sûretés, non documentées",
+  "Indiquer si l'entreprise est dirigée par une femme ou promue par un MRE (taux 85 %)"
+ ],
+ "steps_fr": [
+  "Vérifier l'éligibilité (chiffre d'affaires HT <= 10 MDH, entreprise de moins de 5 ans, secteur non exclu).",
+  "Préparer le business plan (les CRI et Maroc PME peuvent aider gratuitement, selon une source secondaire).",
+  "Choisir une banque partenaire et constituer le dossier avec les pièces justificatives demandées par la banque.",
+  "Déposer la demande de crédit auprès de la banque; elle demande la garantie Damane Intelak à Tamwilcom par échange électronique.",
+  "Décision de la banque puis signature de la convention et déblocage (délais de 30 à 60 jours annoncés par une source secondaire non officielle)."
+ ],
+ "ask_operator": [
+  "Liste officielle des pièces du dossier (aucune publiée par Tamwilcom; les fiches produit 2026 n'en listent pas)",
+  "Existence d'un formulaire de demande de garantie côté Tamwilcom (probablement échangé banque-Tamwilcom uniquement)",
+  "Pièces propres aux auto-entrepreneurs et aux coopératives",
+  "Taux d'intérêt réel et apport personnel exigés par la banque choisie",
+  "Délai réel de traitement (30 à 60 jours selon un site tiers)"
+ ],
+ "not_found": [
+  "Formulaire ou modèle de demande officiel publié par Tamwilcom pour Damane Intelak",
+  "Liste de pièces officielle (Tamwilcom, ministère des Finances)",
+  "Check-list publiée par Attijariwafa, BCP, CIH ou Crédit Agricole du Maroc pour Intelaka (la brochure Attijariwafa Pack Intelak Al Moukawil, lue, ne liste aucun document)",
+  "Liste par forme juridique (auto-entrepreneur, SARL, SA, coopérative)",
+  "Page tamwilcom.ma/fr/votre-projet/programme-intelaka : lecture refusée par l'outil (URL non issue d'une recherche); contenu non lu dans cette session",
+  "Article Medias24 sur les huit exigences des banques (2022) : page non ouverte (erreur), contenu non lu"
+ ],
+ "sources": [
+  {
+   "url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "title": "Intelaka : tout savoir 2026",
+   "publisher": "Wafir.ma (site tiers; indique ne pas être courtier)",
+   "reliability": "other"
+  },
+  {
+   "url": "https://www.upsilon-consulting.com/2021/03/programme-intilaka/",
+   "title": "Intilaka : Programme de financement des TPE",
+   "publisher": "Upsilon Consulting",
+   "reliability": "other"
+  },
+  {
+   "url": "https://lematin.ma/express/2022/programme-intelaka-cri-musclent-offre-accompagnement/381609.html",
+   "title": "Programme Intelaka : les CRI musclent l'offre d'accompagnement",
+   "publisher": "Le Matin",
+   "reliability": "press"
+  },
+  {
+   "url": "https://www.attijariwafabank.com/sites/default/files/20-00129-depliant_intelak_al_moukawil-pack_0_dh_vf.pdf",
+   "title": "Dépliant Pack Intelak Al Moukawil",
+   "publisher": "Attijariwafa bank",
+   "reliability": "partner_bank_brochure"
+  },
+  {
+   "url": "https://www.finances.gov.ma/fr/Nos-metiers/Pages/garantie-financements.aspx",
+   "title": "Garantie des financements",
+   "publisher": "Ministère de l'Économie et des Finances",
+   "reliability": "official_government_portal"
+  },
+  {
+   "url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_explicative_des_credits_entreprises.pdf",
+   "title": "Notice explicative des crédits entreprises",
+   "publisher": "Crédit du Maroc",
+   "reliability": "partner_bank_brochure"
+  }
+ ]
+}

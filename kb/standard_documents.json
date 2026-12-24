@@ -1,0 +1,789 @@
+{
+ "version": "0.1",
+ "generated_on": "2026-12-09",
+ "language": "fr",
+ "note": "Canonical documents and the standard 'most demanded' lists used when a programme's own list is not officially published. 'typical' in the dossier means: taken from here, not confirmed by the operator. Documents flagged needs_activity are not added from the standard list for a business that does not exist yet.",
+ "groups": [
+  "identity",
+  "legal",
+  "tax_social",
+  "financial",
+  "project",
+  "form",
+  "program"
+ ],
+ "applicant_groups": [
+  "all",
+  "company",
+  "auto_entrepreneur",
+  "cooperative",
+  "association"
+ ],
+ "made_by": {
+  "applicant": "The user has or obtains it",
+  "fundpilot": "FundPilot drafts it from the interview or the uploaded business plan",
+  "program_form": "Operator form filled on the operator's platform"
+ },
+ "funding_family": {
+  "grant": "grant_or_subsidy",
+  "subsidy": "grant_or_subsidy",
+  "loan": "bank_credit",
+  "guaranteed_loan": "bank_credit",
+  "honour_loan": "bank_credit",
+  "investment_premium": "company_file",
+  "hiring_incentive": "administrative"
+ },
+ "documents": [
+  {
+   "id": "cin_copy",
+   "group": "identity",
+   "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+   "label": "Copy of the national ID card (manager, partners, project holder)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "cv_promoters",
+   "group": "identity",
+   "label_fr": "CV du ou des porteurs de projet",
+   "label": "CV of the project holder(s)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "cv"
+  },
+  {
+   "id": "diplomas_experience",
+   "group": "identity",
+   "label_fr": "Diplômes ou attestations justifiant l'expérience",
+   "label": "Diplomas or certificates proving experience",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "residence_certificate",
+   "group": "identity",
+   "label_fr": "Certificat de résidence délivré par la commune",
+   "label": "Residence certificate issued by the commune",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "statuts",
+   "group": "legal",
+   "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+   "label": "Company statutes (or draft statutes if being created)",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "statuts_women_majority",
+   "group": "legal",
+   "label_fr": "Statuts montrant la majorité du capital détenue par des femmes ou la gérance par une femme",
+   "label": "Statutes showing women hold the majority of the capital or the management",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "pv_board",
+   "group": "legal",
+   "label_fr": "Dernier procès-verbal de l'organe délibérant",
+   "label": "Latest minutes of the governing body",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null,
+   "needs_activity": true
+  },
+  {
+   "id": "rc_extract",
+   "group": "legal",
+   "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+   "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "auto_entrepreneur_card",
+   "group": "legal",
+   "label_fr": "Carte d'auto-entrepreneur ou patente en cours de validité",
+   "label": "Valid auto-entrepreneur card or business licence",
+   "applies_to": [
+    "auto_entrepreneur"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "legal_file_bundle",
+   "group": "legal",
+   "label_fr": "Dossier juridique complet (statuts, PV, modèle J récent, attestation de patente)",
+   "label": "Complete legal file (statutes, minutes, recent model J, licence certificate)",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "cooperative_documents",
+   "group": "legal",
+   "label_fr": "Statuts, PV et liste des membres de la coopérative",
+   "label": "Cooperative statutes, minutes and member list",
+   "applies_to": [
+    "cooperative"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "fiscal_identifiers",
+   "group": "tax_social",
+   "label_fr": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+   "label": "Tax ID (IF) and common company identifier (ICE)",
+   "applies_to": [
+    "company",
+    "auto_entrepreneur"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "tax_compliance_certificate",
+   "group": "tax_social",
+   "label_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+   "label": "Tax-compliance certificate (under 6 months old)",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null,
+   "needs_activity": true
+  },
+  {
+   "id": "cnss_certificate",
+   "group": "tax_social",
+   "label_fr": "Attestation de la CNSS",
+   "label": "CNSS certificate",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null,
+   "needs_activity": true
+  },
+  {
+   "id": "no_incident_certificate",
+   "group": "tax_social",
+   "label_fr": "Attestation d'absence d'incident de paiement (Tamwilcom)",
+   "label": "Certificate of no payment incident (Tamwilcom)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "employee_cnss_proof",
+   "group": "tax_social",
+   "label_fr": "Preuve d'immatriculation à la CNSS du salarié",
+   "label": "Proof of the employee's CNSS registration",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "legal_tax_supporting",
+   "group": "tax_social",
+   "label_fr": "Documents juridiques et fiscaux / justificatifs administratifs",
+   "label": "Legal and tax supporting documents",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "financial_statements",
+   "group": "financial",
+   "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+   "label": "Financial statements for the last financial years (3 years depending on the programme)",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null,
+   "needs_activity": true
+  },
+  {
+   "id": "bank_statements",
+   "group": "financial",
+   "label_fr": "Relevés bancaires récents (6 mois) et état des engagements bancaires",
+   "label": "Recent bank statements (6 months) and statement of bank commitments",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "debt_ratio_inputs",
+   "group": "financial",
+   "label_fr": "Éléments permettant de calculer le ratio d'endettement",
+   "label": "Inputs to compute the debt ratio",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null,
+   "needs_activity": true
+  },
+  {
+   "id": "turnover_proof",
+   "group": "financial",
+   "label_fr": "Justificatif du chiffre d'affaires des 3 derniers exercices",
+   "label": "Proof of turnover for the last 3 financial years",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "applicant",
+   "template": null,
+   "needs_activity": true
+  },
+  {
+   "id": "business_plan",
+   "group": "project",
+   "label_fr": "Business plan détaillé",
+   "label": "Detailed business plan",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "business_plan"
+  },
+  {
+   "id": "financial_forecasts",
+   "group": "project",
+   "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+   "label": "Financial forecasts / forecast budget (5 years)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "financial_forecasts"
+  },
+  {
+   "id": "financing_plan",
+   "group": "project",
+   "label_fr": "Plan de financement (fonds propres, crédit, subvention)",
+   "label": "Financing plan (own funds, credit, grant)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "financing_plan"
+  },
+  {
+   "id": "project_sheet",
+   "group": "project",
+   "label_fr": "Fiche projet / fiche de renseignements",
+   "label": "Project sheet / information sheet",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "project_sheet"
+  },
+  {
+   "id": "opportunity_note",
+   "group": "project",
+   "label_fr": "Note d'opportunité simplifiée",
+   "label": "Simplified opportunity note",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "opportunity_note"
+  },
+  {
+   "id": "market_study",
+   "group": "project",
+   "label_fr": "Étude de marché",
+   "label": "Market study",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "market_study"
+  },
+  {
+   "id": "feasibility_study",
+   "group": "project",
+   "label_fr": "Étude de faisabilité",
+   "label": "Feasibility study",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "feasibility_study"
+  },
+  {
+   "id": "company_presentation",
+   "group": "project",
+   "label_fr": "Présentation de l'entreprise",
+   "label": "Company presentation",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "fundpilot",
+   "template": "company_presentation"
+  },
+  {
+   "id": "project_presentation_traction",
+   "group": "project",
+   "label_fr": "Présentation du projet et preuves de traction (MVP, premiers clients)",
+   "label": "Project presentation and traction proof (MVP, first customers)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "project_presentation"
+  },
+  {
+   "id": "quotes_proforma",
+   "group": "project",
+   "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+   "label": "Quotes and proforma invoices for equipment, works and installations",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "programme_budget",
+   "group": "project",
+   "label_fr": "Budget détaillé du programme d'investissement (devis, part de fonds propres)",
+   "label": "Detailed programme budget (quotes, own-funds share)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "programme_budget"
+  },
+  {
+   "id": "lease_or_title",
+   "group": "project",
+   "label_fr": "Contrat de bail, promesse de bail ou titre de propriété du local",
+   "label": "Lease, lease promise or property title of the premises",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "used_equipment_expertise",
+   "group": "project",
+   "label_fr": "Rapport d'expertise pour le matériel d'occasion",
+   "label": "Expert report for second-hand equipment",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "customer_contracts_partnerships",
+   "group": "project",
+   "label_fr": "Contrats clients et promesses de partenariat",
+   "label": "Customer contracts and partnership promises",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "esg_note",
+   "group": "project",
+   "label_fr": "Éléments sur les pratiques ESG",
+   "label": "Elements on ESG practices",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "fundpilot",
+   "template": "esg_note"
+  },
+  {
+   "id": "green_technical_study",
+   "group": "project",
+   "label_fr": "Étude technique ou audit justifiant la catégorie verte",
+   "label": "Technical study or audit justifying the green category",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "poc_proof",
+   "group": "project",
+   "label_fr": "Preuve de validation du POC (démo, rapport, lettres de pilote)",
+   "label": "Proof-of-concept validation (demo, report, pilot letters)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "patent_proof",
+   "group": "project",
+   "label_fr": "Preuve du brevet",
+   "label": "Patent proof",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "expenses_proof",
+   "group": "project",
+   "label_fr": "Justificatifs des dépenses d'investissement réalisées",
+   "label": "Proof of investment expenses made",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "credit_request_form",
+   "group": "form",
+   "label_fr": "Demande de crédit du client",
+   "label": "Customer credit request",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "credit_request"
+  },
+  {
+   "id": "investment_declaration_form",
+   "group": "form",
+   "label_fr": "Formulaire de déclaration d'investissement",
+   "label": "Investment declaration form",
+   "applies_to": [
+    "company"
+   ],
+   "made_by": "fundpilot",
+   "template": "investment_declaration"
+  },
+  {
+   "id": "sworn_declaration",
+   "group": "form",
+   "label_fr": "Déclaration sur l'honneur signée",
+   "label": "Signed sworn declaration",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "sworn_declaration"
+  },
+  {
+   "id": "tech_start_annex_1",
+   "group": "form",
+   "label_fr": "Annexe 1 : informations générales sur la startup et l'équipe",
+   "label": "Annex 1: general startup and team information",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "tech_start_annex_1"
+  },
+  {
+   "id": "tech_start_annex_2",
+   "group": "form",
+   "label_fr": "Annexe 2 : présentation du projet (3 à 10 pages)",
+   "label": "Annex 2: project presentation (3 to 10 pages)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "fundpilot",
+   "template": "tech_start_annex_2"
+  },
+  {
+   "id": "tahfiz_protocol",
+   "group": "form",
+   "label_fr": "Protocole Tahfiz (rempli en ligne, signé et cacheté)",
+   "label": "Tahfiz protocol (filled online, signed and stamped)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "program_form",
+   "template": null
+  },
+  {
+   "id": "idmaj_contract",
+   "group": "program",
+   "label_fr": "Contrat d'insertion IDMAJ",
+   "label": "IDMAJ insertion contract",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "employment_contract",
+   "group": "program",
+   "label_fr": "Contrat de travail (copie légalisée)",
+   "label": "Employment contract (certified copy)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "mre_status_proof",
+   "group": "program",
+   "label_fr": "Justificatif de résidence à l'étranger (carte de séjour, pièce d'identité étrangère ou carte consulaire)",
+   "label": "Proof of residence abroad (residence card, foreign ID or consular card)",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  },
+  {
+   "id": "return_proof",
+   "group": "program",
+   "label_fr": "Justificatif du retour définitif au Maroc dans l'année précédant le dépôt",
+   "label": "Proof of definitive return to Morocco in the year before filing",
+   "applies_to": [
+    "all"
+   ],
+   "made_by": "applicant",
+   "template": null
+  }
+ ],
+ "families": {
+  "bank_credit": {
+   "label": "Credit, guaranteed credit and honour loan filed through a bank or structure",
+   "documents": [
+    {
+     "id": "cin_copy",
+     "required": true
+    },
+    {
+     "id": "cv_promoters",
+     "required": true
+    },
+    {
+     "id": "statuts",
+     "required": true
+    },
+    {
+     "id": "rc_extract",
+     "required": true
+    },
+    {
+     "id": "auto_entrepreneur_card",
+     "required": true
+    },
+    {
+     "id": "fiscal_identifiers",
+     "required": true
+    },
+    {
+     "id": "tax_compliance_certificate",
+     "required": true
+    },
+    {
+     "id": "cnss_certificate",
+     "required": false
+    },
+    {
+     "id": "financial_statements",
+     "required": true
+    },
+    {
+     "id": "bank_statements",
+     "required": true
+    },
+    {
+     "id": "business_plan",
+     "required": true
+    },
+    {
+     "id": "financial_forecasts",
+     "required": true
+    },
+    {
+     "id": "financing_plan",
+     "required": true
+    },
+    {
+     "id": "quotes_proforma",
+     "required": true
+    },
+    {
+     "id": "lease_or_title",
+     "required": false
+    }
+   ]
+  },
+  "grant_or_subsidy": {
+   "label": "Grant, subsidy and support-programme applications",
+   "documents": [
+    {
+     "id": "cin_copy",
+     "required": true
+    },
+    {
+     "id": "cv_promoters",
+     "required": true
+    },
+    {
+     "id": "statuts",
+     "required": true
+    },
+    {
+     "id": "rc_extract",
+     "required": true
+    },
+    {
+     "id": "auto_entrepreneur_card",
+     "required": true
+    },
+    {
+     "id": "project_sheet",
+     "required": true
+    },
+    {
+     "id": "business_plan",
+     "required": true
+    },
+    {
+     "id": "financial_forecasts",
+     "required": true
+    },
+    {
+     "id": "quotes_proforma",
+     "required": true
+    },
+    {
+     "id": "tax_compliance_certificate",
+     "required": false
+    },
+    {
+     "id": "cnss_certificate",
+     "required": false
+    },
+    {
+     "id": "sworn_declaration",
+     "required": false
+    }
+   ]
+  },
+  "company_file": {
+   "label": "Investment premium filed with a public agency (CRI) by a company",
+   "documents": [
+    {
+     "id": "cin_copy",
+     "required": true
+    },
+    {
+     "id": "statuts",
+     "required": true
+    },
+    {
+     "id": "pv_board",
+     "required": true
+    },
+    {
+     "id": "rc_extract",
+     "required": true
+    },
+    {
+     "id": "tax_compliance_certificate",
+     "required": true
+    },
+    {
+     "id": "cnss_certificate",
+     "required": true
+    },
+    {
+     "id": "financial_statements",
+     "required": true
+    },
+    {
+     "id": "business_plan",
+     "required": true
+    },
+    {
+     "id": "financial_forecasts",
+     "required": true
+    },
+    {
+     "id": "financing_plan",
+     "required": true
+    },
+    {
+     "id": "investment_declaration_form",
+     "required": true
+    }
+   ]
+  },
+  "administrative": {
+   "label": "Administrative incentive (hiring)",
+   "documents": [
+    {
+     "id": "cin_copy",
+     "required": true
+    },
+    {
+     "id": "fiscal_identifiers",
+     "required": true
+    },
+    {
+     "id": "rc_extract",
+     "required": true
+    },
+    {
+     "id": "employment_contract",
+     "required": true
+    },
+    {
+     "id": "employee_cnss_proof",
+     "required": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,4525 @@
+{
+ "version": "0.4",
+ "language": "en",
+ "generated_on": "2026-12-09",
+ "currency": "MAD (1 MDH = 1,000,000 MAD)",
+ "sources": [
+  {
+   "id": "tamwilcom_intelak",
+   "title": "Damane Intelak",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/nos-solutions/tres-petites-entreprises-accueil/damane-intelak",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Read on the check date."
+  },
+  {
+   "id": "tamwilcom_intelak_rural",
+   "title": "Damane Intelak Al Moustatmir Al Qarawi",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://tamwilcom.ma/en/nos-solutions/very-small-enterprises/damane-intelak-al-moustatmir-al-qarawi",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Rural variant of Intelak."
+  },
+  {
+   "id": "tamwilcom_vse",
+   "title": "Very Small Enterprises solutions",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/en/nos-solutions/very-small-enterprises",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Overview page for Damane Express, Damane Intelak and the rural variant."
+  },
+  {
+   "id": "tamwilcom_damane_express",
+   "title": "Damane Express",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/nos-solutions/tres-petites-entreprises-accueil/damane-express",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Read on the check date."
+  },
+  {
+   "id": "tamwilcom_cofinancement",
+   "title": "Cofinancement",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/nos-solutions/cofinancement",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Lists Tamwil Moumtaz, MDM Invest, Cap Access and Start-TPE. Does not list Ilayki Invest."
+  },
+  {
+   "id": "tamwilcom_mdm_invest",
+   "title": "MDM Invest",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/nos-solutions/cofinancement/mdm-invest",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Read on the check date."
+  },
+  {
+   "id": "tamwilcom_tech_start",
+   "title": "Tech Start",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/en/nos-solutions/innov-invest-fund/tech-start",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Read on the check date. No startup definition, document list or labelled-structure list on the page."
+  },
+  {
+   "id": "tamwilcom_startups",
+   "title": "Startups (Fonds Innov Invest)",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/nos-solutions/startups",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Lists Tech Boost with a one-line description only."
+  },
+  {
+   "id": "decree_2_25_342",
+   "title": "Decree no. 2-25-342 of 15 Hija 1446 (12 June 2025): specific support scheme for very small, small and medium enterprises",
+   "publisher": "Government of Morocco (Ministry of Justice legal portal)",
+   "url": "https://adala.justice.gov.ma/api/uploads/2025/09/16/D%C3%A9cret%20n%C2%B0%202-25-342%20du%2015%20hija%201446%20relatif%20%C3%A0%20la%20mise%20en%20%C5%93uvre%20du%20dispositif%20de%20soutien%20sp%C3%A9cifique%20destin%C3%A9%20aux%20tr%C3%A8s%20petites%2C%20petites%20et%20moyennes%20-1758031691265.pdf",
+   "date": "2025-06-12",
+   "reliability": "official_legal",
+   "note": "Legal text. Read in full for eligibility, premiums, procedure."
+  },
+  {
+   "id": "arrete_3_54_25",
+   "title": "Arrete du Chef du gouvernement no. 3-54-25 (article 11 of decree 2-25-342)",
+   "publisher": "Government of Morocco (Ministry of Justice legal portal)",
+   "url": "https://adala.justice.gov.ma/api/uploads/2025/12/18/Arr%C3%AAt%C3%A9%20du%20Chef%20du%20gouvernement%20n%C2%B0%203-54-25%20pris%20pour%20l%E2%80%99application%20de%20l%E2%80%99article%2011%20du%20d%C3%A9cret%20n%C2%B0%202-25-342-1766047934858.pdf",
+   "date": "2025-10-31",
+   "reliability": "official_legal",
+   "note": "Annex lists category A and B provinces. Published in BO 7454 of 6 Nov 2025. The priority-activities list and document list orders were not read."
+  },
+  {
+   "id": "maroc_ma_pacte_tpme",
+   "title": "Launch of the PACTE TPME plan",
+   "publisher": "maroc.ma (Government portal, MAP)",
+   "url": "https://maroc.ma/fr/actualites/rabat-lancement-du-pacte-tpme-pour-dynamiser-la-croissance-et-la-transformation-des-tpme",
+   "date": "2026-04-30",
+   "reliability": "official_government_portal",
+   "note": "Announces the plan (4 axes, 2026-2030). No rates or eligibility."
+  },
+  {
+   "id": "indh_programme3",
+   "title": "Program 3: improving the income and economic inclusion of young people",
+   "publisher": "INDH (official site)",
+   "url": "http://www.indh.ma/en/improving-the-income-and-economic-inclusion-of-young-people/",
+   "date": "2026-11-25",
+   "reliability": "official_operator",
+   "note": "Describes objectives only: no amounts, age limits or procedure."
+  },
+  {
+   "id": "anapec_eregulations",
+   "title": "ANAPEC procedures (Tahfiz, IDMAJ, Taehil)",
+   "publisher": "Government e-procedures portal (rabat.eregulations.org)",
+   "url": "https://rabat.eregulations.org/menu/163?l=fr",
+   "date": "2026-11-25",
+   "reliability": "official_government_portal",
+   "note": "Still shows the creation window 2015-2019 for Tahfiz."
+  },
+  {
+   "id": "cri_kit_2026_08",
+   "title": "Kit de l'accompagnement de l'Entreprise (aout 2026)",
+   "publisher": "Centre Regional d'Investissement Casablanca-Settat (Casablanca Invest)",
+   "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
+   "date": "2026-08",
+   "reliability": "official_regional",
+   "note": "Compilation by a public investment centre; consistent with the operator pages where both were read; sole source for some terms (flagged per program)."
+  },
+  {
+   "id": "cri_kit_2022_03",
+   "title": "Kit du Financement de l'Entreprise (mars 2022)",
+   "publisher": "Centre Regional d'Investissement Casablanca-Settat (Casablanca Invest)",
+   "url": "https://casainvest.ma/sites/default/files/guides/Kit%20du%20financement.pdf",
+   "date": "2022-03",
+   "reliability": "official_regional_outdated",
+   "note": "Older edition: several figures differ from the 2026 edition. Use only where the 2026 kit is silent, and flag it."
+  },
+  {
+   "id": "lematin_ilayki_2024",
+   "title": "Entrepreneuriat : le detail de l'offre de financement Ilayki Invest",
+   "publisher": "Le Matin",
+   "url": "https://lematin.ma/economie/entrepreneuriat-le-detail-de-loffre-de-financement-ilayki-invest/219115",
+   "date": "2024-03-21",
+   "reliability": "press",
+   "note": "Press. Only source for Ilayki Invest terms besides the 2026 kit."
+  },
+  {
+   "id": "hespress_tpme_2025",
+   "title": "Subventions et secteurs prioritaires : tout savoir sur le nouveau dispositif pour les TPME",
+   "publisher": "Hespress FR",
+   "url": "https://fr.hespress.com/449569-449569.html",
+   "date": "2025-11-14",
+   "reliability": "press",
+   "note": "Press. Only used for the Charte TPME document list as reported from the ministry's guide; its job ratio (1 per MDH) was wrong versus the decree (1.5)."
+  },
+  {
+   "id": "tamwilcom_intelak_sheet",
+   "title": "Damane Intelak - product sheet (PDF)",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/sites/default/files/2026-02/damane_intelak.pdf",
+   "date": "2026-02",
+   "reliability": "official_operator",
+   "note": "Read 2026-12-01. File dated by its folder (2026-02); the sheet prints no date. No document list, no interest rate."
+  },
+  {
+   "id": "tamwilcom_intelak_rural_sheet",
+   "title": "Intelak Al Moustatmir Al Qarawi - product sheet (PDF)",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/sites/default/files/2026-03/intelak_almoustatmir_al_qarawi.pdf",
+   "date": "2026-03",
+   "reliability": "official_operator",
+   "note": "Read 2026-12-01. Same ceiling, rate and conditions as Intelak for rural ventures; small farms are also eligible and exempt from the 5-year limit."
+  },
+  {
+   "id": "bankofafrica_capaccess",
+   "title": "CapAccess brochure",
+   "publisher": "Bank of Africa (partner bank that sells the product; FM6I creator, Tamwilcom manager)",
+   "url": "https://www.bankofafrica.ma/sites/default/files/capaccess_brochure.pdf",
+   "date": "2026-12",
+   "reliability": "partner_bank_brochure",
+   "note": "Read 2026-12-01. The brochure prints no date; the date is the reading date."
+  },
+  {
+   "id": "attijari_tamwilcom_programmes",
+   "title": "Programmes d'appui de Tamwilcom (ex-CCG)",
+   "publisher": "Produced by Ucotra Consulting for Attijariwafa Bank",
+   "url": "https://attijarientreprises.com/sites/default/files/widgets/files/5-%20Programmes%20d_appui%20ex%20CCG.pdf",
+   "date": "2026-12",
+   "reliability": "partner_bank_brochure",
+   "note": "Read 2026-12-01. Undated and partly COVID-era (it still calls the operator CCG); use only for programme existence and orders of magnitude."
+  },
+  {
+   "id": "ifc_creative_2026",
+   "title": "Assessment of creative and cultural industries in Morocco (section 4.2, Tamwilcom)",
+   "publisher": "IFC (World Bank Group)",
+   "url": "https://www.ifc.org/content/dam/ifc/doc/2026/assessment-creative-and-cultural-industries-in-morocco.pdf",
+   "date": "2026",
+   "reliability": "international_institution",
+   "note": "A sector assessment, not a product brochure: its Tamwilcom figures are secondary."
+  },
+  {
+   "id": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+   "title": "Intelaka : tout savoir 2026",
+   "publisher": "Wafir.ma (site tiers; indique ne pas être courtier)",
+   "url": "https://wafir.ma/fr/guide/intelaka-tout-savoir-maroc-2026",
+   "date": "2026-12-09",
+   "reliability": "unofficial_guide",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_lematin_ma_381609_html",
+   "title": "Programme Intelaka : les CRI musclent l'offre d'accompagnement",
+   "publisher": "Le Matin",
+   "url": "https://lematin.ma/express/2022/programme-intelaka-cri-musclent-offre-accompagnement/381609.html",
+   "date": "2026-12-09",
+   "reliability": "press",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_upsilon_consulting_com_programme_intilaka",
+   "title": "Intilaka : Programme de financement des TPE",
+   "publisher": "Upsilon Consulting",
+   "url": "https://www.upsilon-consulting.com/2021/03/programme-intilaka/",
+   "date": "2026-12-09",
+   "reliability": "unofficial_guide",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_wafir_ma_tamwilcom",
+   "title": "Tamwilcom (fiche Wafir)",
+   "publisher": "Wafir.ma (site tiers; décrit 50-60 % et 4 MDH, en conflit avec l'opérateur: fiabilité faible)",
+   "url": "https://wafir.ma/fr/entreprises/tamwilcom",
+   "date": "2026-12-09",
+   "reliability": "unofficial_guide",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_wafir_ma_tamwilcom_credit_pme_maroc_2026_daman",
+   "title": "Tamwilcom crédit PME Maroc 2026 : Damane, Tamwin, garantie État",
+   "publisher": "Wafir.ma (site tiers; indique ne pas être courtier)",
+   "url": "https://wafir.ma/fr/guide/tamwilcom-credit-pme-maroc-2026-damane-tamwin-garantie-etat",
+   "date": "2026-12-09",
+   "reliability": "unofficial_guide",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_creditdumaroc_ma_notice_n6_les_financements_di",
+   "title": "Notice N6 Les financements d'investissements",
+   "publisher": "Crédit du Maroc",
+   "url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N6_Les_financements_dinvestissements.pdf",
+   "date": "2026-12-09",
+   "reliability": "partner_bank_brochure",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_creditdumaroc_ma_notice_n7_le_financement_leas",
+   "title": "Notice N7 Le financement Leasing",
+   "publisher": "Crédit du Maroc",
+   "url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "date": "2026-12-09",
+   "reliability": "partner_bank_brochure",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_maroc_ma_agadir_appel_projets_relatif_lamelior",
+   "title": "Agadir: appel a projets relatif a l'amelioration des revenus et l'inclusion economique des jeunes",
+   "publisher": "MAP via maroc.ma",
+   "url": "https://www.maroc.ma/fr/actualites/agadir-appel-projets-relatif-lamelioration-des-revenus-et-linclusion-economique-des-jeunes",
+   "date": "2026-12-09",
+   "reliability": "official_government_portal",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_maroc28_ma_reglement_appel_a_projets_rd_maroc0",
+   "title": "Règlement de l'appel à projets R&D Maroc 60 startups (2024)",
+   "publisher": "R&D Maroc",
+   "url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+   "date": "2026-12-09",
+   "reliability": "unofficial_guide",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_fr_hespress_com_449569_subventions_et_secteurs",
+   "title": "Subventions et secteurs prioritaires: tout savoir sur le nouveau dispositif pour les TPME",
+   "publisher": "Hespress FR",
+   "url": "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html",
+   "date": "2026-12-09",
+   "reliability": "press",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_fr_le360_ma_charte_de_linvestissement_le_dispo",
+   "title": "Charte de l'investissement: le dispositif de soutien aux TPME desormais operationnel",
+   "publisher": "Le360",
+   "url": "https://fr.le360.ma/economie/charte-de-linvestissement-le-dispositif-de-soutien-aux-tpme-desormais-operationnel_GDNGOTXTA5E5RLGHRYQJD3XFUI/",
+   "date": "2026-12-09",
+   "reliability": "press",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_lematin_ma_amp",
+   "title": "Subventions aux TPME: ce que vous pouvez obtenir, comment en beneficier",
+   "publisher": "Le Matin",
+   "url": "https://lematin.ma/economie/subventions-aux-tpme-ce-que-vous-pouvez-obtenir-comment-en-beneficier/272979/amp",
+   "date": "2026-12-09",
+   "reliability": "press",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_casainvest_ma_mdm_20invest_pdf",
+   "title": "MDM Invest (fiche)",
+   "publisher": "CRI Casablanca-Settat (fiche Tamwilcom hébergée)",
+   "url": "https://www.casainvest.ma/sites/default/files/MDM%20INVEST.pdf",
+   "date": "2026-12-09",
+   "reliability": "official_government_portal",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_casainvest_ma_mdm_20tamwil_pdf",
+   "title": "MDM Tamwil (fiche)",
+   "publisher": "CRI Casablanca-Settat (fiche Tamwilcom hébergée)",
+   "url": "https://www.casainvest.ma/sites/default/files/MDM%20TAMWIL.pdf",
+   "date": "2026-12-09",
+   "reliability": "official_government_portal",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_lesmre_com_mdm_invest_subvention_etat_mre",
+   "title": "MDM Invest, subvention d'État MRE",
+   "publisher": "lesmre.com",
+   "url": "https://www.lesmre.com/fr/guides/mdm-invest-subvention-etat-mre",
+   "date": "2026-12-09",
+   "reliability": "unofficial_guide",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_rabat_eregulations_org_125",
+   "title": "Procedure Protocole TAHFIZ (ANAPEC)",
+   "publisher": "Portail eRegulations Maroc",
+   "url": "https://rabat.eregulations.org/procedure/169/125?l=ar",
+   "date": "2026-12-09",
+   "reliability": "official_government_portal",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_upsilon_consulting_com_tahfiz",
+   "title": "TAHFIZ: Incitation au recrutement au Maroc",
+   "publisher": "Upsilon Consulting",
+   "url": "https://upsilon-consulting.com/tahfiz/",
+   "date": "2026-12-09",
+   "reliability": "unofficial_guide",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_bmci_ma_capaccess_by_bmci",
+   "title": "CapAccess by BMCI",
+   "publisher": "BMCI",
+   "url": "https://www.bmci.ma/entreprises/capaccess-by-bmci",
+   "date": "2026-12-09",
+   "reliability": "partner_bank_brochure",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_bankofafrica_ma_cap_access_bank_africa",
+   "title": "Cap Access by Bank of Africa",
+   "publisher": "Bank of Africa",
+   "url": "https://www.bankofafrica.ma/en/entreprises/cofinancements/cap-access-bank-africa",
+   "date": "2026-12-09",
+   "reliability": "partner_bank_brochure",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "r_bmci_ma_gpbm_vf_0110_pdf",
+   "title": "Guide pratique (Intelaka, Start-TPE, dossier bancaire)",
+   "publisher": "BMCI",
+   "url": "https://bmci.ma/wp-content/blogs.dir/sites/2/2020/10/GPBM_VF_0110.pdf",
+   "date": "2026-12-09",
+   "reliability": "partner_bank_brochure",
+   "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  }
+ ],
+ "programs": [
+  {
+   "id": "intelaka",
+   "tier": "core",
+   "name": "Intelaka",
+   "name_fr": "Damane Intelak (et variante rurale Intelak Al Moustatmir Al Qarawi)",
+   "institution": "Tamwilcom, with partner banks",
+   "instrument": "guarantee_and_loan",
+   "summary": "Free Tamwilcom guarantee on bank credits for young businesses, self-employed people and small enterprises; honour loans are also covered.",
+   "terms": [
+    "Guarantee of 80% of the loan principal, with a risk ceiling of 1.2 MDH per company across all facilities.",
+    "Guarantee rate of 85% for companies led by women and for companies promoted by Moroccans living abroad.",
+    "Honour loans (prets d'honneur) are covered, capped at 300,000 DH.",
+    "The guarantee is free: no commission. For operating credits it lasts 18 months if the credit is not renewed.",
+    "Rural variant (Intelak Al Moustatmir Al Qarawi): for ventures producing goods or services in rural areas, 80% up to 1.2 MDH, same turnover limit and exclusions.",
+    "Reported but NOT on the operator's page or product sheet: preferential bank rates of 2% (urban) and 1.75% (rural), per the 2022 kit and the 2026 IFC report. Interest rates are set by the bank: confirm the rate before relying on it.",
+    "Short-term credit is limited to first-time borrowers; microcredits up to the legal ceiling are also covered (product sheet)."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 1.2,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [
+    "real_estate",
+    "fishing_deep_sea"
+   ],
+   "applicant_types": [
+    "self_employed",
+    "micro_enterprise",
+    "young_entrepreneur",
+    "startup",
+    "women_led",
+    "mre"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "turnover",
+     "text": "Annual turnover of 10 MDH or less, excluding tax.",
+     "hard": true,
+     "source": "tamwilcom_intelak",
+     "field": "annual_turnover_mdh",
+     "op": "<=",
+     "value": 10
+    },
+    {
+     "id": "age_of_company",
+     "text": "Company created no more than 5 years before the loan application (not applied to exporters to Africa). A project not yet created counts as 0 years.",
+     "hard": true,
+     "source": "tamwilcom_intelak",
+     "field": "company_age_years",
+     "op": "<=",
+     "value": 5,
+     "needs_check": "Exporters to Africa are exempt; not modelled."
+    },
+    {
+     "id": "sector",
+     "text": "Real estate promotion and deep-sea fishing are excluded; all other sectors are eligible.",
+     "hard": true,
+     "source": "tamwilcom_intelak",
+     "field": "sector",
+     "op": "not_in",
+     "value": [
+      "real_estate",
+      "fishing_deep_sea"
+     ]
+    }
+   ],
+   "benefit_modifiers": [
+    {
+     "text": "Guarantee rises from 80% to 85%.",
+     "if": {
+      "any_of": [
+       {
+        "field": "woman_manager",
+        "op": "is_true",
+        "value": null
+       },
+       {
+        "field": "women_majority_capital",
+        "op": "is_true",
+        "value": null
+       },
+       {
+        "field": "residence_abroad",
+        "op": "is_true",
+        "value": null
+       }
+      ]
+     },
+     "source": "tamwilcom_intelak"
+    }
+   ],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "The 2026 product sheets (urban and rural) were read: neither lists documents. Ask the partner bank."
+   },
+   "how_to_apply": "Submit the request through the partner financial institution of your choice, which prepares the file and sends it to Tamwilcom (electronic exchange).",
+   "deadline": {
+    "type": "rolling",
+    "date": null,
+    "note": "No closing date in the sources."
+   },
+   "contact": {
+    "website": "https://www.tamwilcom.ma",
+    "phone": "+212 537 71 68 68 (Tamwilcom, official site)",
+    "address": "Centre d'affaires, Boulevard Ar Ryad, Hay Ryad, Rabat, B.P 2031",
+    "email": "contact@tamwilcom.ma",
+    "submission_channel": "Partner bank (any participating financial institution). Tamwilcom general email, printed on the product sheets: contact@tamwilcom.ma; contact form: https://www.tamwilcom.ma/contact.",
+    "email_source": "tamwilcom_intelak_sheet"
+   },
+   "sources": [
+    {
+     "source_id": "tamwilcom_intelak",
+     "supports": "rates, ceiling, conditions, exclusions, honour loans, application"
+    },
+    {
+     "source_id": "tamwilcom_intelak_rural",
+     "supports": "rural variant"
+    },
+    {
+     "source_id": "tamwilcom_vse",
+     "supports": "programme overview"
+    },
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "confirms 80% / 85% and 1.2 MDH"
+    },
+    {
+     "source_id": "tamwilcom_intelak_sheet",
+     "supports": "product sheet: object, ceilings, validity, no commission, contact"
+    },
+    {
+     "source_id": "tamwilcom_intelak_rural_sheet",
+     "supports": "rural variant sheet"
+    },
+    {
+     "source_id": "ifc_creative_2026",
+     "supports": "reports 2% / 1.75% preferential rates"
+    },
+    {
+     "source_id": "cri_kit_2022_03",
+     "supports": "2% (urban) / 1.75% (rural) rates"
+    }
+   ],
+   "conflicts": [
+    "Interest rates of 2% (urban) and 1.75% (rural) appear in the 2022 kit and the 2026 IFC report, but neither the operator page nor the 2026 product sheets state any rate. They are listed in the terms as reported, not as confirmed."
+   ],
+   "to_verify": [
+    "Interest rate actually offered by the partner bank (2% / 1.75% reported, not confirmed)",
+    "Document list with the partner bank (the product sheets list none)"
+   ],
+   "last_checked": "2026-12-01",
+   "verification": {
+    "status": "verified_official",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "tamwilcom_intelak",
+     "tamwilcom_intelak_rural",
+     "tamwilcom_intelak_rural_sheet",
+     "tamwilcom_intelak_sheet"
+    ],
+    "notes": "Guarantee rates, ceiling, turnover, age, exclusions and application route confirmed on the operator's site. Documents and interest rates are not published there. Product sheets (Feb and Mar 2026) read on 2026-12-01: same figures, no document list, no interest rate."
+   },
+   "application_requirements": {
+    "channel_type": "partner_bank",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Carte d'identité nationale (CIN) du promoteur",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cv_promoters",
+      "label_fr": "CV du ou des porteurs de projet",
+      "label": "CV of the project holder(s)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "CV professionnel du promoteur",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "diplomas_experience",
+      "label_fr": "Diplômes ou attestations justifiant l'expérience",
+      "label": "Diplomas or certificates proving experience",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lematin_ma_381609_html",
+      "source_label": "Diplômes ou attestations justifiant l'expérience (demandé par certaines banques)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "residence_certificate",
+      "label_fr": "Certificat de résidence délivré par la commune",
+      "label": "Residence certificate issued by the commune",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Certificat de résidence délivré par la commune",
+      "made_by": "applicant"
+     },
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Statuts de la société",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_upsilon_consulting_com_programme_intilaka",
+      "source_label": "Registre de commerce (RC)",
+      "made_by": "applicant",
+      "quote": "CIN, registre de commerce, étude de faisabilité"
+     },
+     {
+      "id": "fiscal_identifiers",
+      "label_fr": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+      "label": "Tax ID (IF) and common company identifier (ICE)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Identifiant fiscal (IF)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Business plan détaillé (10 à 15 pages, plan financier sur 5 ans)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "feasibility_study",
+      "label_fr": "Étude de faisabilité",
+      "label": "Feasibility study",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_upsilon_consulting_com_programme_intilaka",
+      "source_label": "Étude de faisabilité",
+      "made_by": "fundpilot",
+      "quote": "étude de faisabilité"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Devis fournisseurs des équipements à financer",
+      "made_by": "applicant"
+     },
+     {
+      "id": "lease_or_title",
+      "label_fr": "Contrat de bail, promesse de bail ou titre de propriété du local",
+      "label": "Lease, lease promise or property title of the premises",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lematin_ma_381609_html",
+      "source_label": "Contrat de bail commercial ou titre de propriété du local (certaines banques demandent le bail du foncier support du projet)",
+      "made_by": "applicant",
+      "quote": "contrat de bail du foncier support du projet"
+     },
+     {
+      "id": "bank_statements",
+      "label_fr": "Relevés bancaires récents (6 mois) et état des engagements bancaires",
+      "label": "Recent bank statements (6 months) and statement of bank commitments",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Relevés bancaires sur 6 mois justifiant l'apport personnel",
+      "made_by": "applicant"
+     },
+     {
+      "id": "no_incident_certificate",
+      "label_fr": "Attestation d'absence d'incident de paiement (Tamwilcom)",
+      "label": "Certificate of no payment incident (Tamwilcom)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Attestation Tamwilcom d'absence d'incident de paiement",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Interest rate actually offered by the partner bank (2% / 1.75% reported, not confirmed)",
+     "Document list with the partner bank (the product sheets list none)",
+     "Liste officielle des pièces du dossier (aucune publiée par Tamwilcom; les fiches produit 2026 n'en listent pas)",
+     "Existence d'un formulaire de demande de garantie côté Tamwilcom (probablement échangé banque-Tamwilcom uniquement)",
+     "Pièces propres aux auto-entrepreneurs et aux coopératives",
+     "Taux d'intérêt réel et apport personnel exigés par la banque choisie",
+     "Délai réel de traitement (30 à 60 jours selon un site tiers)"
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Montant du crédit demandé (plafond de risque 1,2 MDH par entreprise) et éventuel prêt d'honneur (max 300 000 DH)",
+     "Description du projet, secteur (immobilier et pêche hauturière exclus), date de création de l'entreprise (moins de 5 ans) et chiffre d'affaires HT (10 MDH max)",
+     "Apport personnel : certaines banques en région exigent 10 % à 30 % du programme d'investissement (presse, 2022)",
+     "Garanties : la garantie Tamwilcom est gratuite; la banque peut demander d'autres sûretés, non documentées",
+     "Indiquer si l'entreprise est dirigée par une femme ou promue par un MRE (taux 85 %)"
+    ],
+    "steps_fr": [
+     "Vérifier l'éligibilité (chiffre d'affaires HT <= 10 MDH, entreprise de moins de 5 ans, secteur non exclu).",
+     "Préparer le business plan (les CRI et Maroc PME peuvent aider gratuitement, selon une source secondaire).",
+     "Choisir une banque partenaire et constituer le dossier avec les pièces justificatives demandées par la banque.",
+     "Déposer la demande de crédit auprès de la banque; elle demande la garantie Damane Intelak à Tamwilcom par échange électronique.",
+     "Décision de la banque puis signature de la convention et déblocage (délais de 30 à 60 jours annoncés par une source secondaire non officielle)."
+    ],
+    "channel_note": "Banque partenaire (12 établissements sous convention selon un article secondaire); la banque prépare le dossier et le transmet à Tamwilcom par échange électronique. Pas de dépôt direct par le demandeur documenté par une source officielle.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Formulaire ou modèle de demande officiel publié par Tamwilcom pour Damane Intelak",
+      "Liste de pièces officielle (Tamwilcom, ministère des Finances)",
+      "Check-list publiée par Attijariwafa, BCP, CIH ou Crédit Agricole du Maroc pour Intelaka (la brochure Attijariwafa Pack Intelak Al Moukawil, lue, ne liste aucun document)",
+      "Liste par forme juridique (auto-entrepreneur, SARL, SA, coopérative)",
+      "Page tamwilcom.ma/fr/votre-projet/programme-intelaka : lecture refusée par l'outil (URL non issue d'une recherche); contenu non lu dans cette session",
+      "Article Medias24 sur les huit exigences des banques (2022) : page non ouverte (erreur), contenu non lu"
+     ]
+    }
+   },
+   "funding_type": "guaranteed_loan"
+  },
+  {
+   "id": "damane_express",
+   "tier": "core",
+   "name": "Damane Express",
+   "name_fr": "Damane Express",
+   "institution": "Tamwilcom (via banks, leasing companies or approved associations)",
+   "instrument": "guarantee_and_loan",
+   "summary": "Tamwilcom guarantee on bank credits, leasing and honour loans for Moroccan companies producing goods or services.",
+   "terms": [
+    "Guarantee of 75% of the credit; 80% for companies mainly promoted or managed by women.",
+    "Risk ceiling of 2 MDH per company and per lender. Leasing contracts up to 1 MDH; honour loans up to 300,000 DH.",
+    "Covers short-, medium- and long-term bank credits.",
+    "Commission: 0.5% excl. VAT for short-term credits (12 months or less); 1.5% flat excl. VAT for medium and long-term credits, leasing and honour loans; minimum 200 DH excl. VAT per operation.",
+    "Requests are processed within 48 hours at most through electronic exchange with the lender. For short-term credits the guarantee lasts 18 months if not renewed."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 2.0,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [
+    "real_estate",
+    "fishing_deep_sea"
+   ],
+   "applicant_types": [
+    "self_employed",
+    "micro_enterprise",
+    "sme",
+    "women_led"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "credit_ceiling",
+     "text": "Risk ceiling of 2 MDH per company and per lender (leasing up to 1 MDH, honour loans up to 300,000 DH).",
+     "hard": true,
+     "source": "tamwilcom_damane_express",
+     "field": "amount_needed_mdh",
+     "op": "<=",
+     "value": 2
+    },
+    {
+     "id": "sector",
+     "text": "Real estate promotion and deep-sea fishing are excluded; all other sectors are eligible.",
+     "hard": true,
+     "source": "tamwilcom_damane_express",
+     "field": "sector",
+     "op": "not_in",
+     "value": [
+      "real_estate",
+      "fishing_deep_sea"
+     ]
+    },
+    {
+     "id": "legal_form",
+     "text": "Company under Moroccan law producing goods and/or services (not yet created projects are not covered).",
+     "hard": true,
+     "source": "tamwilcom_damane_express",
+     "field": "legal_status",
+     "op": "not_in",
+     "value": [
+      "none_yet"
+     ],
+     "needs_check": "Inferred from 'entreprises de droit marocain'; confirm for sole proprietors with the bank."
+    }
+   ],
+   "benefit_modifiers": [
+    {
+     "text": "Guarantee rises from 75% to 80%.",
+     "if": {
+      "any_of": [
+       {
+        "field": "woman_manager",
+        "op": "is_true",
+        "value": null
+       },
+       {
+        "field": "women_majority_capital",
+        "op": "is_true",
+        "value": null
+       }
+      ]
+     },
+     "source": "tamwilcom_damane_express"
+    }
+   ],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No official list found in the sources. Ask the operator or the partner bank."
+   },
+   "how_to_apply": "Through a bank, a leasing company or an accredited association, which prepares the file and sends it to Tamwilcom.",
+   "deadline": {
+    "type": "rolling",
+    "date": null,
+    "note": "No closing date in the sources."
+   },
+   "contact": {
+    "website": "https://www.tamwilcom.ma",
+    "phone": "+212 537 71 68 68 (Tamwilcom, official site)",
+    "address": "Centre d'affaires, Boulevard Ar Ryad, Hay Ryad, Rabat, B.P 2031",
+    "email": null,
+    "submission_channel": "Bank, leasing company or accredited association. The email address is protected on the site and was not read."
+   },
+   "sources": [
+    {
+     "source_id": "tamwilcom_damane_express",
+     "supports": "rates, ceilings, commission, exclusions, application"
+    },
+    {
+     "source_id": "tamwilcom_vse",
+     "supports": "overview"
+    },
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "rates and women variant (consistent)"
+    },
+    {
+     "source_id": "attijari_tamwilcom_programmes",
+     "supports": "older brochure: loans under 1 MDH"
+    },
+    {
+     "source_id": "ifc_creative_2026",
+     "supports": "reports a 1 MDH cap"
+    }
+   ],
+   "conflicts": [
+    "2022 kit: 70% guarantee, turnover limit of 200 MDH; the operator page says 75% and gives no turnover limit, so the turnover rule was removed.",
+    "CEILING: the operator page (2026) says a risk ceiling of 2 MDH per company and per lending institution, with leasing up to 1 MDH. The 2026 kit, the IFC 2026 report and the older Attijari brochure say credits under or up to 1 MDH. They may describe the per-credit limit versus total exposure, or the product may have changed. The operator page is used; the 2026 product sheet (Damane Express VF FR.pdf) could not be fetched on 2026-12-01."
+   ],
+   "to_verify": [
+    "Ceiling per credit (1 MDH) versus risk ceiling per company and lender (2 MDH): ask Tamwilcom",
+    "Documents (product sheet PDF not read)"
+   ],
+   "last_checked": "2026-12-01",
+   "verification": {
+    "status": "verified_official",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "tamwilcom_damane_express"
+    ],
+    "notes": "Rates, ceilings, commission and process confirmed on the operator's site. Required documents not published there."
+   },
+   "application_requirements": {
+    "channel_type": "partner_bank",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_tamwilcom",
+      "source_label": "Business plan (ou note d'opportunité simplifiée selon un site tiers)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "opportunity_note",
+      "label_fr": "Note d'opportunité simplifiée",
+      "label": "Simplified opportunity note",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_tamwilcom_credit_pme_maroc_2026_daman",
+      "source_label": "Note d'opportunité simplifiée (au lieu du business plan complet, selon un site tiers)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financial_statements",
+      "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "label": "Financial statements for the last financial years (3 years depending on the programme)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_tamwilcom_credit_pme_maroc_2026_daman",
+      "source_label": "États financiers / comptes annuels (2 ans suffiraient selon un site tiers; 3 ans pour le leasing selon Crédit du Maroc)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "financial_forecasts",
+      "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "label": "Financial forecasts / forecast budget (5 years)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_tamwilcom",
+      "source_label": "Comptes prévisionnels",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_tamwilcom",
+      "source_label": "Statuts de la société",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_tamwilcom_credit_pme_maroc_2026_daman",
+      "source_label": "CIN du dirigeant / des associés (pour l'auto-entrepreneur : CIN)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "fiscal_identifiers",
+      "label_fr": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+      "label": "Tax ID (IF) and common company identifier (ICE)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_tamwilcom",
+      "source_label": "Identifiant fiscal (IF)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n6_les_financements_di",
+      "source_label": "Factures proforma des équipements à financer",
+      "made_by": "applicant"
+     },
+     {
+      "id": "bank_statements",
+      "label_fr": "Relevés bancaires récents (6 mois) et état des engagements bancaires",
+      "label": "Recent bank statements (6 months) and statement of bank commitments",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n7_le_financement_leas",
+      "source_label": "Relevés bancaires des 6 derniers mois et état des engagements auprès des autres établissements (dossier leasing)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "legal_file_bundle",
+      "label_fr": "Dossier juridique complet (statuts, PV, modèle J récent, attestation de patente)",
+      "label": "Complete legal file (statutes, minutes, recent model J, licence certificate)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n7_le_financement_leas",
+      "source_label": "Dossier juridique complet : statuts, PV, modèle J récent, attestation de patente, CIN des associés et gérants (dossier leasing)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "customer_contracts_partnerships",
+      "label_fr": "Contrats clients et promesses de partenariat",
+      "label": "Customer contracts and partnership promises",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n7_le_financement_leas",
+      "source_label": "Contrats clients et/ou accords de partenariat (dossier leasing)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "market_study",
+      "label_fr": "Étude de marché",
+      "label": "Market study",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n7_le_financement_leas",
+      "source_label": "Analyse de marché actuelle (dossier leasing)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "company_presentation",
+      "label_fr": "Présentation de l'entreprise",
+      "label": "Company presentation",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n7_le_financement_leas",
+      "source_label": "Présentation de l'entreprise (dossier leasing)",
+      "made_by": "fundpilot"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Ceiling per credit (1 MDH) versus risk ceiling per company and lender (2 MDH): ask Tamwilcom",
+     "Documents (product sheet PDF not read)",
+     "Liste officielle des pièces du dossier (aucune publiée)",
+     "Plafond par crédit (1 MDH) ou plafond de risque (2 MDH) : conflit entre sources",
+     "Existence d'une plateforme de dépôt direct pour l'entreprise ('Tamwilcom Online' citée seulement par Wafir.ma)",
+     "Pièces propres aux auto-entrepreneurs, SARL, SA, coopératives",
+     "Fiche produit Damane Express VF FR.pdf : non lue"
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Montant du crédit, du leasing (max 1 MDH) ou du prêt d'honneur (max 300 000 DH); plafond de risque de 2 MDH par entreprise et par prêteur selon l'opérateur",
+     "Type de crédit : court terme (commission 0,5 % HT) ou moyen/long terme, leasing, prêt d'honneur (1,5 % HT forfaitaire)",
+     "Description du projet ou du besoin de trésorerie, secteur (immobilier et pêche hauturière exclus)",
+     "Indiquer si l'entreprise est promue ou dirigée majoritairement par des femmes (garantie 80 % au lieu de 75 %)",
+     "Garanties complémentaires exigées par la banque : non documentées"
+    ],
+    "steps_fr": [
+     "Choisir la banque, la société de leasing ou l'association conventionnée.",
+     "Constituer le dossier classique de demande de crédit auprès de l'établissement (liste propre à chaque établissement).",
+     "L'établissement demande la garantie Damane Express à Tamwilcom par échange électronique.",
+     "Traitement par Tamwilcom (48 heures maximum selon l'opérateur), puis décision de crédit et signature."
+    ],
+    "channel_note": "Banque, société de leasing ou association conventionnée, qui prépare le dossier et le transmet à Tamwilcom (échange électronique avec le prêteur, traitement sous 48 h selon les données du programme). Un site tiers (Wafir.ma) décrit un dépôt direct en ligne sur 'Tamwilcom Online' : non confirmé par une source officielle et contradictoire avec les sources officielles.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Formulaire officiel de demande de garantie Damane Express",
+      "Liste officielle de pièces sur tamwilcom.ma ou ministère des Finances (la page garantie du ministère ne mentionne même pas Damane Express)",
+      "Check-list Damane Express publiée par Attijariwafa, BCP, CIH, Crédit Agricole du Maroc ou Bank of Africa",
+      "Pages tamwilcom.ma/fr/garantie : lecture refusée par l'outil (URL non issue d'une recherche)",
+      "Liste par forme juridique"
+     ]
+    }
+   },
+   "funding_type": "guaranteed_loan"
+  },
+  {
+   "id": "ilayki_invest",
+   "tier": "core",
+   "name": "Ilayki Invest",
+   "name_fr": "Ilayki Invest",
+   "institution": "Tamwilcom, co-financing with partner banks",
+   "instrument": "co_financing_loan",
+   "summary": "Co-financing for the creation or expansion of companies led or majority-owned by women.",
+   "terms": [
+    "Tamwilcom's share covers up to 40% of the project cost, never more than the bank's share, between 1 and 5 MDH.",
+    "Interest of 2% per year excl. VAT on the Ilayki Invest share; the bank's rate is negotiated freely.",
+    "Duration up to 7 years, with up to 2 years' grace on the principal.",
+    "Collateral shared pari passu between Tamwilcom and the bank. The equity contribution is agreed with the bank."
+   ],
+   "funding_min_mdh": 1.0,
+   "funding_max_mdh": 5.0,
+   "project_size_min_mdh": 2.5,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "industry",
+    "education",
+    "transport_logistics",
+    "energy_green",
+    "ict_digital",
+    "tourism",
+    "health"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "women_led"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "women_led",
+     "text": "Moroccan-law company where women hold the majority of capital, or a woman runs the company as set out in its articles.",
+     "hard": true,
+     "source": "lematin_ilayki_2024",
+     "any_of": [
+      {
+       "field": "women_majority_capital",
+       "op": "is_true",
+       "value": null
+      },
+      {
+       "field": "woman_manager",
+       "op": "is_true",
+       "value": null
+      }
+     ]
+    },
+    {
+     "id": "project_size",
+     "text": "Tamwilcom's share is 1-5 MDH and at most 40% of the project cost, so the project costs at least 2.5 MDH.",
+     "hard": true,
+     "source": "lematin_ilayki_2024",
+     "field": "project_cost_mdh",
+     "op": ">=",
+     "value": 2.5,
+     "derived": true
+    },
+    {
+     "id": "sector",
+     "text": "Eligible sectors include industry, education, transport and logistics, energy, green economy, ICT/digital, local product manufacturing, hotels, tourism animation and health (list given as examples).",
+     "hard": false,
+     "source": "lematin_ilayki_2024",
+     "field": "sector",
+     "op": "in",
+     "value": [
+      "industry",
+      "education",
+      "transport_logistics",
+      "energy_green",
+      "ict_digital",
+      "tourism",
+      "health"
+     ]
+    }
+   ],
+   "benefit_modifiers": [],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No official list found in the sources. Ask the operator or the partner bank."
+   },
+   "how_to_apply": "Submit through the company's own bank. Processing is announced as at most 15 working days after a complete file is received (press article, 2024).",
+   "deadline": {
+    "type": "rolling",
+    "date": null,
+    "note": "No closing date in the sources."
+   },
+   "contact": {
+    "website": "https://www.tamwilcom.ma",
+    "phone": "+212 537 71 68 68 (Tamwilcom, official site)",
+    "address": "Centre d'affaires, Boulevard Ar Ryad, Hay Ryad, Rabat, B.P 2031",
+    "email": null,
+    "submission_channel": "Applicant's bank. The email address is protected on the site and was not read."
+   },
+   "sources": [
+    {
+     "source_id": "lematin_ilayki_2024",
+     "supports": "full terms, sectors, process"
+    },
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "confirms the programme and the 40% / 1-5 MDH / 2% / 7 years terms"
+    },
+    {
+     "source_id": "tamwilcom_cofinancement",
+     "supports": "shows the current co-financing offer (without Ilayki Invest)"
+    }
+   ],
+   "conflicts": [
+    "The operator's co-financing page (read 2026-11-25) does not list Ilayki Invest; it lists Tamwil Moumtaz, MDM Invest, Cap Access and Start-TPE."
+   ],
+   "to_verify": [
+    "Whether Ilayki Invest still exists or became Tamwil Moumtaz",
+    "Participating banks and current rate with Tamwilcom"
+   ],
+   "last_checked": "2026-11-25",
+   "verification": {
+    "status": "unconfirmed_on_operator_page",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "tamwilcom_cofinancement"
+    ],
+    "notes": "The terms come from a 2024 press article and the August 2026 regional kit. The operator's page for this product could not be read, and the operator's current co-financing page lists Tamwil Moumtaz (women entrepreneurs, Moroccans abroad, green projects) but not Ilayki Invest. It may have been renamed or merged: confirm with Tamwilcom before relying on these terms."
+   },
+   "application_requirements": {
+    "channel_type": "partner_bank",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n6_les_financements_di",
+      "source_label": "Business plan avec description détaillée du projet et prévisions (dossier de crédit d'investissement)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n6_les_financements_di",
+      "source_label": "Devis et factures proforma des équipements, mobilier, véhicules, travaux (permis de construire, plans)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "lease_or_title",
+      "label_fr": "Contrat de bail, promesse de bail ou titre de propriété du local",
+      "label": "Lease, lease promise or property title of the premises",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n6_les_financements_di",
+      "source_label": "Promesse de bail ou compromis de vente en cas d'acquisition immobilière",
+      "made_by": "applicant"
+     },
+     {
+      "id": "customer_contracts_partnerships",
+      "label_fr": "Contrats clients et promesses de partenariat",
+      "label": "Customer contracts and partnership promises",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n6_les_financements_di",
+      "source_label": "Promesse de partenariat, le cas échéant",
+      "made_by": "applicant"
+     },
+     {
+      "id": "statuts_women_majority",
+      "label_fr": "Statuts montrant la majorité du capital détenue par des femmes ou la gérance par une femme",
+      "label": "Statutes showing women hold the majority of the capital or the management",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Statuts montrant la majorité du capital détenue par des femmes ou la gérance par une femme",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Registre de commerce / modèle J",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "CIN des associés et gérants",
+      "made_by": "applicant"
+     },
+     {
+      "id": "tax_compliance_certificate",
+      "label_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+      "label": "Tax-compliance certificate (under 6 months old)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestation de régularité fiscale",
+      "made_by": "applicant"
+     },
+     {
+      "id": "financial_statements",
+      "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "label": "Financial statements for the last financial years (3 years depending on the programme)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Bilans / états de synthèse des derniers exercices (extension d'activité)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "financial_forecasts",
+      "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "label": "Financial forecasts / forecast budget (5 years)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Comptes prévisionnels",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "bank_statements",
+      "label_fr": "Relevés bancaires récents (6 mois) et état des engagements bancaires",
+      "label": "Recent bank statements (6 months) and statement of bank commitments",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Relevés bancaires récents",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Whether Ilayki Invest still exists or became Tamwil Moumtaz",
+     "Participating banks and current rate with Tamwilcom",
+     "Ilayki Invest est-il toujours actif ou remplacé par Tamwil Moumtaz ? Quelle liste de pièces s'applique ?",
+     "Liste officielle des pièces : aucune publiée",
+     "Formulaire de demande de cofinancement, banques participantes et taux actuel",
+     "Conflit : Crédit du Maroc présente 'Ilayki' comme produit de garantie, la presse comme cofinancement"
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Coût total du projet (au moins 2,5 MDH implicite : part Tamwilcom de 1 à 5 MDH, max 40 % du coût et jamais plus que la banque)",
+     "Apport en fonds propres : négocié avec la banque, non fixé",
+     "Durée (jusqu'à 7 ans, différé de 2 ans max) et plan de financement banque / Tamwilcom",
+     "Garanties : partagées pari passu entre Tamwilcom et la banque (presse 2024)",
+     "Secteur (industrie, éducation, transport-logistique, énergie, TIC, tourisme, santé en exemples) et statut femme (capital ou gérance)"
+    ],
+    "steps_fr": [
+     "Confirmer auprès de Tamwilcom que Ilayki Invest existe toujours (la page co-financement de l'opérateur ne le liste pas; Tamwil Moumtaz liste).",
+     "S'adresser à la banque de l'entreprise avec le dossier de crédit d'investissement.",
+     "La banque instruit et soumet la demande de cofinancement à Tamwilcom.",
+     "Réponse de Tamwilcom sous 15 jours ouvrables à compter du dossier complet (presse 2024, à confirmer).",
+     "Signature des contrats de crédit et déblocage."
+    ],
+    "channel_note": "Banque de l'entreprise cliente : la demande est présentée via la banque, qui cofinance avec Tamwilcom (instruction annoncée à 15 jours ouvrables maximum après dossier complet, presse mars 2024). Le Kit CRI d'août 2026 indique aussi 'par l'intermédiaire des banques'. Les banques partenaires déposent leurs demandes sur une plateforme sécurisée Tamwilcom (espace Partenaire), selon la presse.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Formulaire officiel Ilayki Invest",
+      "Liste officielle de pièces (aucune source officielle ni bancaire spécifique à Ilayki)",
+      "Page tamwilcom.ma/fr/votre-projet/ilayki-invest : lecture refusée par l'outil (URL non issue d'une recherche); contenu non lu",
+      "Check-list Ilayki publiée par Attijariwafa (article Medias24 non ouvert), BCP, CIH, Crédit Agricole du Maroc",
+      "Les articles Le Matin (2024) et EcoActu ne listent aucun document"
+     ]
+    }
+   },
+   "funding_type": "loan"
+  },
+  {
+   "id": "indh_entrepreneurship",
+   "tier": "core",
+   "name": "INDH entrepreneurship support",
+   "name_fr": "INDH - appui a l'entrepreneuriat",
+   "institution": "Initiative Nationale pour le Developpement Humain (provincial and prefectural social action divisions)",
+   "instrument": "grant",
+   "summary": "Grant funding for young people starting a small business, with priority to rural and disadvantaged groups. A separate line funds social and solidarity economy projects.",
+   "terms": [
+    "Entrepreneurship support: fund up to 100,000 DH, at most 90% of the project cost.",
+    "Social and solidarity economy line: up to 200,000 DH per project, covering 90% of the cost (the cooperative contributes 10%).",
+    "The 2022 edition of the kit states a subsidy of about 300,000 DH covering at most 60% of the cost (about 40% contributed by the holder)."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 0.1,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "young_entrepreneur",
+    "self_employed",
+    "cooperative",
+    "women_led"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "age",
+     "text": "Applicant aged 18 to 45.",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "age",
+     "op": "between",
+     "value": [
+      18,
+      45
+     ]
+    },
+    {
+     "id": "no_prior_support",
+     "text": "No prior public support.",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "has_received_public_support",
+     "op": "is_false",
+     "value": null
+    },
+    {
+     "id": "no_paid_activity",
+     "text": "No paid activity or schooling (not employed, not a student).",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "employment_status",
+     "op": "not_in",
+     "value": [
+      "employed",
+      "student"
+     ]
+    },
+    {
+     "id": "priority_groups",
+     "text": "Priority to rural women and young women, young people without diplomas, people with disabilities and NEETs.",
+     "hard": false,
+     "source": "cri_kit_2026_08",
+     "field": "priority_groups",
+     "op": "intersects",
+     "value": [
+      "rural",
+      "young_woman",
+      "no_diploma",
+      "disability",
+      "neet"
+     ]
+    }
+   ],
+   "benefit_modifiers": [],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No official list found in the sources. Ask the operator or the partner bank."
+   },
+   "how_to_apply": "Contact the provincial or prefectural social action division (Division de l'action sociale) of your area; see indh.ma.",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Calls for projects are local and periodic; check with the local division."
+   },
+   "contact": {
+    "website": "https://www.indh.ma",
+    "phone": null,
+    "address": null,
+    "email": null,
+    "submission_channel": "Local social action division; no email verified."
+   },
+   "sources": [
+    {
+     "source_id": "indh_programme3",
+     "supports": "programme exists: support to young people's income and economic inclusion, including VSME financing"
+    },
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "ceilings, age and eligibility conditions, priority groups"
+    },
+    {
+     "source_id": "cri_kit_2022_03",
+     "supports": "older figures"
+    }
+   ],
+   "conflicts": [
+    "Ceiling and share: 100,000 DH / 90% (2026 kit) vs about 300,000 DH / 60% (2022 kit)."
+   ],
+   "to_verify": [
+    "Current ceilings, age limit and the local call for projects with the division de l'action sociale"
+   ],
+   "last_checked": "2026-11-25",
+   "verification": {
+    "status": "partly_verified",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "indh_programme3"
+    ],
+    "notes": "The INDH site confirms the programme but publishes no amounts, age limits or procedure. Ceilings and conditions come from the regional kit and conflict with the 2022 kit; ask the local division."
+   },
+   "application_requirements": {
+    "channel_type": "local_authority",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Copie de la CIN du porteur de projet",
+      "made_by": "applicant"
+     },
+     {
+      "id": "project_sheet",
+      "label_fr": "Fiche projet / fiche de renseignements",
+      "label": "Project sheet / information sheet",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Fiche projet / business plan simplifie avec budget",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Devis ou factures pro forma des equipements",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cooperative_documents",
+      "label_fr": "Statuts, PV et liste des membres de la coopérative",
+      "label": "Cooperative statutes, minutes and member list",
+      "required": null,
+      "applies_to": [
+       "cooperative"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Statuts, PV et liste des membres (cooperatives)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "employee_cnss_proof",
+      "label_fr": "Preuve d'immatriculation à la CNSS du salarié",
+      "label": "Proof of the employee's CNSS registration",
+      "required": null,
+      "applies_to": [
+       "cooperative"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_maroc_ma_agadir_appel_projets_relatif_lamelior",
+      "source_label": "Preuve d'un salarie declare a la CNSS (exigee par l'appel d'Agadir pour les cooperatives)",
+      "made_by": "applicant",
+      "quote": "employee registered with the CNSS"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Current ceilings, age limit and the local call for projects with the division de l'action sociale",
+     "Liste des pieces exigee par la division de l'action sociale de votre province",
+     "Appel a projets ouvert actuellement et date limite",
+     "Plafond et taux applicables (100 000 DH/90% selon le kit 2026, 200 000 DH pour l'economie sociale, ancien 300 000 DH/60%)",
+     "Auto-entrepreneur: eligible et avec quelles pieces (carte auto-entrepreneur)"
+    ],
+    "forms": [
+     {
+      "name_fr": "Formulaires de candidature de l'appel a projets local (exemple Agadir Ida-Outanane)",
+      "url": "agadir-indh.gov.ma",
+      "fields_summary": "Cite par maroc.ma (agence de presse); page non ouverte, contenu non vu. Les formulaires sont locaux et varient selon la prefecture/province; aucun modele national trouve."
+     }
+    ],
+    "extra_inputs_fr": [
+     "Age du porteur (18 a 45 ans selon kit CRI; 18 a 35 dans l'appel d'Agadir)",
+     "Situation: sans emploi remunere, non scolarise, sans aide publique anterieure, entite creee depuis moins de 12 mois (kit CRI)",
+     "Cout total du projet et apport personnel (au moins 10% pour la ligne a 90%)",
+     "Secteur et description de l'activite generatrice de revenus; emplois attendus",
+     "Pour les cooperatives: au moins 5 membres dont 50% de femmes (appel d'Agadir)"
+    ],
+    "steps_fr": [
+     "Se renseigner aupres de la division de l'action sociale ou de la plateforme jeunesse locale sur l'appel a projets ouvert.",
+     "Retirer ou telecharger les formulaires de candidature de l'appel.",
+     "Se faire accompagner pour preparer le projet (coaching avant creation selon le kit CRI).",
+     "Deposer le dossier complet au bureau d'ordre de la prefecture/province avant la date limite de l'appel.",
+     "Etude et evaluation par le comite provincial/prefectoral (CPDH); signature d'une convention puis deblocage lie a la realisation."
+    ],
+    "channel_note": "Division de l'action sociale de la province ou prefecture; appels a projets locaux. Exemple Agadir Ida-Outanane (2026): formulaires sur agadir-indh.gov.ma ou a la division action sociale, depot au bureau d'ordre de la prefecture.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Liste officielle de pieces sur indh.ma: non trouvee (site non ouvert, non autorise par la recherche)",
+      "Formulaire national de demande: aucun; formulaires locaux seulement",
+      "Liste de pieces dans les appels d'Agadir et de Taroudant: absente des articles",
+      "Page de Taounate (SNRT): non ouverte, erreur"
+     ]
+    }
+   },
+   "funding_type": "grant"
+  },
+  {
+   "id": "tech_start",
+   "tier": "core",
+   "name": "Tech Start",
+   "name_fr": "Tech Start",
+   "institution": "Tamwilcom (via Tamwilcom-labelled support structures)",
+   "instrument": "grant",
+   "summary": "Non-repayable grant for startups that have moved beyond proof of concept, to fund MVP development; applications go through Tamwilcom-accredited support structures.",
+   "terms": [
+    "Non-repayable contribution covering up to 80% of the investment programme, capped at 200,000 MAD (400,000 MAD for projects backed by a patent).",
+    "The startup finances the remaining 20% itself.",
+    "Eligible expenses: technical services, intellectual property, staff costs, hosting and marketing.",
+    "Applications are processed exclusively through accredited support structures."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 0.2,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "startup",
+    "young_entrepreneur"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "startup",
+     "text": "Innovative, technology-driven startup.",
+     "hard": true,
+     "source": "tamwilcom_tech_start",
+     "field": "is_innovative_startup",
+     "op": "is_true",
+     "value": null,
+     "needs_check": "The page gives no definition of a startup."
+    },
+    {
+     "id": "poc",
+     "text": "Proof of concept already validated (the programme funds the MVP phase).",
+     "hard": true,
+     "source": "tamwilcom_tech_start",
+     "field": "stage",
+     "op": "in",
+     "value": [
+      "poc_validated",
+      "prototype_mvp",
+      "launched",
+      "growing"
+     ]
+    },
+    {
+     "id": "own_share",
+     "text": "The startup contributes at least 20% of the programme.",
+     "hard": false,
+     "source": "tamwilcom_tech_start",
+     "field": "own_contribution_pct",
+     "op": ">=",
+     "value": 20
+    }
+   ],
+   "benefit_modifiers": [
+    {
+     "text": "Cap rises from 200,000 MAD to 400,000 MAD.",
+     "if": {
+      "field": "has_patent",
+      "op": "is_true",
+      "value": null
+     },
+     "source": "tamwilcom_tech_start"
+    }
+   ],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No official list found in the sources. Ask the operator or the partner bank."
+   },
+   "how_to_apply": "Apply through a Tamwilcom-accredited support structure, which selects and mentors projects. The page does not list the structures or the documents.",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Not stated."
+   },
+   "contact": {
+    "website": "https://www.tamwilcom.ma",
+    "phone": "+212 537 71 68 68 (Tamwilcom, official site)",
+    "address": "Centre d'affaires, Boulevard Ar Ryad, Hay Ryad, Rabat, B.P 2031",
+    "email": null,
+    "submission_channel": "Accredited support structure. The email address is protected on the site and was not read."
+   },
+   "sources": [
+    {
+     "source_id": "tamwilcom_tech_start",
+     "supports": "all terms"
+    },
+    {
+     "source_id": "tamwilcom_startups",
+     "supports": "programme listed in the Fonds Innov Invest"
+    },
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "consistent"
+    },
+    {
+     "source_id": "attijari_tamwilcom_programmes",
+     "supports": "older programme names and honour-loan caps"
+    }
+   ],
+   "conflicts": [
+    "The undated Attijari brochure lists 'Innov Start' (honour loan up to 250,000 DH per project holder, 500,000 DH for several partners), 'Innov Idea' (aid up to 100,000 / 200,000 DH) and 'Innov Dev' (participatory loan up to 3 MDH). It does not say whether these are the former names of Tech Start / Tech Boost, and its caps differ from the 2026 kit. The 2026 kit and the operator page are used."
+   ],
+   "to_verify": [
+    "List of accredited structures",
+    "Startup definition and documents",
+    "Whether Innov Start / Innov Dev (older brochure) are the former names of Tech Start / Tech Boost"
+   ],
+   "last_checked": "2026-12-01",
+   "verification": {
+    "status": "verified_official",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "tamwilcom_tech_start"
+    ],
+    "notes": "Amounts, percentages, eligible expenses and the accredited-structure route confirmed on the operator's site. No startup definition, documents or deadlines are published."
+   },
+   "application_requirements": {
+    "channel_type": "accredited_structure",
+    "documents_status": "partly_published",
+    "documents": [
+     {
+      "id": "tech_start_annex_1",
+      "label_fr": "Annexe 1 : informations générales sur la startup et l'équipe",
+      "label": "Annex 1: general startup and team information",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_maroc28_ma_reglement_appel_a_projets_rd_maroc0",
+      "source_label": "Annexe 1 : informations générales sur la startup, formation et expérience de l'équipe",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "tech_start_annex_2",
+      "label_fr": "Annexe 2 : présentation du projet (3 à 10 pages)",
+      "label": "Annex 2: project presentation (3 to 10 pages)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_maroc28_ma_reglement_appel_a_projets_rd_maroc0",
+      "source_label": "Annexe 2 : présentation du projet (3 à 10 pages) avec avancement et besoins de financement",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "sworn_declaration",
+      "label_fr": "Déclaration sur l'honneur signée",
+      "label": "Signed sworn declaration",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_maroc28_ma_reglement_appel_a_projets_rd_maroc0",
+      "source_label": "Annexe 3 : déclaration sur l'honneur signée par le dirigeant",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "cv_promoters",
+      "label_fr": "CV du ou des porteurs de projet",
+      "label": "CV of the project holder(s)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_maroc28_ma_reglement_appel_a_projets_rd_maroc0",
+      "source_label": "CV des porteurs de projet (dirigeant et associés)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_maroc28_ma_reglement_appel_a_projets_rd_maroc0",
+      "source_label": "Copie de la CIN de chaque membre de l'équipe",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": true,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_maroc28_ma_reglement_appel_a_projets_rd_maroc0",
+      "source_label": "Extrait du registre de commerce (formule 7)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": true,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_maroc28_ma_reglement_appel_a_projets_rd_maroc0",
+      "source_label": "Statuts de la société",
+      "made_by": "applicant"
+     },
+     {
+      "id": "poc_proof",
+      "label_fr": "Preuve de validation du POC (démo, rapport, lettres de pilote)",
+      "label": "Proof-of-concept validation (demo, report, pilot letters)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Preuve de validation du POC (démo, rapport, lettres de pilote)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "patent_proof",
+      "label_fr": "Preuve du brevet",
+      "label": "Patent proof",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Preuve du brevet (pour le plafond de 400 000 MAD)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "programme_budget",
+      "label_fr": "Budget détaillé du programme d'investissement (devis, part de fonds propres)",
+      "label": "Detailed programme budget (quotes, own-funds share)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Budget détaillé du programme d'investissement MVP (devis, répartition 80/20)",
+      "made_by": "fundpilot"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "List of accredited structures",
+     "Startup definition and documents",
+     "Whether Innov Start / Innov Dev (older brochure) are the former names of Tech Start / Tech Boost",
+     "Liste officielle des SAP actuellement labellisées en 2026 et appels ouverts",
+     "Liste officielle des pièces du dossier de financement Tech Start (après sélection par la SAP)",
+     "Définition officielle de 'startup' et preuve de POC acceptée",
+     "Modalités de décaissement et justificatifs de dépenses",
+     "Une SAP peut-elle se saisir directement ou faut-il passer par Tamwilcom Business Center",
+     "Lien avec Innov Start / Innov Idea / Innov Dev (anciennes appellations)",
+     "Statut : Tech Start toujours listé dans le kit CRI d'août 2026 (subvention 200 000 DH / 400 000 DH avec brevet), aucun renommage trouvé. Liste de pièces issue d'un appel SAP 2024 (R&D Maroc) ; chaque SAP peut demander autre chose. tamwilcom.ma pages could not be opened in this session (fetch not allowed unless returned by a search; searches returned no tamwilcom.ma result). Operator-page facts rely on the existing KB entry."
+    ],
+    "forms": [
+     {
+      "name_fr": "Dossier de candidature R&D Maroc 60 startups (Annexes 1 à 3), appel 2024 clos",
+      "url": "https://maroc28.ma/wp-content/uploads/2024/09/Reglement-Appel-a-Projets-RD-Maroc09092024.pdf",
+      "fields_summary": "Annexe 1 informations startup et équipe avec CV ; Annexe 2 présentation du projet (3 à 10 pages), avancement, besoins de financement ; Annexe 3 déclaration sur l'honneur. Envoi par e-mail à la SAP."
+     },
+     {
+      "name_fr": "Formulaire en ligne Enactus Level Up Idéation (appel clos le 30 mars 2026, segment idéation, non Tech Start)",
+      "url": "https://lematin.ma/economie/enactus-morocco-et-tamwilcom-lancent-un-nouvel-appel-a-projets/329179",
+      "fields_summary": "Formulaire en ligne en arabe, français ou anglais ; évaluation sur critères humains, technologiques, financiers et commerciaux. Champs non publiés."
+     }
+    ],
+    "extra_inputs_fr": [
+     "Preuve de POC validé et description du prototype/MVP à développer",
+     "Budget du programme d'investissement : subvention jusqu'à 80%, plafond 200 000 MAD (400 000 MAD avec brevet)",
+     "Engagement de financer au moins 20% sur fonds propres avant décaissement",
+     "Dépenses éligibles : prestations techniques, propriété intellectuelle, personnel, hébergement, marketing (selon KB)",
+     "Entreprise de droit marocain, immatriculée depuis 5 ans au plus, fondateurs résidant au Maroc (critères des appels SAP 2024)",
+     "Secteur d'innovation (AgriTech, HealthTech, CleanTech, Industrie 4.0, EdTech, cybersécurité, fintech selon l'appel R&D Maroc)"
+    ],
+    "steps_fr": [
+     "Identifier une SAP labellisée Tamwilcom (liste 2024 : Enactus, Incubooster, Univers Startup, EIC, Cluster CE3M, Cluster EnR, EBF, R&D Maroc, Réseau Entreprendre Maroc, Startup Maroc, Impact Lab, SB3S)",
+     "Répondre à l'appel à candidatures de la SAP (e-mail ou formulaire en ligne) avant la clôture",
+     "Sélection, pitch devant le comité de la SAP, puis accompagnement/incubation",
+     "Préparation du dossier de financement avec la SAP et passage devant le comité de financement",
+     "Décision et versement de la subvention (modalités non publiées)"
+    ],
+    "channel_note": "Structures d'accompagnement partenaires (SAP) labellisées par Tamwilcom (idéation, incubation, pré-accélération) ; Tamwilcom Business Center Casablanca cité par le kit CRI. Chaque SAP publie ses propres appels (ex. R&D Maroc par e-mail, Enactus par formulaire en ligne).",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Formulaire Tech Start de Tamwilcom : aucun trouvé",
+      "Liste officielle de pièces Tech Start : non trouvée",
+      "Plateforme électronique nationale : aucune trouvée",
+      "Pages tamwilcom.ma non ouvertes directement dans cette session",
+      "Fenêtre de dépôt nationale : aucune (calendrier propre à chaque SAP)",
+      "Appel Réseau Entreprendre MY MVP 2024 (clôturé 24 sept. 2024) : liste de pièces non publiée dans l'article"
+     ]
+    }
+   },
+   "funding_type": "grant"
+  },
+  {
+   "id": "charte_tpme",
+   "tier": "core",
+   "name": "Investment Charter - TPME support scheme (decree 2-25-342)",
+   "name_fr": "Charte de l'investissement - dispositif de soutien aux TPME (décret 2-25-342)",
+   "institution": "Ministry of Investment; Regional Investment Centres (CRI)",
+   "instrument": "investment_premium",
+   "summary": "State investment premiums for very small, small and medium enterprises under decree 2-25-342 (12 June 2025): job-creation, territorial and priority-activity premiums, combinable up to 30% of the primable investment. Applications go to the Regional Investment Centre (CRI).",
+   "terms": [
+    "Stable job premium: 5% (job ratio from 2 up to 5), 7% (above 5 up to 10), 10% (above 10) of the primable investment.",
+    "Territorial premium: 10% in category A provinces, 15% in category B provinces (36 and 24 provinces and prefectures listed in arrete 3-54-25).",
+    "Priority activities premium: 10% for activities on the official priority list.",
+    "Premiums can be combined up to 30% of the primable investment (Art. 12).",
+    "Primable investment excludes vehicles; studies, trademark and process development are capped at 5% and 500,000 MAD; land is only primable for industry, tourism, tourist animation and crafts, capped at 20% and 5,000,000 MAD.",
+    "Territorial and priority premiums are paid in two tranches (50% after proof of at least 50% of the committed investment, balance after verified completion); the job premium is paid on CNSS documents.",
+    "The project must be completed within three years of signing the convention; premiums must be repaid if obligations are not met."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": null,
+   "project_size_min_mdh": 1.0,
+   "project_size_max_mdh": 50.0,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "micro_enterprise",
+    "sme"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "turnover",
+     "text": "Turnover of at least 1 MDH and below 200 MDH excl. tax in one of the last three years; firms under three years old at filing are exempt (Art. 1 c, 20).",
+     "hard": true,
+     "source": "decree_2_25_342",
+     "any_of": [
+      {
+       "all_of": [
+        {
+         "field": "annual_turnover_mdh",
+         "op": ">=",
+         "value": 1
+        },
+        {
+         "field": "annual_turnover_mdh",
+         "op": "<",
+         "value": 200
+        }
+       ]
+      },
+      {
+       "field": "company_age_years",
+       "op": "<",
+       "value": 3
+      }
+     ],
+     "needs_check": "The legal test is any of the last three years; the profile holds the current turnover only."
+    },
+    {
+     "id": "large_company_capital",
+     "text": "No more than 25% of the capital held, directly or indirectly, by a company with turnover above 200 MDH (Art. 1 c).",
+     "hard": true,
+     "source": "decree_2_25_342",
+     "field": "large_company_capital_pct",
+     "op": "<=",
+     "value": 25
+    },
+    {
+     "id": "no_public_shareholder",
+     "text": "No public-law legal person or public enterprise among partners or shareholders (Art. 1 c).",
+     "hard": true,
+     "source": "decree_2_25_342",
+     "field": "has_public_shareholder",
+     "op": "is_false",
+     "value": null
+    },
+    {
+     "id": "investment_min",
+     "text": "Total project amount of at least 1 MDH (Art. 7).",
+     "hard": true,
+     "source": "decree_2_25_342",
+     "field": "project_cost_mdh",
+     "op": ">=",
+     "value": 1
+    },
+    {
+     "id": "investment_max",
+     "text": "Total project amount below 50 MDH (Art. 7).",
+     "hard": true,
+     "source": "decree_2_25_342",
+     "field": "project_cost_mdh",
+     "op": "<",
+     "value": 50
+    },
+    {
+     "id": "own_financing",
+     "text": "At least 10% of the total investment financed by own funds (Art. 7).",
+     "hard": true,
+     "source": "decree_2_25_342",
+     "field": "own_contribution_pct",
+     "op": ">=",
+     "value": 10
+    },
+    {
+     "id": "jobs",
+     "text": "Forecast stable-job ratio of at least 1.5 per million MAD invested, or at least 1 for tourism projects (Art. 7). A stable job is a CNSS-registered Moroccan employee on a contract of 18 consecutive months or more.",
+     "hard": true,
+     "source": "decree_2_25_342",
+     "any_of": [
+      {
+       "field": "jobs_per_mdh",
+       "op": ">=",
+       "value": 1.5
+      },
+      {
+       "all_of": [
+        {
+         "field": "sector",
+         "op": "in",
+         "value": [
+          "tourism"
+         ]
+        },
+        {
+         "field": "jobs_per_mdh",
+         "op": ">=",
+         "value": 1
+        }
+       ]
+      }
+     ],
+     "derived": true
+    }
+   ],
+   "benefit_modifiers": [
+    {
+     "text": "Stable job premium of 5% (job ratio from 2 up to 5).",
+     "if": {
+      "all_of": [
+       {
+        "field": "jobs_per_mdh",
+        "op": ">=",
+        "value": 2
+       },
+       {
+        "field": "jobs_per_mdh",
+        "op": "<=",
+        "value": 5
+       }
+      ]
+     },
+     "source": "decree_2_25_342"
+    },
+    {
+     "text": "Stable job premium of 7% (job ratio above 5 up to 10).",
+     "if": {
+      "all_of": [
+       {
+        "field": "jobs_per_mdh",
+        "op": ">",
+        "value": 5
+       },
+       {
+        "field": "jobs_per_mdh",
+        "op": "<=",
+        "value": 10
+       }
+      ]
+     },
+     "source": "decree_2_25_342"
+    },
+    {
+     "text": "Stable job premium of 10% (job ratio above 10).",
+     "if": {
+      "field": "jobs_per_mdh",
+      "op": ">",
+      "value": 10
+     },
+     "source": "decree_2_25_342"
+    },
+    {
+     "text": "Territorial premium of 10% (category A province or prefecture).",
+     "if": {
+      "field": "province_category",
+      "op": "in",
+      "value": [
+       "A"
+      ]
+     },
+     "source": "arrete_3_54_25"
+    },
+    {
+     "text": "Territorial premium of 15% (category B province or prefecture).",
+     "if": {
+      "field": "province_category",
+      "op": "in",
+      "value": [
+       "B"
+      ]
+     },
+     "source": "arrete_3_54_25"
+    },
+    {
+     "text": "A priority-activities premium of 10% may apply if the activity is on the official priority list (the list was not read here).",
+     "if": {
+      "field": "sector",
+      "op": "in",
+      "value": [
+       "agri_food",
+       "textile_leather",
+       "tourism",
+       "ict_digital",
+       "energy_green",
+       "health",
+       "education",
+       "crafts",
+       "industry"
+      ]
+     },
+     "source": "hespress_tpme_2025"
+    }
+   ],
+   "required_documents": {
+    "status": "unverified",
+    "source": "hespress_tpme_2025",
+    "note": "Decree Art. 13 says the file is filed electronically with the CRI and that the document list is set by an order of the Head of Government, which was not read. This list is as reported by the press from the ministry's guide.",
+    "items": [
+     "Extract of the statutes",
+     "Latest board minutes",
+     "Tax-compliance certificate dated within 6 months",
+     "CNSS certificate",
+     "Financial statements for the last 3 years (or since creation for firms under 3 years old)"
+    ]
+   },
+   "how_to_apply": "File the application electronically with the Regional Investment Centre (CRI) of the project's region. Projects are selected in order of receipt within available credits; the Regional Unified Investment Commission approves the convention, which is signed with the State; the CRI pays the premiums and the National SME Agency (ANPME) supports the CRIs technically.",
+   "deadline": {
+    "type": "rolling",
+    "date": null,
+    "note": "No closing date in the sources."
+   },
+   "contact": {
+    "website": "https://www.cri-invest.ma",
+    "phone": null,
+    "address": null,
+    "email": null,
+    "submission_channel": "CRI of the project's region; no email verified."
+   },
+   "sources": [
+    {
+     "source_id": "decree_2_25_342",
+     "supports": "eligibility, thresholds, premiums, ceiling, procedure"
+    },
+    {
+     "source_id": "arrete_3_54_25",
+     "supports": "category A and B provinces"
+    },
+    {
+     "source_id": "hespress_tpme_2025",
+     "supports": "document list as reported (unverified)"
+    },
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "premium structure of the main scheme"
+    }
+   ],
+   "conflicts": [
+    "The decree sets the job ratio at 1.5 (1 for tourism); the press article that gave 1 per MDH was wrong and the rule now follows the decree.",
+    "The decree is dated 12 June 2025 (15 Hija 1446); the April 2025 press items refer to its adoption by the Government Council."
+   ],
+   "to_verify": [
+    "Document list set by the order under Art. 13",
+    "Priority-activities list and regional branches orders",
+    "CRI contact for the project's region"
+   ],
+   "last_checked": "2026-11-25",
+   "verification": {
+    "status": "verified_official",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "decree_2_25_342",
+     "arrete_3_54_25"
+    ],
+    "notes": "Eligibility, thresholds, premiums, ceiling and procedure read in the decree itself; category A/B provinces read in arrete 3-54-25. The orders on priority activities and the document list were not read."
+   },
+   "application_requirements": {
+    "channel_type": "public_agency",
+    "documents_status": "partly_published",
+    "documents": [
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_fr_hespress_com_449569_subventions_et_secteurs",
+      "source_label": "Extrait des statuts de la societe",
+      "made_by": "applicant",
+      "quote": "Extrait des statuts"
+     },
+     {
+      "id": "pv_board",
+      "label_fr": "Dernier procès-verbal de l'organe délibérant",
+      "label": "Latest minutes of the governing body",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_fr_hespress_com_449569_subventions_et_secteurs",
+      "source_label": "Copie du dernier proces-verbal de l'organe deliberant (PV du conseil / assemblee)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "tax_compliance_certificate",
+      "label_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+      "label": "Tax-compliance certificate (under 6 months old)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_fr_hespress_com_449569_subventions_et_secteurs",
+      "source_label": "Attestation administrative de regularite fiscale datant de moins de 6 mois",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cnss_certificate",
+      "label_fr": "Attestation de la CNSS",
+      "label": "CNSS certificate",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_fr_hespress_com_449569_subventions_et_secteurs",
+      "source_label": "Attestation de la CNSS",
+      "made_by": "applicant"
+     },
+     {
+      "id": "financial_statements",
+      "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "label": "Financial statements for the last financial years (3 years depending on the programme)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_fr_hespress_com_449569_subventions_et_secteurs",
+      "source_label": "Etats de synthese des 3 derniers exercices (ou ceux etablis pour une societe de moins de 3 ans)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_fr_le360_ma_charte_de_linvestissement_le_dispo",
+      "source_label": "Pieces d'identification (CIN du representant / dirigeant)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "investment_declaration_form",
+      "label_fr": "Formulaire de déclaration d'investissement",
+      "label": "Investment declaration form",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_fr_le360_ma_charte_de_linvestissement_le_dispo",
+      "source_label": "Formulaire de declaration d'investissement",
+      "made_by": "fundpilot",
+      "quote": "formulaire de déclaration d'investissement"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lematin_ma_amp",
+      "source_label": "Business plan detaille",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "project_sheet",
+      "label_fr": "Fiche projet / fiche de renseignements",
+      "label": "Project sheet / information sheet",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lematin_ma_amp",
+      "source_label": "Fiche projet",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financial_forecasts",
+      "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "label": "Financial forecasts / forecast budget (5 years)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lematin_ma_amp",
+      "source_label": "Budget previsionnel",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financing_plan",
+      "label_fr": "Plan de financement (fonds propres, crédit, subvention)",
+      "label": "Financing plan (own funds, credit, grant)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lematin_ma_amp",
+      "source_label": "Plan de financement (au moins 10% en fonds propres selon la presse)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "legal_tax_supporting",
+      "label_fr": "Documents juridiques et fiscaux / justificatifs administratifs",
+      "label": "Legal and tax supporting documents",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lematin_ma_amp",
+      "source_label": "Documents juridiques et fiscaux / justificatifs administratifs",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Document list set by the order under Art. 13",
+     "Priority-activities list and regional branches orders",
+     "CRI contact for the project's region",
+     "Liste officielle des pieces fixee par arrete du Chef du gouvernement (un des quatre arretes publies au BO du 6 novembre 2025 selon la presse)",
+     "Modele du formulaire de declaration d'investissement et son contenu",
+     "Pieces differentes selon la forme juridique (SARL, SA, auto-entrepreneur, cooperative)",
+     "Un auto-entrepreneur ou une personne physique est-il eligible (le decret vise des societes)",
+     "Delai de traitement par le CRI et la CRUI (non fixe par le decret)"
+    ],
+    "forms": [
+     {
+      "name_fr": "Formulaire de declaration d'investissement (cite par la presse, non vu)",
+      "url": "",
+      "fields_summary": "Contenu non publie dans les sources ouvertes. Le decret ne contient pas le formulaire. La presse (le360) le cite parmi les pieces."
+     }
+    ],
+    "extra_inputs_fr": [
+     "Montant total du projet (entre 1 et 50 MDH selon le360 et le kit CRI) et part en fonds propres (au moins 10%)",
+     "Nombre d'emplois stables a creer (ratio d'au moins 1,5 par MDH investi, 1 pour le tourisme, selon le decret et le360)",
+     "Lieu de realisation du projet (region/province, pour la prime territoriale categorie A ou B)",
+     "Chiffre d'affaires annuel (1 a 200 MDH) ou date d'immatriculation au RC de moins de 3 ans",
+     "Activite du projet (liste des activites prioritaires pour la prime sectorielle)",
+     "Description du projet et calendrier (realisation sous 3 ans apres signature de la convention)"
+    ],
+    "steps_fr": [
+     "Verifier l'eligibilite TPME (chiffre d'affaires, montant du projet, fonds propres, ratio d'emplois).",
+     "Constituer le dossier avec les pieces fixees par arrete du Chef du gouvernement (Art. 13 du decret 2-25-342); un dossier incomplet est rejete.",
+     "Deposer le dossier par voie electronique aupres du CRI de la region du projet (plateforme CRI-invest.ma selon la presse).",
+     "Le CRI verifie la completude et l'eligibilite, calcule l'investissement primable et les primes, prepare la convention.",
+     "Selection des projets selon la date de reception dans la limite des credits (Art. 16).",
+     "Approbation du projet de convention par la CRUI, puis signature de la convention d'investissement avec l'Etat.",
+     "Realisation du projet (3 ans par defaut); versement des primes par le CRI selon les tranches et justificatifs."
+    ],
+    "channel_note": "Depot electronique du dossier aupres du CRI de la region du projet, via la plateforme CRI-invest.ma (nom de plateforme donne par la presse, pas par un texte officiel lu).",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Arrete fixant la liste des pieces: non lu (article ledesk.ma derriere un paywall, resume seulement); recherches adala/sgg sans resultat exploitable pour cet arrete",
+      "Trousse de dossier / formulaire telechargeable sur cri-invest.ma ou un CRI regional: non trouve",
+      "Delai de depot ou fenetre d'ouverture: aucun trouve (au fil de l'eau selon le decret)",
+      "Kits CRI Casablanca-Settat (decembre 2025 et aout 2026) et la Charte: aucune liste de pieces",
+      "Documents propres aux auto-entrepreneurs: non trouves"
+     ]
+    }
+   },
+   "funding_type": "investment_premium"
+  },
+  {
+   "id": "tech_boost",
+   "tier": "extended",
+   "name": "Tech Boost",
+   "name_fr": "Tech Boost",
+   "institution": "Tamwilcom",
+   "instrument": "honour_loan",
+   "summary": "Interest-free, collateral-free honour loan to help an innovative startup reach product-market fit.",
+   "terms": [
+    "Up to 80% of eligible costs, capped at 500,000 DH (750,000 DH for breakthrough innovations).",
+    "No interest and no collateral."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 0.5,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "startup",
+    "young_entrepreneur"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "startup",
+     "text": "Innovative startup working towards product-market fit.",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "is_innovative_startup",
+     "op": "is_true",
+     "value": null
+    },
+    {
+     "id": "stage",
+     "text": "Stage after proof of concept (product-market fit phase). The exact stage is not defined in the source.",
+     "hard": false,
+     "source": "cri_kit_2026_08",
+     "field": "stage",
+     "op": "in",
+     "value": [
+      "poc_validated",
+      "prototype_mvp",
+      "launched",
+      "growing"
+     ]
+    }
+   ],
+   "benefit_modifiers": [],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No official list found in the sources. Ask the operator or the partner bank."
+   },
+   "how_to_apply": "Not described in the 2026 kit; check tamwilcom.ma.",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Not stated."
+   },
+   "contact": {
+    "website": "https://www.tamwilcom.ma",
+    "phone": "+212 537 71 68 68 (Tamwilcom, official site)",
+    "address": "Centre d'affaires, Boulevard Ar Ryad, Hay Ryad, Rabat, B.P 2031",
+    "email": null,
+    "submission_channel": "Not stated. The email address is protected on the site and was not read."
+   },
+   "sources": [
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "all terms"
+    },
+    {
+     "source_id": "tamwilcom_startups",
+     "supports": "programme exists (one-line description)"
+    },
+    {
+     "source_id": "attijari_tamwilcom_programmes",
+     "supports": "older programme names and honour-loan caps"
+    }
+   ],
+   "conflicts": [
+    "The undated Attijari brochure lists 'Innov Start' (honour loan up to 250,000 DH per project holder, 500,000 DH for several partners), 'Innov Idea' (aid up to 100,000 / 200,000 DH) and 'Innov Dev' (participatory loan up to 3 MDH). It does not say whether these are the former names of Tech Start / Tech Boost, and its caps differ from the 2026 kit. The 2026 kit and the operator page are used."
+   ],
+   "to_verify": [
+    "All terms and the application channel directly with Tamwilcom",
+    "Whether Innov Start / Innov Dev (older brochure) are the former names of Tech Start / Tech Boost"
+   ],
+   "last_checked": "2026-12-01",
+   "verification": {
+    "status": "unconfirmed_on_operator_page",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "tamwilcom_startups"
+    ],
+    "notes": "The operator's startup page only lists Tech Boost with the line 'support the emergence of high-potential technology projects'. The honour-loan terms (80%, 500,000 / 750,000 DH, no interest, no collateral) come from the regional kit only."
+   },
+   "application_requirements": {
+    "channel_type": "operator",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Statuts de la société",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Extrait du registre de commerce (modèle 7)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "CIN des associés",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cv_promoters",
+      "label_fr": "CV du ou des porteurs de projet",
+      "label": "CV of the project holder(s)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "CV des porteurs de projet",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "project_presentation_traction",
+      "label_fr": "Présentation du projet et preuves de traction (MVP, premiers clients)",
+      "label": "Project presentation and traction proof (MVP, first customers)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Présentation du projet, preuves de traction (MVP, premiers clients) et besoin product-market fit",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Business plan et prévisionnels financiers",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financial_forecasts",
+      "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "label": "Financial forecasts / forecast budget (5 years)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Business plan et prévisionnels financiers",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "programme_budget",
+      "label_fr": "Budget détaillé du programme d'investissement (devis, part de fonds propres)",
+      "label": "Detailed programme budget (quotes, own-funds share)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Budget du programme (devis/proforma), part de fonds propres 20%",
+      "made_by": "fundpilot"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "All terms and the application channel directly with Tamwilcom",
+     "Whether Innov Start / Innov Dev (older brochure) are the former names of Tech Start / Tech Boost",
+     "Tech Boost est-il toujours ouvert et dans quelle SAP",
+     "Liste officielle des pièces et formulaire",
+     "Définition de 'rupture / Deep Tech' pour le plafond de 750 000 DH",
+     "Lien avec Innov Dev / Innov Start (ancien brochure Attijari)",
+     "Calendrier des appels",
+     "Statut : Tech Boost reste listé dans le kit CRI d'août 2026 ; aucun renommage ni arrêt trouvé. Aucune pièce spécifique publiée ; les pièces 'typical' sont celles des appels SAP Innov Invest et d'un dossier de prêt d'honneur usuel. tamwilcom.ma pages could not be opened in this session (fetch not allowed unless returned by a search; searches returned no tamwilcom.ma result). Operator-page facts rely on the existing KB entry."
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Preuve que le stade MVP est dépassé et orientation vers l'adéquation produit-marché",
+     "Budget : prêt d'honneur jusqu'à 80% des coûts, plafond 500 000 DH (750 000 DH pour innovations de rupture / Deep Tech) ; 20% à la charge de la startup",
+     "Prêt sans intérêt ni garantie (kit CRI)",
+     "Validation préalable de la candidature par une SAP"
+    ],
+    "steps_fr": [
+     "Contacter une SAP labellisée (segment pré-accélération en 2024)",
+     "Faire valider la candidature par la SAP",
+     "Dossier de financement présenté au comité de financement (circuit non détaillé dans les sources)",
+     "Décision et décaissement du prêt d'honneur (modalités non publiées)"
+    ],
+    "channel_note": "Structures d'accompagnement labellisées par Tamwilcom (segment pré-accélération en 2024 : Impact Lab, SB3S) ; la candidature doit être validée par une SAP (kit CRI). Tamwilcom Business Center Casablanca cité comme contact.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Formulaire Tech Boost : aucun trouvé",
+      "Liste de pièces officielle ou d'une SAP pour Tech Boost : non trouvée",
+      "Plateforme électronique : aucune trouvée",
+      "Page tamwilcom.ma non ouverte directement",
+      "Appel à candidatures Tech Boost spécifique 2026 : non trouvé"
+     ]
+    }
+   },
+   "funding_type": "honour_loan"
+  },
+  {
+   "id": "mdm_invest",
+   "tier": "extended",
+   "name": "MDM Invest",
+   "name_fr": "MDM Invest",
+   "institution": "Tamwilcom (via the applicant's bank)",
+   "instrument": "investment_premium",
+   "summary": "Non-repayable investment contribution for Moroccans living abroad, or recently and permanently returned, who launch a productive project in Morocco.",
+   "terms": [
+    "Non-repayable contribution of 10% of the project amount, capped at 5 MDH.",
+    "Minimum investment of 1 MDH; the applicant funds at least 20% from own funds.",
+    "No repayment and no interest; paid after the project is completed.",
+    "Eligible sectors include industry, education, transport and logistics, energy, digital, tourism and health.",
+    "The project must not have been carried out before the application is filed."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 5.0,
+   "project_size_min_mdh": 1.0,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "industry",
+    "education",
+    "transport_logistics",
+    "energy_green",
+    "ict_digital",
+    "tourism",
+    "health"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "mre"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "mre",
+     "text": "Moroccan living abroad (MRE) or Moroccan who has returned to Morocco permanently.",
+     "hard": true,
+     "source": "tamwilcom_mdm_invest",
+     "any_of": [
+      {
+       "field": "residence_abroad",
+       "op": "is_true",
+       "value": null
+      },
+      {
+       "field": "returned_resident",
+       "op": "is_true",
+       "value": null
+      }
+     ]
+    },
+    {
+     "id": "project_size",
+     "text": "Investment of at least 1 MDH.",
+     "hard": true,
+     "source": "tamwilcom_mdm_invest",
+     "field": "project_cost_mdh",
+     "op": ">=",
+     "value": 1
+    },
+    {
+     "id": "equity",
+     "text": "Own funds of at least 20% of the investment.",
+     "hard": true,
+     "source": "tamwilcom_mdm_invest",
+     "field": "own_contribution_pct",
+     "op": ">=",
+     "value": 20
+    },
+    {
+     "id": "sector",
+     "text": "Eligible sectors include industry, education, transport and logistics, energy, digital, tourism and health (list given as examples).",
+     "hard": false,
+     "source": "tamwilcom_mdm_invest",
+     "field": "sector",
+     "op": "in",
+     "value": [
+      "industry",
+      "education",
+      "transport_logistics",
+      "energy_green",
+      "ict_digital",
+      "tourism",
+      "health"
+     ]
+    }
+   ],
+   "benefit_modifiers": [],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No official list found in the sources. Ask the operator or the partner bank."
+   },
+   "how_to_apply": "The eligible company submits the request exclusively through its bank, whatever the rest of the financing.",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Not stated."
+   },
+   "contact": {
+    "website": "https://www.tamwilcom.ma",
+    "phone": "+212 537 71 68 68 (Tamwilcom, official site)",
+    "address": "Centre d'affaires, Boulevard Ar Ryad, Hay Ryad, Rabat, B.P 2031",
+    "email": null,
+    "submission_channel": "Applicant's bank. The email address is protected on the site and was not read."
+   },
+   "sources": [
+    {
+     "source_id": "tamwilcom_mdm_invest",
+     "supports": "all terms"
+    },
+    {
+     "source_id": "tamwilcom_cofinancement",
+     "supports": "listed as a non-repayable contribution"
+    },
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "kit described it as a co-financing loan"
+    }
+   ],
+   "conflicts": [
+    "The 2026 kit described MDM Invest as a co-financing loan; the operator page describes a non-repayable contribution. The operator page is used."
+   ],
+   "to_verify": [
+    "Documents, processing time and partner banks (not on the page)",
+    "The related product MDM Tamwil (not verified)"
+   ],
+   "last_checked": "2026-11-25",
+   "verification": {
+    "status": "verified_official",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "tamwilcom_mdm_invest"
+    ],
+    "notes": "Amount, ceiling, equity, sectors and application route confirmed on the operator's site. Documents and processing times are not published."
+   },
+   "application_requirements": {
+    "channel_type": "partner_bank",
+    "documents_status": "partly_published",
+    "documents": [
+     {
+      "id": "mre_status_proof",
+      "label_fr": "Justificatif de résidence à l'étranger (carte de séjour, pièce d'identité étrangère ou carte consulaire)",
+      "label": "Proof of residence abroad (residence card, foreign ID or consular card)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "official",
+      "source": "r_casainvest_ma_mdm_20invest_pdf",
+      "source_label": "Justificatif de résidence à l'étranger : carte de séjour en cours de validité, pièce d'identité étrangère ou carte consulaire",
+      "made_by": "applicant"
+     },
+     {
+      "id": "return_proof",
+      "label_fr": "Justificatif du retour définitif au Maroc dans l'année précédant le dépôt",
+      "label": "Proof of definitive return to Morocco in the year before filing",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "official",
+      "source": "r_casainvest_ma_mdm_20tamwil_pdf",
+      "source_label": "Justificatif du retour définitif au Maroc dans l'année précédant le dépôt (nature du document non précisée)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lesmre_com_mdm_invest_subvention_etat_mre",
+      "source_label": "Business plan / étude de projet",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "market_study",
+      "label_fr": "Étude de marché",
+      "label": "Market study",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lesmre_com_mdm_invest_subvention_etat_mre",
+      "source_label": "Étude de marché",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "expenses_proof",
+      "label_fr": "Justificatifs des dépenses d'investissement réalisées",
+      "label": "Proof of investment expenses made",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_lesmre_com_mdm_invest_subvention_etat_mre",
+      "source_label": "Justificatifs des dépenses d'investissement réalisées (pour le versement après réalisation)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "CIN / pièce d'identité des associés",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Extrait du registre de commerce (modèle 7) ou certificat négatif si société en création",
+      "made_by": "applicant"
+     },
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Statuts de la société (et PV), ou projet de statuts",
+      "made_by": "applicant"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Devis et factures proforma des équipements et travaux",
+      "made_by": "applicant"
+     },
+     {
+      "id": "financial_forecasts",
+      "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "label": "Financial forecasts / forecast budget (5 years)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Prévisionnels financiers et plan de financement (min. 20% fonds propres)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financing_plan",
+      "label_fr": "Plan de financement (fonds propres, crédit, subvention)",
+      "label": "Financing plan (own funds, credit, grant)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Prévisionnels financiers et plan de financement (min. 20% fonds propres)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "bank_statements",
+      "label_fr": "Relevés bancaires récents (6 mois) et état des engagements bancaires",
+      "label": "Recent bank statements (6 months) and statement of bank commitments",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Relevés bancaires récents des associés/société",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Documents, processing time and partner banks (not on the page)",
+     "The related product MDM Tamwil (not verified)",
+     "Liste officielle des pièces du dossier MDM Invest (non publiée dans les sources lues)",
+     "Formulaire ou modèle de demande de la banque / de Tamwilcom",
+     "Délai de traitement de MDM Invest (15 jours ouvrés cités seulement pour MDM Tamwil)",
+     "Banques partenaires habilitées",
+     "Nature exacte de la preuve de retour définitif",
+     "Justificatifs exigés pour le versement après réalisation",
+     "Pièces 'typical' reprises de la liste d'un dossier de crédit d'investissement BMCI, non spécifique à MDM Invest. tamwilcom.ma pages could not be opened in this session (fetch not allowed unless returned by a search; searches returned no tamwilcom.ma result). Operator-page facts rely on the existing KB entry. Écart de seuil : MDM Invest 1 MDH min ; MDM Tamwil (produit distinct) 2,5 MDH min."
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Montant total du projet (au moins 1 MDH) et part de fonds propres (au moins 20%)",
+     "Nature du projet : création ou extension, secteur éligible, projet non encore réalisé au dépôt",
+     "Preuve du statut MRE ou du retour définitif dans l'année",
+     "Plan de financement du solde (crédit bancaire et/ou autres apports)",
+     "Présentation du projet via l'entreprise bénéficiaire (la demande est déposée par la société, pas par la personne)"
+    ],
+    "steps_fr": [
+     "Vérifier l'éligibilité (MRE ou retour définitif dans l'année, projet d'au moins 1 MDH, secteur éligible, projet non réalisé)",
+     "Constituer le dossier (business plan, justificatifs de statut MRE, devis) avec la banque",
+     "Déposer la demande auprès de la banque, exclusivement",
+     "La banque instruit et transmet à Tamwilcom ; le traitement démarre à réception du dossier complet",
+     "Réaliser le projet ; la prime de 10% (plafond 5 MDH) est versée après réalisation, sur justificatifs"
+    ],
+    "channel_note": "Demande déposée exclusivement auprès de la banque de l'entreprise bénéficiaire (quel que soit le reste du financement). Le dispositif est géré par Tamwilcom ; aucune plateforme électronique ni fenêtre de dépôt trouvée.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Formulaire officiel de demande MDM Invest : aucun trouvé",
+      "Checklist officielle de pièces par forme juridique : non trouvée",
+      "Plateforme électronique de dépôt : aucune trouvée",
+      "Page tamwilcom.ma non ouverte directement dans cette session"
+     ]
+    }
+   },
+   "funding_type": "investment_premium"
+  },
+  {
+   "id": "pact_maroc_pme",
+   "tier": "extended",
+   "name": "PACT' programmes (Maroc PME)",
+   "name_fr": "Programmes PACT' de Maroc PME",
+   "institution": "Agence Maroc PME",
+   "instrument": "consulting_subsidy",
+   "summary": "Maroc PME subsidies for diagnostics and improvement plans for private firms. Since 29 April 2026 the agency presents its offer as the PACTE TPME plan (4 axes: structuring and fundamentals, resilience, competitiveness, growth), so the sub-programme names and rates below may have changed.",
+   "terms": [
+    "Scale Up: 80% of diagnostic and plan costs, cap 2 MDH.",
+    "Qualite: 80%, cap 400,000 DH.",
+    "Performance: 80%, cap 1 MDH.",
+    "Organisation: 90%, cap 20,000 DH.",
+    "Gestion: 50%, cap 300,000 DH.",
+    "Transmission: 90%, cap 1 MDH.",
+    "Restructuration: 90%, cap 2.4 MDH.",
+    "Decarbonation / Eau: 80%, cap 1 MDH."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 2.4,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "micro_enterprise",
+    "sme"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "turnover",
+     "text": "Moroccan private firm with turnover up to 200 MDH over the last three years (subsidiaries holding more than 50% of a group above 200 MDH are excluded).",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "annual_turnover_mdh",
+     "op": "<=",
+     "value": 200
+    },
+    {
+     "id": "existing_firm",
+     "text": "The applicant must be an existing firm.",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "legal_status",
+     "op": "not_in",
+     "value": [
+      "none_yet"
+     ]
+    },
+    {
+     "id": "purpose",
+     "text": "Subsidises consulting and support, not investment or working capital.",
+     "hard": false,
+     "source": "cri_kit_2026_08",
+     "field": "purpose",
+     "op": "in",
+     "value": [
+      "consulting_support",
+      "expansion"
+     ]
+    }
+   ],
+   "benefit_modifiers": [],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No official list found in the sources. Ask the operator or the partner bank."
+   },
+   "how_to_apply": "Via Maroc PME (marocpme.gov.ma).",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Not stated."
+   },
+   "contact": {
+    "website": "https://www.marocpme.gov.ma",
+    "phone": null,
+    "email": null,
+    "submission_channel": "Maroc PME; no email address verified."
+   },
+   "sources": [
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "all terms"
+    },
+    {
+     "source_id": "maroc_ma_pacte_tpme",
+     "supports": "PACTE TPME plan launch (2026)"
+    }
+   ],
+   "conflicts": [
+    "The programme offer was reorganised under PACTE TPME in 2026; the sub-programme list from the kit may be outdated."
+   ],
+   "to_verify": [
+    "Which PACT / PACTE TPME programmes are open, with rates and eligibility, on marocpme.gov.ma"
+   ],
+   "last_checked": "2026-11-25",
+   "verification": {
+    "status": "unconfirmed_on_operator_page",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "maroc_ma_pacte_tpme"
+    ],
+    "notes": "The Maroc PME site could not be read (access error). The government portal confirms the PACTE TPME plan (launched 29 April 2026, contract 2026-2030) with no rates or eligibility. Rates and ceilings come from the regional kit only; confirm the open programme with Maroc PME."
+   },
+   "application_requirements": {
+    "channel_type": "operator",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Extrait du registre de commerce / modele J",
+      "made_by": "applicant"
+     },
+     {
+      "id": "tax_compliance_certificate",
+      "label_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+      "label": "Tax-compliance certificate (under 6 months old)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestation de regularite fiscale",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cnss_certificate",
+      "label_fr": "Attestation de la CNSS",
+      "label": "CNSS certificate",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestation de la CNSS",
+      "made_by": "applicant"
+     },
+     {
+      "id": "turnover_proof",
+      "label_fr": "Justificatif du chiffre d'affaires des 3 derniers exercices",
+      "label": "Proof of turnover for the last 3 financial years",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Justificatif du chiffre d'affaires des 3 derniers exercices (condition: 200 MDH maximum)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Devis / offre du cabinet ou prestataire (conseil, certification, etudes)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Business plan (projets de moins d'un an)",
+      "made_by": "fundpilot"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Which PACT / PACTE TPME programmes are open, with rates and eligibility, on marocpme.gov.ma",
+     "Liste des pieces par programme PACT (aucune liste officielle trouvee)",
+     "Formulaire ou questionnaire en ligne et ses champs",
+     "Programmes ouverts sous PACTE TPME 2026-2030 et fenetres de candidature",
+     "Passage par une banque partenaire ou un cabinet agree obligatoire?",
+     "Modalites de paiement de la subvention (avance ou remboursement)"
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Chiffre d'affaires annuel sur les 3 derniers exercices (200 MDH maximum; projets de moins d'un an avec CA previsionnel 200 MDH maximum)",
+     "Detention du capital (filiale exclue si plus de 50% detenu par une societe de plus de 200 MDH)",
+     "Programme vise (Scale Up, Qualite, Performance, Organisation, Gestion, Transmission, Restructuration, Decarbonation/Eau) et cout de la prestation",
+     "Objectif de l'accompagnement et prestataire envisage"
+    ],
+    "steps_fr": [
+     "Choisir le programme PACT adapte sur marocpme.gov.ma.",
+     "Verifier l'eligibilite (societe, cooperative ou groupement prive marocain, CA de 200 MDH maximum).",
+     "Deposer la demande en ligne sur le portail Maroc PME avec les pieces demandees (liste a confirmer).",
+     "Etude par Maroc PME; la subvention couvre une part du cout de la prestation selon le programme (taux 50% a 90%, plafonds du kit/de la presse).",
+     "Realisation de la prestation puis remboursement de la part subventionnee (modalites non confirmees)."
+    ],
+    "channel_note": "Agence Maroc PME, demande en ligne via marocpme.gov.ma (page par programme, ex. marocpme.gov.ma/pact...). La presse (wafir.ma) cite ce portail pour Forsa, un autre programme; pour PACT, le kit CRI renvoie aux pages du site Maroc PME.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Site marocpme.gov.ma: non ouvert (hors liste autorisee), aucune page PACT indexee par la recherche",
+      "Liste de pieces ou formulaire pour PACT: non trouves (kit CRI aout 2026, challenge.ma, lavieeco.com, maroc.ma sans procedure)",
+      "Forsa (wafir.ma): demande en ligne via marocpme.gov.ma mais programme different (pret d'honneur), pieces non listees",
+      "Les documents 'typical' sont l'usage courant pour une subvention de conseil et ne viennent d'aucune source PACT"
+     ]
+    }
+   },
+   "funding_type": "subsidy"
+  },
+  {
+   "id": "tahfiz_anapec",
+   "tier": "extended",
+   "name": "Tahfiz (ANAPEC)",
+   "name_fr": "Tahfiz (ANAPEC)",
+   "institution": "ANAPEC",
+   "instrument": "hiring_incentive",
+   "summary": "Employment incentive for newly created small firms, associations and cooperatives that hire on permanent contracts.",
+   "terms": [
+    "Income tax (IR) exemption on gross monthly salary up to 10,000 DH, for up to five employees for 24 months (ANAPEC procedure page).",
+    "The State covers the employer's CNSS share and the vocational training tax.",
+    "Hiring on permanent contracts (CDI) within the first two years after creation."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": null,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "micro_enterprise",
+    "cooperative",
+    "young_entrepreneur"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "created",
+     "text": "Firm, association or cooperative created between 01/01/2015 and 31/12/2026.",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "company_creation_year",
+     "op": "between",
+     "value": [
+      2015,
+      2026
+     ],
+     "needs_check": "The ANAPEC procedure page still states creation between 1 Jan 2015 and 31 Dec 2019; the 2026 kit and press on the 2023 Finance Law say the window runs to 31 Dec 2026."
+    },
+    {
+     "id": "cnss",
+     "text": "Registered with the CNSS.",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "cnss_registered",
+     "op": "is_true",
+     "value": null
+    },
+    {
+     "id": "size",
+     "text": "At most 10 employees.",
+     "hard": true,
+     "source": "cri_kit_2026_08",
+     "field": "employees",
+     "op": "<=",
+     "value": 10
+    },
+    {
+     "id": "hiring",
+     "text": "Hiring on permanent contracts within 24 months of starting operations.",
+     "hard": false,
+     "source": "cri_kit_2026_08",
+     "field": "planned_stable_jobs",
+     "op": ">=",
+     "value": 1
+    }
+   ],
+   "benefit_modifiers": [],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No official list found in the sources. Ask the operator or the partner bank."
+   },
+   "how_to_apply": "Through ANAPEC (regional agencies).",
+   "deadline": {
+    "type": "eligibility_window",
+    "date": "2026-12-31",
+    "note": "Per the kit and press the firm must be created by 31 December 2026. The official ANAPEC page still shows 2019: confirm with ANAPEC. Under 6 weeks left."
+   },
+   "contact": {
+    "website": "https://www.anapec.org",
+    "phone": "05 22 26 04 64 / 05 22 26 04 66 (ANAPEC regional, from the 2026 kit)",
+    "email": null,
+    "submission_channel": "ANAPEC regional agency; no email address verified."
+   },
+   "sources": [
+    {
+     "source_id": "cri_kit_2026_08",
+     "supports": "all terms"
+    },
+    {
+     "source_id": "anapec_eregulations",
+     "supports": "official procedure: hiring window, up to 5 employees, 10,000 DH, CDI"
+    }
+   ],
+   "conflicts": [
+    "Creation window: 2015-2019 on the official ANAPEC procedure page, 2015-2026 in the 2026 kit and in press on the 2023 Finance Law. The legal text (General Tax Code) could not be read."
+   ],
+   "to_verify": [
+    "Whether the window is extended beyond 31/12/2026 (ANAPEC / Finance Law)",
+    "ANAPEC website address and contact"
+   ],
+   "last_checked": "2026-11-25",
+   "verification": {
+    "status": "partly_verified",
+    "checked_on": "2026-11-25",
+    "official_sources": [
+     "anapec_eregulations"
+    ],
+    "notes": "Benefits (10,000 DH exemption, up to five employees, 24 months, CDI) confirmed on the government procedures portal, which shows an older creation window (to 2019). The 2026 window comes from the kit and press only."
+   },
+   "application_requirements": {
+    "channel_type": "public_agency",
+    "documents_status": "published",
+    "documents": [
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "official",
+      "source": "r_rabat_eregulations_org_125",
+      "source_label": "Carte d'identite nationale (du representant)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "fiscal_identifiers",
+      "label_fr": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+      "label": "Tax ID (IF) and common company identifier (ICE)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "official",
+      "source": "r_rabat_eregulations_org_125",
+      "source_label": "Identifiant fiscal",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": true,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "official",
+      "source": "r_rabat_eregulations_org_125",
+      "source_label": "Extrait du registre de commerce",
+      "made_by": "applicant"
+     },
+     {
+      "id": "tahfiz_protocol",
+      "label_fr": "Protocole Tahfiz (rempli en ligne, signé et cacheté)",
+      "label": "Tahfiz protocol (filled online, signed and stamped)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "official",
+      "source": "r_rabat_eregulations_org_125",
+      "source_label": "Projet de protocole Tahfiz (rempli en ligne, signe et cachete)",
+      "made_by": "program_form"
+     },
+     {
+      "id": "idmaj_contract",
+      "label_fr": "Contrat d'insertion IDMAJ",
+      "label": "IDMAJ insertion contract",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "official",
+      "source": "r_rabat_eregulations_org_125",
+      "source_label": "Contrat d'insertion IDMAJ",
+      "made_by": "applicant"
+     },
+     {
+      "id": "employment_contract",
+      "label_fr": "Contrat de travail (copie légalisée)",
+      "label": "Employment contract (certified copy)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_upsilon_consulting_com_tahfiz",
+      "source_label": "Contrat de travail (copie legalisee) a deposer avec le protocole",
+      "made_by": "applicant",
+      "quote": "copie légalisée"
+     },
+     {
+      "id": "employee_cnss_proof",
+      "label_fr": "Preuve d'immatriculation à la CNSS du salarié",
+      "label": "Proof of the employee's CNSS registration",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_upsilon_consulting_com_tahfiz",
+      "source_label": "Preuve d'immatriculation du salarie a la CNSS",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Whether the window is extended beyond 31/12/2026 (ANAPEC / Finance Law)",
+     "ANAPEC website address and contact",
+     "Fenetre de creation: 2015-2019 (page ANAPEC eregulations FR), 2015-2022 (procedure eregulations 169/125) ou 2015-2026 (kit CRI 2026 et presse sur la LF 2023); prolongation au-dela du 31/12/2026?",
+     "Le contrat IDMAJ est-il exige pour tout recrutement Tahfiz ou seulement pour certains cas, et le CDI est-il aussi accepte?",
+     "Pieces exactes actuelles et modele du protocole",
+     "Les pieces varient-elles selon la forme (association, cooperative, SARL)?"
+    ],
+    "forms": [
+     {
+      "name_fr": "Protocole TAHFIZ (a renseigner sur le portail ANAPEC)",
+      "url": "https://www.anapec.org",
+      "fields_summary": "Aucun modele telechargeable trouve. Contenu exact non vu; le recruteur le renseigne en ligne (identite de l'entreprise, salaries concernes) puis il est signe, cachete et depose en agence."
+     }
+    ],
+    "extra_inputs_fr": [
+     "Date de creation de l'entreprise/association/cooperative (fenetre d'eligibilite a confirmer)",
+     "Nombre de salaries (jusqu'a 5 beneficiaires de l'exoneration; 10 salaries maximum selon le kit CRI)",
+     "Identite et salaire brut mensuel des salaries recrutes en CDI (plafond 10 000 DH)",
+     "Date de recrutement et date de debut d'activite (embauche dans les 24 mois)",
+     "Numero d'affiliation CNSS de l'employeur"
+    ],
+    "steps_fr": [
+     "Declarer l'existence de l'entreprise ou de l'association aupres de la DGI.",
+     "Inscrire le salarie sur le portail ANAPEC.",
+     "Renseigner le protocole Tahfiz sur le portail ANAPEC (etape 1 de la procedure officielle).",
+     "Immatriculer le salarie a la CNSS.",
+     "Deposer le protocole signe et cachete avec les pieces dans une agence ANAPEC (etape 2).",
+     "Obtenir le protocole signe par l'ANAPEC (etape 3; duree annoncee 1 a 2 jours, gratuit).",
+     "Verser les cotisations a la CNSS, attendre l'ouverture des droits, puis declarer la liste finale des salaries beneficiaires."
+    ],
+    "channel_note": "ANAPEC: protocole Tahfiz prepare sur le portail ANAPEC, puis depot du protocole signe et cachete dans une agence ANAPEC; DGI et CNSS interviennent pour l'existence de l'entreprise et l'affiliation des salaries.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Texte legal (Code general des impots) sur la fenetre de creation: non lu",
+      "Modele telechargeable du protocole Tahfiz sur anapec.org: non trouve (site non ouvert)",
+      "PLF 2027 (Le Matin): aucune mention de Tahfiz ni de prolongation de l'exoneration IR",
+      "Les pages eregulations sont des copies d'archive statiques; leur actualite n'est pas confirmee"
+     ]
+    }
+   },
+   "funding_type": "hiring_incentive"
+  },
+  {
+   "funding_min_mdh": 3,
+   "funding_max_mdh": 30,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "sme",
+    "established_company"
+   ],
+   "benefit_modifiers": [],
+   "conflicts": [],
+   "last_checked": "2026-12-01",
+   "id": "capaccess",
+   "tier": "extended",
+   "name": "CapAccess",
+   "name_fr": "CapAccess (crédit conjoint senior / junior)",
+   "institution": "Fonds Mohammed VI pour l'Investissement (creator), Tamwilcom (manager), Bank of Africa (distributor)",
+   "instrument": "joint_credit_subordinated",
+   "summary": "Joint credit for established companies: a bank (senior) credit of at least two thirds and a subordinated (junior) credit of at most one third, with a minimum joint credit of 3 MDH.",
+   "terms": [
+    "Joint credit of at least 3 MDH. Junior (subordinated) tranche: at most one third of the joint credit, ceiling 30 MDH, exceptionally 50 MDH. Senior (bank) tranche: at least two thirds.",
+    "Senior maturity negotiated with the bank; the junior tranche can run up to 3 years beyond the senior maturity, capped at 12 years.",
+    "Both tranches can benefit from the Tamwilcom guarantee (Damane Istitmar). No minimum equity contribution is set by the product; the bank sets it per project.",
+    "Can be combined with state investment grants for eligible companies. Rates: 'attractive', no figure published.",
+    "Tamwilcom answers within 10 business days of a complete file."
+   ],
+   "eligibility_rules": [
+    {
+     "id": "turnover",
+     "text": "Annual turnover between 10 and 500 MDH.",
+     "hard": true,
+     "source": "bankofafrica_capaccess",
+     "field": "annual_turnover_mdh",
+     "op": "between",
+     "value": [
+      10,
+      500
+     ]
+    },
+    {
+     "id": "activity",
+     "text": "At least 3 years of activity (newly created companies are assessed case by case).",
+     "hard": true,
+     "source": "bankofafrica_capaccess",
+     "field": "company_age_years",
+     "op": ">=",
+     "value": 3,
+     "needs_check": "Young companies are 'assessed case by case': treated as ineligible here."
+    },
+    {
+     "id": "min_credit",
+     "text": "Minimum joint credit of 3 MDH.",
+     "hard": true,
+     "source": "bankofafrica_capaccess",
+     "field": "amount_needed_mdh",
+     "op": ">=",
+     "value": 3,
+     "needs_check": "The amount needed is read as the joint credit."
+    },
+    {
+     "id": "debt_ratio",
+     "text": "Debt ratio before the joint credit of 5 or less.",
+     "hard": true,
+     "source": "bankofafrica_capaccess",
+     "field": "debt_ratio",
+     "op": "<=",
+     "value": 5
+    }
+   ],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "The brochure lists no documents. Ask Bank of Africa."
+   },
+   "how_to_apply": "Submit the file to Bank of Africa (account manager). The bank completes it and sends it to Tamwilcom for the CapAccess credit committee.",
+   "deadline": {
+    "type": "rolling",
+    "date": null,
+    "note": "No closing date in the sources; 10 business days for Tamwilcom once the file is complete."
+   },
+   "contact": {
+    "website": "https://www.bankofafrica.ma",
+    "phone": "080 100 8100 (Bank of Africa customer relations centre)",
+    "address": null,
+    "email": null,
+    "submission_channel": "File submitted to Bank of Africa, ideally through your account manager; the bank sends it to Tamwilcom for review."
+   },
+   "sources": [
+    {
+     "source_id": "bankofafrica_capaccess",
+     "supports": "all terms and eligibility"
+    },
+    {
+     "source_id": "tamwilcom_cofinancement",
+     "supports": "CapAccess is listed among the operator's co-financing products"
+    }
+   ],
+   "to_verify": [
+    "Terms on Tamwilcom's own CapAccess page (not read)",
+    "Other partner banks besides Bank of Africa",
+    "Rates and fees (not published)",
+    "Documents"
+   ],
+   "verification": {
+    "status": "partly_verified",
+    "checked_on": "2026-12-01",
+    "official_sources": [
+     "tamwilcom_cofinancement"
+    ],
+    "notes": "The operator's co-financing page lists CapAccess; the terms come from the distributing bank's undated brochure, not from an operator page."
+   },
+   "application_requirements": {
+    "channel_type": "partner_bank",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "financial_statements",
+      "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "label": "Financial statements for the last financial years (3 years depending on the programme)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_capaccess_by_bmci",
+      "source_label": "États financiers certifiés couvrant au moins 3 ans d'activité (critère d'éligibilité cité par BMCI)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "debt_ratio_inputs",
+      "label_fr": "Éléments permettant de calculer le ratio d'endettement",
+      "label": "Inputs to compute the debt ratio",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bankofafrica_ma_cap_access_bank_africa",
+      "source_label": "Éléments permettant de calculer le ratio d'endettement avant crédit conjoint (<= 5)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Statuts à jour",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Registre de commerce / modèle J récent",
+      "made_by": "applicant"
+     },
+     {
+      "id": "tax_compliance_certificate",
+      "label_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+      "label": "Tax-compliance certificate (under 6 months old)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestations de régularité fiscale et sociale",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cnss_certificate",
+      "label_fr": "Attestation de la CNSS",
+      "label": "CNSS certificate",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestations de régularité fiscale et sociale",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "CIN des associés et dirigeants",
+      "made_by": "applicant"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n6_les_financements_di",
+      "source_label": "Business plan et description du projet d'investissement",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financial_forecasts",
+      "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "label": "Financial forecasts / forecast budget (5 years)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Comptes prévisionnels",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n6_les_financements_di",
+      "source_label": "Devis / factures proforma des investissements",
+      "made_by": "applicant"
+     },
+     {
+      "id": "bank_statements",
+      "label_fr": "Relevés bancaires récents (6 mois) et état des engagements bancaires",
+      "label": "Recent bank statements (6 months) and statement of bank commitments",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_creditdumaroc_ma_notice_n7_le_financement_leas",
+      "source_label": "Relevés bancaires et état des engagements bancaires",
+      "made_by": "applicant"
+     },
+     {
+      "id": "esg_note",
+      "label_fr": "Éléments sur les pratiques ESG",
+      "label": "Elements on ESG practices",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bankofafrica_ma_cap_access_bank_africa",
+      "source_label": "Éléments sur les pratiques ESG (critère cité par Bank of Africa)",
+      "made_by": "fundpilot"
+     }
+    ],
+    "extra_fields": [
+     "debt_ratio"
+    ],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Terms on Tamwilcom's own CapAccess page (not read)",
+     "Other partner banks besides Bank of Africa",
+     "Rates and fees (not published)",
+     "Documents",
+     "Liste des pièces auprès de Bank of Africa (CRC 080 100 8100) ou du chargé d'affaires",
+     "Page CapAccess de Tamwilcom : non lue",
+     "Banques distributrices supplémentaires (BMCI, Attijariwafa) et leurs listes de pièces",
+     "Taux et frais : non publiés"
+    ],
+    "forms": [
+     {
+      "name_fr": "Formulaire de contact / prise de contact Bank of Africa (CapAccess)",
+      "url": "https://www.bankofafrica.ma/en/entreprises/cofinancements/cap-access-bank-africa",
+      "fields_summary": "Client Bank of Africa ou non; demande d'information ou souscription; consentement aux mentions légales. Pas un dossier de crédit."
+     },
+     {
+      "name_fr": "Formulaire 'Prendre rendez-vous avec un chargé d'affaires' (CapAccess by BMCI)",
+      "url": "https://www.bmci.ma/entreprises/capaccess-by-bmci",
+      "fields_summary": "Raison sociale, civilité, nom, prénom, objet, centre d'affaires, mobile, pays; rappel sous 48 h. Pas un dossier de crédit."
+     }
+    ],
+    "extra_inputs_fr": [
+     "Montant du crédit conjoint (min 3 MDH; junior max 1/3, plafond 30 MDH; senior au moins 2/3)",
+     "Chiffre d'affaires annuel entre 10 et 500 MDH, au moins 3 ans d'activité, ratio d'endettement <= 5",
+     "Déclaration de non-procédure (conciliation, sauvegarde, redressement, liquidation)",
+     "Engagement / pratiques ESG (critère affiché par Bank of Africa)",
+     "Durée senior négociée; junior jusqu'à 3 ans au-delà du senior, plafond 12 ans",
+     "Garanties : Damane Istitmar possible sur les deux tranches; apport propre fixé par la banque"
+    ],
+    "steps_fr": [
+     "Contacter le chargé d'affaires Bank of Africa (ou Attijariwafa, BMCI) ou remplir le formulaire de contact.",
+     "Vérifier l'éligibilité avec la banque (chiffre d'affaires, ancienneté, ratio d'endettement, ESG).",
+     "Constituer le dossier avec la banque (liste communiquée par la banque).",
+     "La banque transmet le dossier complet à Tamwilcom pour contre-étude au comité de crédit CapAccess.",
+     "Réponse de Tamwilcom sous 10 jours ouvrables après dossier complet, puis contractualisation."
+    ],
+    "channel_note": "Bank of Africa (chargé d'affaires ou formulaire en ligne / WhatsApp / agence) ; la banque complète le dossier et le transmet à Tamwilcom pour le comité de crédit CapAccess (réponse sous 10 jours ouvrables après dossier complet). Autres distributeurs trouvés : CapAccess by BMCI (formulaire de prise de rendez-vous) et Attijari CapAccess (Attijariwafa bank), non lus en détail.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Formulaire de demande de crédit CapAccess publié",
+      "Liste officielle de pièces par Tamwilcom ou le Fonds Mohammed VI pour l'Investissement",
+      "Check-list de pièces dans la brochure Bank of Africa, sur sa page produit et sur la page BMCI (aucune)",
+      "Liste par forme juridique",
+      "Pages Attijari CapAccess (Le Matin, Medias24, Le360) non lues"
+     ]
+    }
+   },
+   "funding_type": "loan"
+  },
+  {
+   "funding_min_mdh": null,
+   "funding_max_mdh": 0.05,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "all"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "micro_enterprise",
+    "self_employed",
+    "young_entrepreneur"
+   ],
+   "benefit_modifiers": [],
+   "conflicts": [],
+   "last_checked": "2026-12-01",
+   "id": "start_tpe",
+   "tier": "extended",
+   "name": "Start-TPE",
+   "name_fr": "Start-TPE (prêt d'honneur fonds de roulement)",
+   "institution": "Tamwilcom, with honour-loan associations and banks",
+   "instrument": "honour_loan",
+   "summary": "Honour loan for working capital, linked to a bank credit guaranteed by Intelak.",
+   "terms": [
+    "Honour loan for working capital, capped at 50,000 DH.",
+    "For very small businesses that hold a bank credit of up to 300,000 DH guaranteed by an Intelak programme.",
+    "Conditions, interest and collateral of Start-TPE itself are not published in the sources read; the generic Intelak honour loans are free of interest and collateral."
+   ],
+   "eligibility_rules": [
+    {
+     "id": "intelak_turnover",
+     "text": "Must qualify for Intelak: annual turnover of 10 MDH or less.",
+     "hard": true,
+     "source": "attijari_tamwilcom_programmes",
+     "field": "annual_turnover_mdh",
+     "op": "<=",
+     "value": 10,
+     "needs_check": "Mirrors the Intelak conditions; Start-TPE's own conditions are not published in the sources read."
+    },
+    {
+     "id": "intelak_age",
+     "text": "Must qualify for Intelak: company created at most 5 years ago.",
+     "hard": true,
+     "source": "attijari_tamwilcom_programmes",
+     "field": "company_age_years",
+     "op": "<=",
+     "value": 5,
+     "needs_check": "Mirrors the Intelak conditions."
+    },
+    {
+     "id": "bank_credit",
+     "text": "Linked bank credit of at most 300,000 DH (0.3 MDH).",
+     "hard": true,
+     "source": "attijari_tamwilcom_programmes",
+     "field": "amount_needed_mdh",
+     "op": "<=",
+     "value": 0.3,
+     "needs_check": "The amount needed is read as the bank credit."
+    }
+   ],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No document list in the sources read."
+   },
+   "how_to_apply": "Ask the partner bank or the honour-loan association handling your Intelak-guaranteed credit.",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Not stated."
+   },
+   "contact": {
+    "website": "https://www.tamwilcom.ma",
+    "phone": "+212 537 71 68 68 (Tamwilcom, official site)",
+    "address": "Centre d'affaires, Boulevard Ar Ryad, Hay Ryad, Rabat, B.P 2031",
+    "email": null,
+    "submission_channel": "Through the partner bank; Tamwilcom contact form: https://www.tamwilcom.ma/contact."
+   },
+   "sources": [
+    {
+     "source_id": "attijari_tamwilcom_programmes",
+     "supports": "amount, link to Intelak"
+    },
+    {
+     "source_id": "tamwilcom_cofinancement",
+     "supports": "Start-TPE is listed among the operator's co-financing products"
+    }
+   ],
+   "to_verify": [
+    "Start-TPE page on tamwilcom.ma (not read)",
+    "Interest and collateral",
+    "Documents and who grants the loan"
+   ],
+   "verification": {
+    "status": "partly_verified",
+    "checked_on": "2026-12-01",
+    "official_sources": [
+     "tamwilcom_cofinancement"
+    ],
+    "notes": "The operator's co-financing page lists Start-TPE; the amounts come from an older, undated bank brochure."
+   },
+   "application_requirements": {
+    "channel_type": "partner_bank",
+    "documents_status": "partly_published",
+    "documents": [
+     {
+      "id": "credit_request_form",
+      "label_fr": "Demande de crédit du client",
+      "label": "Customer credit request",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Demande de crédit du client",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "project_sheet",
+      "label_fr": "Fiche projet / fiche de renseignements",
+      "label": "Project sheet / information sheet",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Fiche de renseignements complétée (business plan)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Copies des CIN des associés",
+      "made_by": "applicant"
+     },
+     {
+      "id": "auto_entrepreneur_card",
+      "label_fr": "Carte d'auto-entrepreneur ou patente en cours de validité",
+      "label": "Valid auto-entrepreneur card or business licence",
+      "required": true,
+      "applies_to": [
+       "auto_entrepreneur"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Carte d'auto-entrepreneur ou patente en cours de validité",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": true,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Extrait du registre de commerce (modèle 7), ou certificat négatif si en création",
+      "made_by": "applicant"
+     },
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": true,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Statuts et PV de la société, ou projet de statuts si en création",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cv_promoters",
+      "label_fr": "CV du ou des porteurs de projet",
+      "label": "CV of the project holder(s)",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "CV et références professionnelles des porteurs",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financial_statements",
+      "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "label": "Financial statements for the last financial years (3 years depending on the programme)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "3 derniers bilans avec accusés de dépôt (ou état actif/passif si inexistants)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "bank_statements",
+      "label_fr": "Relevés bancaires récents (6 mois) et état des engagements bancaires",
+      "label": "Recent bank statements (6 months) and statement of bank commitments",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Relevés bancaires des 6 derniers mois (si activité en cours)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": true,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Devis de construction/aménagement et factures proforma des équipements",
+      "made_by": "applicant"
+     },
+     {
+      "id": "lease_or_title",
+      "label_fr": "Contrat de bail, promesse de bail ou titre de propriété du local",
+      "label": "Lease, lease promise or property title of the premises",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Titre de propriété ou contrat de bail/achat du local",
+      "made_by": "applicant"
+     },
+     {
+      "id": "used_equipment_expertise",
+      "label_fr": "Rapport d'expertise pour le matériel d'occasion",
+      "label": "Expert report for second-hand equipment",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_bmci_ma_gpbm_vf_0110_pdf",
+      "source_label": "Rapport d'expertise pour matériel d'occasion",
+      "made_by": "applicant"
+     },
+     {
+      "id": "residence_certificate",
+      "label_fr": "Certificat de résidence délivré par la commune",
+      "label": "Residence certificate issued by the commune",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Certificat de résidence délivré par la commune",
+      "made_by": "applicant",
+      "quote": "Certificat de résidence délivré par la commune"
+     },
+     {
+      "id": "fiscal_identifiers",
+      "label_fr": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+      "label": "Tax ID (IF) and common company identifier (ICE)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Identifiant fiscal (IF) et ICE",
+      "made_by": "applicant"
+     },
+     {
+      "id": "no_incident_certificate",
+      "label_fr": "Attestation d'absence d'incident de paiement (Tamwilcom)",
+      "label": "Certificate of no payment incident (Tamwilcom)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "partner_or_secondary",
+      "source": "r_wafir_ma_intelaka_tout_savoir_maroc_2026",
+      "source_label": "Attestation Tamwilcom d'absence d'incidents de paiement (source peu fiable, à confirmer)",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Start-TPE page on tamwilcom.ma (not read)",
+     "Interest and collateral",
+     "Documents and who grants the loan",
+     "Existence d'une liste officielle de pièces pour Start-TPE lui-même (aucune trouvée)",
+     "Qui accorde et décaisse le prêt Start-TPE (banque ou association de prêt d'honneur)",
+     "Formulaire spécifique Start-TPE",
+     "Statut actuel de Start-TPE et son rattachement à Damane Intelak et Al Moustatmir Al Qarawi (Upsilon)",
+     "Fenêtres de dépôt éventuelles",
+     "Liste de pièces = dossier de crédit Intelak d'une banque (BMCI, 2020), pas une liste officielle Start-TPE. Écarts : Wafir (2026) donne une liste différente (résidence, attestation Tamwilcom) ; Upsilon décrit Start-TPE comme un prêt complémentaire sans intérêt, non un prêt d'honneur ; BMCI le qualifie de prêt d'honneur. tamwilcom.ma pages could not be opened in this session (fetch not allowed unless returned by a search; searches returned no tamwilcom.ma result). Operator-page facts rely on the existing KB entry."
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Montant du crédit d'investissement Damane Intelak sollicité (<= 300 000 DH) ; Start-TPE = 20% du crédit éligible, plafond 50 000 DH",
+     "Besoin en fonds de roulement de démarrage à financer",
+     "Chiffre d'affaires <= 10 MDH et société de 5 ans au plus (conditions Intelak)",
+     "Business plan avec plan de financement ; apport personnel",
+     "Garanties sur les composantes du projet (le prêt Start-TPE lui-même est sans sûreté selon BMCI)"
+    ],
+    "steps_fr": [
+     "Passer éventuellement par le CRI ou un guichet entrepreneuriat pour valider le business plan",
+     "Choisir la banque et l'agence",
+     "Déposer le dossier complet de crédit investissement Intelak ; recevoir un accusé de réception daté",
+     "La banque instruit et traite la garantie Damane Intelak avec Tamwilcom ; décision sous 3 semaines au plus (BMCI)",
+     "Prêt Start-TPE décaissé après réalisation de l'investissement, remboursable in fine après 5 ans, sans intérêt (BMCI)"
+    ],
+    "channel_note": "Banque partenaire qui accorde le crédit investissement garanti Damane Intelak (<= 300 000 DH) ; le prêt Start-TPE est lié à ce crédit. Aucune plateforme dédiée trouvée.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Page Start-TPE sur tamwilcom.ma : non trouvée par recherche",
+      "Formulaire officiel Start-TPE : aucun trouvé",
+      "Liste officielle de pièces : non trouvée ; seule la liste bancaire du crédit Intelak a été trouvée",
+      "Kits CRI (déc. 2025 et août 2026) : aucune section Start-TPE",
+      "Aucun document spécifique aux associations de prêt d'honneur (Réseau Entreprendre / Initiative) pour Start-TPE"
+     ]
+    }
+   },
+   "funding_type": "honour_loan"
+  },
+  {
+   "funding_min_mdh": null,
+   "funding_max_mdh": 10,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "energy_green"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "company"
+   ],
+   "benefit_modifiers": [],
+   "conflicts": [],
+   "last_checked": "2026-12-01",
+   "id": "green_invest",
+   "tier": "extended",
+   "name": "Green Invest",
+   "name_fr": "Green Invest (renewable energy)",
+   "institution": "Tamwilcom (ex-CCG) co-financing",
+   "instrument": "co_financing_loan",
+   "summary": "Co-financing of renewable energy projects, at 40% of the project with a cap of 10 MDH, according to an older, undated brochure.",
+   "terms": [
+    "Finances 40% of a renewable energy project, capped at 10 MDH (older Attijari brochure).",
+    "Not listed on the operator's co-financing page read on 2026-11-25: it may have been renamed or stopped."
+   ],
+   "eligibility_rules": [
+    {
+     "id": "sector",
+     "text": "Renewable energy project.",
+     "hard": true,
+     "source": "attijari_tamwilcom_programmes",
+     "field": "sector",
+     "op": "in",
+     "value": [
+      "energy_green"
+     ],
+     "needs_check": "The brochure gives no other conditions."
+    }
+   ],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "Nothing published in the sources read."
+   },
+   "how_to_apply": "Not described. Ask Tamwilcom or your bank whether the programme still exists.",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Not stated."
+   },
+   "contact": {
+    "website": "https://www.tamwilcom.ma",
+    "phone": "+212 537 71 68 68 (Tamwilcom, official site)",
+    "address": "Centre d'affaires, Boulevard Ar Ryad, Hay Ryad, Rabat, B.P 2031",
+    "email": null,
+    "submission_channel": "Through the partner bank; Tamwilcom contact form: https://www.tamwilcom.ma/contact."
+   },
+   "sources": [
+    {
+     "source_id": "attijari_tamwilcom_programmes",
+     "supports": "existence, 40% and 10 MDH"
+    }
+   ],
+   "to_verify": [
+    "Whether Green Invest still exists",
+    "All terms with Tamwilcom"
+   ],
+   "verification": {
+    "status": "unconfirmed_on_operator_page",
+    "checked_on": "2026-12-01",
+    "official_sources": [],
+    "notes": "Only an older, undated bank brochure mentions it; the operator's co-financing page does not."
+   },
+   "application_requirements": {
+    "channel_type": "operator",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Statuts de la société",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Extrait du registre de commerce (modèle 7)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "CIN des dirigeants/associés",
+      "made_by": "applicant"
+     },
+     {
+      "id": "financial_statements",
+      "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "label": "Financial statements for the last financial years (3 years depending on the programme)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "3 derniers bilans / états de synthèse et attestations fiscale et sociale",
+      "made_by": "applicant"
+     },
+     {
+      "id": "tax_compliance_certificate",
+      "label_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+      "label": "Tax-compliance certificate (under 6 months old)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "3 derniers bilans / états de synthèse et attestations fiscale et sociale",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cnss_certificate",
+      "label_fr": "Attestation de la CNSS",
+      "label": "CNSS certificate",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "3 derniers bilans / états de synthèse et attestations fiscale et sociale",
+      "made_by": "applicant"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Devis et factures proforma des équipements, installations et constructions",
+      "made_by": "applicant"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Business plan et plan de financement (fonds propres >= 20%)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financing_plan",
+      "label_fr": "Plan de financement (fonds propres, crédit, subvention)",
+      "label": "Financing plan (own funds, credit, grant)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Business plan et plan de financement (fonds propres >= 20%)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "green_technical_study",
+      "label_fr": "Étude technique ou audit justifiant la catégorie verte",
+      "label": "Technical study or audit justifying the green category",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Étude technique ou audit justifiant la catégorie verte (ex. réduction >= 20% pour efficacité énergétique/dépollution)",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Which documents are required for the file? (no official list is published)",
+     "Whether Green Invest still exists",
+     "All terms with Tamwilcom",
+     "Statut exact : produit actif aujourd'hui ou ligne KfW en préparation seulement",
+     "Liste des banques partenaires habilitées",
+     "Liste officielle des pièces et formulaire",
+     "Critères d'éligibilité techniques détaillés (seuils de réduction, secteurs exclus)",
+     "Le plafond 10 MDH / 40% du kit coïncide-t-il avec la ligne KfW pour TPME",
+     "Statut : Green Invest existe encore comme produit (kit août 2026, plafond 10 MDH ; guide décarbonation : 40%, 10 MDH). Le Matin (mars et juin 2026) indique que la ligne KfW de 31 M EUR est en préparation, sans lancement confirmé. Pas de renommage trouvé. Pièces 'typical' d'après un dossier de crédit d'investissement bancaire. tamwilcom.ma pages could not be opened in this session (fetch not allowed unless returned by a search; searches returned no tamwilcom.ma result). Operator-page facts rely on the existing KB entry."
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Catégorie du projet : énergie renouvelable, efficacité énergétique et dépollution (réduction >= 20%), gestion des déchets, fabrication d'équipements verts",
+     "Coût du projet ; fonds propres >= 20% ; part Tamwilcom jusqu'à 40% du prêt, plafond 10 MDH à 2,5% HT ; construction <= 20% du coût",
+     "Durée jusqu'à 12 ans, différé jusqu'à 4 ans (guide CRI non daté)",
+     "Société de droit marocain viable et solvable, hors promotion immobilière et pêche",
+     "Évaluation du projet par la banque, éventuellement avec expertise"
+    ],
+    "steps_fr": [
+     "Préparer le dossier et le déposer auprès d'une banque partenaire",
+     "La banque évalue le projet, éventuellement avec expertise",
+     "Tamwilcom examine le dossier et donne son accord",
+     "La banque établit le contrat de prêt",
+     "La banque débloque les fonds"
+    ],
+    "channel_note": "Banques partenaires (point d'entrée du prêt) ; Tamwilcom Business Center Casablanca et centres régionaux cités. La ligne KfW de 31 M EUR destinée aux TPME est en préparation (2026) : banques commerciales marocaines uniquement.",
+    "documents_research": {
+     "checked_on": "2026-12-09",
+     "not_found": [
+      "Formulaire Green Invest : aucun trouvé",
+      "Liste officielle de pièces : non trouvée",
+      "Page Green Invest de tamwilcom.ma non ouverte directement",
+      "Appel ou fenêtre de dépôt : aucun trouvé",
+      "Aucun renommage trouvé"
+     ]
+    }
+   },
+   "funding_type": "loan"
+  }
+ ]
+}

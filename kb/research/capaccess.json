@@ -1,0 +1,179 @@
+{
+ "program_id": "capaccess",
+ "checked_on": "2026-12-09",
+ "channel": "Bank of Africa (chargé d'affaires ou formulaire en ligne / WhatsApp / agence) ; la banque complète le dossier et le transmet à Tamwilcom pour le comité de crédit CapAccess (réponse sous 10 jours ouvrables après dossier complet). Autres distributeurs trouvés : CapAccess by BMCI (formulaire de prise de rendez-vous) et Attijari CapAccess (Attijariwafa bank), non lus en détail.",
+ "documents_status": "unpublished",
+ "documents": [
+  {
+   "id": "etats_financiers_certifies_3_ans",
+   "name_fr": "États financiers certifiés couvrant au moins 3 ans d'activité (critère d'éligibilité cité par BMCI)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.bmci.ma/entreprises/capaccess-by-bmci",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "calcul_ratio_endettement",
+   "name_fr": "Éléments permettant de calculer le ratio d'endettement avant crédit conjoint (<= 5)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.bankofafrica.ma/en/entreprises/cofinancements/cap-access-bank-africa",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "statuts",
+   "name_fr": "Statuts à jour",
+   "required": null,
+   "applies_to": "sa",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "registre_commerce",
+   "name_fr": "Registre de commerce / modèle J récent",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "attestation_fiscale_cnss",
+   "name_fr": "Attestations de régularité fiscale et sociale",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "cin_dirigeants",
+   "name_fr": "CIN des associés et dirigeants",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "business_plan",
+   "name_fr": "Business plan et description du projet d'investissement",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N6_Les_financements_dinvestissements.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "previsionnels",
+   "name_fr": "Comptes prévisionnels",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "devis_proforma",
+   "name_fr": "Devis / factures proforma des investissements",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N6_Les_financements_dinvestissements.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "releves_bancaires_engagements",
+   "name_fr": "Relevés bancaires et état des engagements bancaires",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  },
+  {
+   "id": "note_esg",
+   "name_fr": "Éléments sur les pratiques ESG (critère cité par Bank of Africa)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "https://www.bankofafrica.ma/en/entreprises/cofinancements/cap-access-bank-africa",
+   "quote": "",
+   "confidence": "partner_or_secondary"
+  }
+ ],
+ "forms": [
+  {
+   "name_fr": "Formulaire de contact / prise de contact Bank of Africa (CapAccess)",
+   "url": "https://www.bankofafrica.ma/en/entreprises/cofinancements/cap-access-bank-africa",
+   "fields_summary": "Client Bank of Africa ou non; demande d'information ou souscription; consentement aux mentions légales. Pas un dossier de crédit."
+  },
+  {
+   "name_fr": "Formulaire 'Prendre rendez-vous avec un chargé d'affaires' (CapAccess by BMCI)",
+   "url": "https://www.bmci.ma/entreprises/capaccess-by-bmci",
+   "fields_summary": "Raison sociale, civilité, nom, prénom, objet, centre d'affaires, mobile, pays; rappel sous 48 h. Pas un dossier de crédit."
+  }
+ ],
+ "extra_inputs_fr": [
+  "Montant du crédit conjoint (min 3 MDH; junior max 1/3, plafond 30 MDH; senior au moins 2/3)",
+  "Chiffre d'affaires annuel entre 10 et 500 MDH, au moins 3 ans d'activité, ratio d'endettement <= 5",
+  "Déclaration de non-procédure (conciliation, sauvegarde, redressement, liquidation)",
+  "Engagement / pratiques ESG (critère affiché par Bank of Africa)",
+  "Durée senior négociée; junior jusqu'à 3 ans au-delà du senior, plafond 12 ans",
+  "Garanties : Damane Istitmar possible sur les deux tranches; apport propre fixé par la banque"
+ ],
+ "steps_fr": [
+  "Contacter le chargé d'affaires Bank of Africa (ou Attijariwafa, BMCI) ou remplir le formulaire de contact.",
+  "Vérifier l'éligibilité avec la banque (chiffre d'affaires, ancienneté, ratio d'endettement, ESG).",
+  "Constituer le dossier avec la banque (liste communiquée par la banque).",
+  "La banque transmet le dossier complet à Tamwilcom pour contre-étude au comité de crédit CapAccess.",
+  "Réponse de Tamwilcom sous 10 jours ouvrables après dossier complet, puis contractualisation."
+ ],
+ "ask_operator": [
+  "Liste des pièces auprès de Bank of Africa (CRC 080 100 8100) ou du chargé d'affaires",
+  "Page CapAccess de Tamwilcom : non lue",
+  "Banques distributrices supplémentaires (BMCI, Attijariwafa) et leurs listes de pièces",
+  "Taux et frais : non publiés"
+ ],
+ "not_found": [
+  "Formulaire de demande de crédit CapAccess publié",
+  "Liste officielle de pièces par Tamwilcom ou le Fonds Mohammed VI pour l'Investissement",
+  "Check-list de pièces dans la brochure Bank of Africa, sur sa page produit et sur la page BMCI (aucune)",
+  "Liste par forme juridique",
+  "Pages Attijari CapAccess (Le Matin, Medias24, Le360) non lues"
+ ],
+ "sources": [
+  {
+   "url": "https://www.bankofafrica.ma/sites/default/files/capaccess_brochure.pdf",
+   "title": "Brochure CapAccess",
+   "publisher": "Bank of Africa",
+   "reliability": "partner_bank_brochure"
+  },
+  {
+   "url": "https://www.bankofafrica.ma/en/entreprises/cofinancements/cap-access-bank-africa",
+   "title": "Cap Access by Bank of Africa",
+   "publisher": "Bank of Africa",
+   "reliability": "partner_bank_brochure"
+  },
+  {
+   "url": "https://www.bmci.ma/entreprises/capaccess-by-bmci",
+   "title": "CapAccess by BMCI",
+   "publisher": "BMCI",
+   "reliability": "partner_bank_brochure"
+  },
+  {
+   "url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N6_Les_financements_dinvestissements.pdf",
+   "title": "Notice N6 Les financements d'investissements (liste générique, pas CapAccess)",
+   "publisher": "Crédit du Maroc",
+   "reliability": "partner_bank_brochure"
+  },
+  {
+   "url": "https://www.creditdumaroc.ma/sites/default/files/notices/Notice_N7_Le_financement_Leasing.pdf",
+   "title": "Notice N7 Le financement Leasing (liste générique, pas CapAccess)",
+   "publisher": "Crédit du Maroc",
+   "reliability": "partner_bank_brochure"
+  }
+ ]
+}

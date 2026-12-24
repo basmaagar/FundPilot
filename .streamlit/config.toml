@@ -1,0 +1,63 @@
+# Thème FundPilot : gris clair chaud, doré ancien, titres en Cormorant Garamond, texte en Hanken Grotesk.
+# Les polices sont servies depuis le dossier static/ de ce projet : aucun appel à Google Fonts, rien ne sort de l'ordinateur.
+[client]
+showSidebarNavigation = false
+
+[server]
+enableStaticServing = true
+
+[theme]
+base = "light"
+baseRadius = "2px"
+buttonRadius = "2px"
+font = "Hanken Grotesk"
+headingFont = "Cormorant Garamond"
+
+# Un seul style : le thème « sombre » reprend exactement les couleurs du thème clair. Ainsi le choix enregistré dans le navigateur
+# (menu Streamlit ou réglage du système) ne change jamais l'identité visuelle : gris clair chaud et doré ancien.
+[theme.light]
+primaryColor = "#8C6A2B"
+backgroundColor = "#F4F3F0"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#262521"
+linkColor = "#8C6A2B"
+borderColor = "#DAD6CC"
+
+[theme.dark]
+primaryColor = "#8C6A2B"
+backgroundColor = "#F4F3F0"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#262521"
+linkColor = "#8C6A2B"
+borderColor = "#DAD6CC"
+
+[[theme.fontFaces]]
+family = "Hanken Grotesk"
+url = "app/static/fonts/hanken-grotesk-latin-400-normal.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Hanken Grotesk"
+url = "app/static/fonts/hanken-grotesk-latin-500-normal.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Hanken Grotesk"
+url = "app/static/fonts/hanken-grotesk-latin-600-normal.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Cormorant Garamond"
+url = "app/static/fonts/cormorant-garamond-latin-500-normal.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Cormorant Garamond"
+url = "app/static/fonts/cormorant-garamond-latin-600-normal.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Cormorant Garamond"
+url = "app/static/fonts/cormorant-garamond-latin-500-italic.woff2"
+weight = 500
+style = "italic"
