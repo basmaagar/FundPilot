@@ -1,31 +1,27 @@
 """FundPilot - assistant : une conversation (agents LangGraph) qui vous interroge, classe les programmes, répond avec des sources
 et prépare un dossier de candidature pour chaque programme que vous confirmez (il faut une identité vérifiée)."""
-import json
 import re
 import os
-import secrets
-from datetime import date
 import sys
 from pathlib import Path
 
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from agents import schema, tools as atools
 from agents.graph import Deps
 from agents.llm import GeminiLLM, LLM
 from rag.gemini import api_key as gemini_api_key, key_status
 from agents.pack import pack_markdown
 from agents.runner import Assistant
 from dossier import cv as cvmod
-from dossier import agent as dag, fields as dfields, pieces as dpieces, specimens as dspec, templates as dtpl
-from kb import documents as kbdocs
+from dossier import agent as dag, fields as dfields, pieces as dpieces, specimens as dspec
 from kb import eligibility as elig
 from rag.search import Retriever
-from delivery import receipt as dreceipt
 from submitter import facts as SF, history as shistory, job as sjob, needs as SN, policy as SPOL
 from submitter.run import PROGRAM_TEXT
-from ui import labels as FRL, views
+from services import dossier as dsvc, portal as psvc
+from services.texts import PROGS, SOURCES, pname
+from ui import views
 from kb import goal as kgoal
 from ui.services import get_delivery
 
@@ -65,8 +61,8 @@ from ui import persist
 thread = persist.restore(ss)
 
 # identity from the main page (verified = face match + liveness)
-verified = bool(ss.get("face", {}).get("match") and ss.get("liveness"))
-identity = {"verified": verified, "data": ss.get("confirmed", {})}
+identity = dsvc.identity_of(ss)
+verified = identity["verified"]
 if "stage_asst" not in ss:
     ss["stage_asst"] = "dossier"
 SEND = ss["stage_asst"] == "send"
@@ -77,10 +73,7 @@ if SEND:
 else:
     theme.heading("Étape IV · Dossier", "Préparer votre dossier", "Choisissez les programmes retenus, répondez aux questions manquantes, "
                   "puis FundPilot rédige les documents Word en français.")
-if not A.started(thread):
-    A.start(thread, identity)
-elif verified and not A.state(thread).get("identity", {}).get("verified"):
-    A.set_identity(thread, identity)
+state = dsvc.sync(ss, A, thread)                         # identité vérifiée, réponses de l'étape Piste, âge et sexe de la carte
 if verified:
     st.caption("Identité vérifiée : les dossiers peuvent être préparés et envoyés.")
 else:
@@ -88,38 +81,19 @@ else:
     if st.button("Vérifier mon identité", type="primary", key="to_identity"):
         st.switch_page("pages/4_Identite.py")
 
-state = A.state(thread)
-# 1. what the Goal page collected becomes the profile (once per distinct set of answers; the answers are kept for a refresh)
-_sig = json.dumps(ss.get("goal_profile") or {}, sort_keys=True, default=str)
-if ss.get("goal_profile") and ss.get("_goal_sig") != _sig:
-    A.set_profile(thread, ss["goal_profile"])
-    ss["_goal_sig"] = _sig
-    state = A.state(thread)
-# 2. what the verified ID card gives for free (age, sex): added when missing, never over something already known
-_known = state.get("profile", {})
-_free = {k: v for k, v in atools.identity_profile(identity, date.today()).items() if k not in _known} if verified else {}
-if _free:
-    A.set_profile(thread, _free)
-    state = A.state(thread)
 if ss.get("goal_route"):
     _gr = ss["goal_route"]
     st.info(f"Depuis votre objectif : **{_gr['name']}**. Les programmes de cette piste sont déjà retenus ci-dessous.")
 KB = elig.load_kb()
-SOURCES = {s["id"]: s for s in KB["sources"]}
-PROGS = {p["id"]: p for p in KB["programs"]}
 profile_now = state.get("profile", {})
 results = elig.evaluate_all(profile_now, KB)
 
-PORTAL_URL_DEFAULT = os.environ.get("FUNDPILOT_PORTAL_URL", "https://basmaagar.github.io/guichet-demo/")
+PORTAL_URL_DEFAULT = psvc.default_url()
 SUBMIT_PROGRAMS = tuple(PROGRAM_TEXT)                 # the demo portal has a form for each of the 13 programmes
 _frag = getattr(st, "fragment", None) or getattr(st, "experimental_fragment", None)
 
 
-STATUS_FR = {"needs_info": "il manque des informations", "error": "erreur", "cannot_continue": "impossible de continuer", "refused": "refusé", "declined": "refusé par vous", "stopped": "arrêté"}
-
-
-def CAT_LABEL(k):
-    return (SN.CATALOGUE.get(k) or {}).get("label", k)
+STATUS_FR = psvc.STATUS_FR
 
 
 def _icon(e):
@@ -286,24 +260,14 @@ def portal_result(pid, prog, out, chosen, record):
 
 def confirmation(pid, res):
     """Once per receipt: write it in the local history and, if an address was given, queue the confirmation email (n8n + Gmail)."""
-    ref = res["reference"]
-    info = ss.setdefault("sub_notify", {}).get(pid, {})
-    docs = info.get("docs", [])
     dl = get_delivery()
-    if not shistory.has(ref):
-        shistory.add(ref, pid, PROGS[pid]["name"], res.get("verified"), docs)
-    to, rid = info.get("to"), ss.setdefault("sub_mail", {}).get(ref)
-    if to and not rid and res.get("verified"):
-        try:
-            rec = dreceipt.send_receipt(dl, to, PROGS[pid]["name"], ref, res.get("verified"), docs,
-                                        cin=identity.get("data", {}).get("cin_number"), program_id=pid)
-            rid = ss["sub_mail"][ref] = rec["request_id"]
-            shistory.add(ref, pid, PROGS[pid]["name"], res.get("verified"), docs, email_request=rid, email_domain=to.split("@")[1].lower())
-        except dreceipt.DeliveryError as e:
-            st.warning(f"L'e-mail de confirmation n'a pas été envoyé : {e}")
+    got = psvc.confirm_receipt(ss, pid, res, dl, identity)
+    to, rid = got["to"], got["request"]
+    if got["error"]:
+        st.warning(f"L'e-mail de confirmation n'a pas été envoyé : {got['error']}")
     if rid:
         stt = dl.status(rid) or {}
-        label = {"queued": "envoi en cours par n8n...", "sent": "envoyé", "failed": "ÉCHEC", "unknown": "pas de réponse de n8n (vérifiez ses exécutions)"}.get(stt.get("status"), stt.get("status"))
+        label = psvc.MAIL_FR.get(stt.get("status"), stt.get("status"))
         (st.error if stt.get("status") in ("failed", "unknown") else st.info)(f"E-mail de confirmation à {to or 'vous'} : {label}" + (f" ({stt['detail']})" if stt.get("detail") else ""))
     elif to and not res.get("verified"):
         st.warning("Pas d'e-mail de confirmation : le récépissé ne correspond pas à vos données, vérifiez-le d'abord sur le portail.")
@@ -328,21 +292,7 @@ def history_list(pid):
 
 def launch(pid, prog, out, chosen, record, to=None, url=None):
     """Starts the agent with the documents, the pieces the person gave, and the answers collected before the run."""
-    ctx = ss.setdefault("sub_ctx", {}).setdefault(pid, {})
-    if url:
-        ctx["url"] = url
-    if to is not None:
-        ctx["to"] = to
-    files = {did: (dtpl.FILENAMES[did] + ".docx", out["files"][dtpl.FILENAMES[did] + ".docx"]) for did in chosen
-             if dtpl.FILENAMES[did] + ".docx" in out["files"]}
-    needs_p = dpieces.needed(prog, state.get("profile") or {})
-    files.update(dpieces.numbered(needs_p, ss.get("pieces", {}).get(pid, {})))            # les pièces déposées sont proposées à l'agent, les autres restent « non disponibles »
-    d = sjob.start(ctx.get("url") or PORTAL_URL_DEFAULT, pid, "auto", identity, state.get("profile", {}), record or {}, files,
-                   answers=ss.get("portal_ans", {}).get(pid, {}), consent=ss.get("portal_consent", {}).get(pid, False))
-    ss.setdefault("sub_job", {})[pid] = d
-    import hashlib
-    ss.setdefault("sub_notify", {})[pid] = {"to": (ctx.get("to") or "").strip() or None,
-        "docs": [(n, hashlib.sha256(b).hexdigest()) for _, (n, b) in sorted(files.items())]}
+    psvc.launch(ss, pid, out, chosen, record, identity, state.get("profile") or {}, to=to, url=url)
     st.rerun()
 
 
@@ -403,7 +353,7 @@ def portal_section(pid, prog, out, chosen, record):
                               value=ss.get("portal_consent", {}).get(pid, False), key=f"pc_{pid}")
         go_ = st.form_submit_button("Lancer l'agent", type="primary")
     if go_:
-        bad = [f"{CAT_LABEL(k)} : {SN.validate(k, v)}" for k, v in got.items() if SN.validate(k, v)]
+        bad = psvc.check_answers(got)
         if bad:
             for b_ in bad:
                 st.error(b_)
@@ -417,32 +367,8 @@ def portal_section(pid, prog, out, chosen, record):
 
 
 # ---- programmes retenus : ceux du parcours Goal, ceux confirmés dans l'aide, ou ceux choisis ici -----------------------
-dtpl_ids = {pid for pid in PROGS if any(d["id"] in dtpl.BUILDERS for d in kbdocs.resolve(PROGS[pid], profile_now))}
-confirmed_in_chat = list(state.get("packs", {}))
-route_ids = [x for x in (ss.get("goal_route") or {}).get("ids", []) if x in dtpl_ids]
-sel_now = [x for x in ss.get("sel_programs", []) if x in dtpl_ids]
-new_chat = [c for c in confirmed_in_chat if c not in ss.get("_seen_chat", [])]
-add = list(new_chat)
-if ss.get("_route_sig") != route_ids:                   # a new route from the Goal page: keep it AND whatever was already chosen
-    add += route_ids
-    ss["_route_sig"] = route_ids
-ss["sel_programs"] = [x for x in dict.fromkeys(sel_now + add) if x in dtpl_ids]
-ss["_seen_chat"] = confirmed_in_chat
-
-
-def _show(k, v):
-    if isinstance(v, bool):
-        return "oui" if v else "non"
-    if isinstance(v, list):
-        return ", ".join(str(schema.FR.option(k, x)) if isinstance(x, str) else str(x) for x in v)
-    return str(schema.FR.option(k, v)) if isinstance(v, str) else str(v)
-
-
-GROUPS_FR = {"promoter": "Vous", "company": "L'entreprise", "project": "Le projet", "investment": "Investissements", "financing": "Financement", "forecast": "Prévisions"}
-
-
-def pname(pid):
-    return PROGS[pid].get("name_fr") or PROGS[pid]["name"]
+dtpl_ids = dsvc.programme_ids(profile_now)
+dsvc.merge_selection(ss, state, dtpl_ids)
 
 
 def go(stage):
@@ -459,7 +385,7 @@ if not SEND:
     if not sel:
         st.info("Choisissez au moins un programme. Pour comparer, ouvrez « Comparer tous les programmes » plus bas, "
                 "ou revenez à l'étape Projet pour qu'on vous propose les meilleures pistes.")
-    _got = [f"{kgoal.fieldname(k, 'fr')} : {_show(k, v)}" for k, v in profile_now.items() if k in schema.LABEL]
+    _got = dsvc.known_lines(profile_now)
     if _got:
         st.caption("**Déjà repris de votre projet et de votre identité :** " + " · ".join(_got))
     with st.expander("Compléter mon profil"):
@@ -475,17 +401,17 @@ if not SEND:
                 st.rerun()
     for pid in sel:
         prog, profile = PROGS[pid], state.get("profile", {})
-        resolved = [d for d in kbdocs.resolve(prog, profile) if d["id"] in dtpl.BUILDERS]
+        resolved = dsvc.writable(prog, profile)
         with st.expander(f"{prog.get('name_fr') or prog['name']} : {len(resolved)} document(s) que FundPilot peut rédiger", expanded=len(sel) == 1):
             if not resolved:
                 st.write("FundPilot n'a pas encore de modèle pour les documents de ce programme.")
                 continue
             if prog["application_requirements"]["documents_status"] != "published":
                 st.caption("Aucune liste officielle de documents n'est publiée pour ce programme : la liste ci-dessous mélange documents rapportés et usuels. Confirmez-la auprès de la banque.")
-            labels = {d["id"]: f"{dtpl.FILENAMES[d['id']].replace('_', ' ')}  [{views.TAG[d['confidence']]}]" for d in resolved}
+            labels = dsvc.doc_labels(resolved)
             chosen = st.multiselect("Documents à construire", list(labels), default=list(labels), format_func=labels.get, key=f"docs_{pid}")
             store = ss.setdefault("dossiers", {})
-            dos = dag.Dossier.from_dict(store[pid]) if pid in store and store[pid]["doc_ids"] == chosen else dag.Dossier(chosen, (store.get(pid) or {}).get("record"))
+            dos = dsvc.open_dossier(store, pid, chosen)
             mode = st.radio("Comment voulez-vous fournir les informations du projet ?", ["Téléverser mon business plan (.docx, .pdf, .txt)", "Répondre aux questions"], key=f"mode_{pid}")
             if mode.startswith("Téléverser"):
                 up = st.file_uploader("Business plan", type=["docx", "pdf", "txt", "md"], key=f"up_{pid}")
@@ -517,21 +443,14 @@ if not SEND:
                 with st.form(f"fiche_{pid}"):
                     typed = {}
                     for grp in dict.fromkeys(dfields.BY_KEY[k]["group"] for k in miss):
-                        st.markdown(f"#### {GROUPS_FR.get(grp, grp)}")
+                        st.markdown(f"#### {dsvc.GROUPS_FR.get(grp, grp)}")
                         for k in [k for k in miss if dfields.BY_KEY[k]["group"] == grp]:
                             kind = dfields.BY_KEY[k]["kind"]
                             typed[k] = (st.text_input if kind in ("number", "int", "pct") else st.text_area)(
                                 dfields.BY_KEY[k]["question"], value=sugg.get(k, ""), key=f"fi_{pid}_{k}_{bool(sugg.get(k))}",
                                 **({} if kind in ("number", "int", "pct") else {"height": 90}))
                     if st.form_submit_button("Enregistrer la fiche", type="primary"):
-                        errs = []
-                        for k, text in typed.items():
-                            if text.strip():
-                                ok, note = dos.answer(k, text)
-                                if ok:
-                                    sugg.pop(k, None)
-                                else:
-                                    errs.append(note)
+                        errs = dsvc.save_fiche(dos, typed, sugg)
                         store[pid] = dos.to_dict()
                         if errs:
                             for e in errs:
@@ -544,9 +463,7 @@ if not SEND:
                 with st.expander("CV du porteur : le détailler (optionnel, recommandé)"):
                     st.caption("Sans photo ni numéro de CIN. Plus le CV est précis, plus il est convaincant : il sort en PDF mis en page et en Word. "
                                "Une ligne par expérience ou par diplôme ; les champs séparés par « | ».")
-                    cur = cvmod.normalize(dos.record.get("cv"))
-                    if cvmod.is_empty(cur) and dfields.has(dos.record, "education_experience"):
-                        cur = cvmod.from_text(dos.record["education_experience"])
+                    cur = dsvc.current_cv(dos.record)
                     cvv = ss.setdefault("cv_ver", {})
                     ver_ = cvv.get(pid, 0)
                     prop = ss.setdefault("cv_prop", {})
@@ -570,12 +487,7 @@ if not SEND:
                         c_tl = c3_.text_area("Outils et logiciels", value=", ".join(cur["tools"]), height=90, key=f"cvt_{pid}_{ver_}")
                         c_ac = c4_.text_area("Réalisations (une par ligne)", value="\n".join(cur["achievements"]), height=90, key=f"cva_{pid}_{ver_}")
                         if st.form_submit_button("Enregistrer le CV", type="primary"):
-                            new = cvmod.normalize({"profile": c_prof, "experiences": cvmod.parse_experiences(c_exp), "education": cvmod.parse_education(c_edu),
-                                                   "skills": cvmod.parse_list(c_sk), "languages": cvmod.parse_languages(c_lg), "tools": cvmod.parse_list(c_tl),
-                                                   "achievements": [x.strip() for x in c_ac.splitlines() if x.strip()]})
-                            dos.record["cv"] = new
-                            if cvmod.to_text(new):
-                                dos.record["education_experience"] = cvmod.to_text(new)
+                            dsvc.save_cv(dos, c_prof, c_exp, c_edu, c_sk, c_lg, c_tl, c_ac)
                             prop.pop(pid, None)
                             store[pid] = dos.to_dict()
                             st.rerun()
@@ -639,8 +551,7 @@ if not SEND:
             annex = dpieces.for_documents(needs_p, held)
 
             def pack_files(out_):
-                """The Word files plus the numbered supporting documents, as the delivery pack needs them."""
-                return {**out_["files"], **{"pieces/" + nm: data_ for nm, data_ in dpieces.numbered(needs_p, held).values()}}
+                return dsvc.pack_files(out_, needs_p, held)
 
             def build_now():
                 bar = st.progress(0.0, text="Préparation...")
