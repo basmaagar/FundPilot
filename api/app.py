@@ -16,6 +16,7 @@ from fastapi import APIRouter, Body, Depends, FastAPI, File, Form, Request, Resp
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException
+from starlette.formparsers import MultiPartParser
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from services import ServiceError, aide, dossier, goal, identity, portal, programme, runtime
@@ -30,6 +31,7 @@ CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": CSP}
 log = logging.getLogger("fundpilot.api")
 store = Store()
+MultiPartParser.spool_max_size = MAX_BODY + 1              # un fichier reçu reste en mémoire : par défaut, au-delà de 1 Mo, il passerait par le disque
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("text/javascript", ".js")               # le registre de Windows donne parfois text/plain
 
@@ -151,6 +153,18 @@ def session_view(ss):
 @api.get("/session")
 def get_session(s: S):
     return session_view(s.ss)
+
+
+@api.post("/session/open")
+def open_page(s: S):
+    """Appelé une fois à chaque chargement de la page, avant tout affichage : ce qui est sensible ne survit pas à un rechargement."""
+    ss = s.ss
+    identity.forget_private(ss)
+    portal.forget_private(ss)
+    A = runtime.get_assistant()
+    for pid, files in list(A.dossier_files(s.thread).items()):      # le pack d'e-mail gardait une copie des pièces
+        A.set_dossier_files(s.thread, pid, {n: b for n, b in files.items() if not n.startswith("pieces/")})
+    return session_view(ss)
 
 
 @api.post("/session/reset")

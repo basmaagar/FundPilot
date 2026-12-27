@@ -1,7 +1,7 @@
 # storage/ - where the ID photos live, for how long, and how the phone sends them
 
 ```
-phone ──(presigned link, 10 min)──► S3 bucket (private, encrypted)  or  local vault (encrypted)
+phone ──(presigned link, 10 min)──► S3 bucket (private, encrypted)  or  the app's memory (default)
                                          │
 desktop app ◄── reads the 3 images ──────┘ ── copies to memory ── DELETES them right away
 ```
@@ -9,6 +9,7 @@ desktop app ◄── reads the 3 images ──────┘ ── copies to 
 | file | role |
 |---|---|
 | `base.py` | `Store` interface, key rules (`sessions/<random id>/<front|back|selfie>`), image type from bytes |
+| `memory.py` | the default: images in this process's memory only, expire by themselves |
 | `local.py` | folder backend, Fernet-encrypted, signed upload tokens |
 | `s3.py` | S3 backend (SSE-S3, presigned POST limited in size and type) |
 | `vault.py` | consent gate, retention (`purge_session`, `purge_expired`), audit log without personal data |
@@ -21,7 +22,7 @@ Retention: the app deletes the images as soon as they are processed or the user 
 `purge_expired()` removes anything older than `FUNDPILOT_RETENTION_MIN` (30 by default) at start-up; the S3
 lifecycle rule (1 day) is the last net (S3 runs it about once a day, so it is not the main mechanism).
 
-## Use the local vault (default, nothing to set up)
+## Use the memory store (default, nothing to set up)
 `streamlit run app.py` -> tick the consent box -> tab "Use my phone" -> scan the QR code (same Wi-Fi).
 Windows may ask to allow Python through the firewall for private networks: allow it.
 

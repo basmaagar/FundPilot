@@ -44,9 +44,12 @@ def launch(ss, pid, out, chosen, record, identity, profile, to=None, url=None):
     files = {did: (dtpl.FILENAMES[did] + ".docx", out["files"][dtpl.FILENAMES[did] + ".docx"]) for did in chosen
              if dtpl.FILENAMES[did] + ".docx" in out["files"]}
     files.update(dpieces.numbered(dpieces.needed(PROGS[pid], profile), ss.get("pieces", {}).get(pid, {})))      # les pièces absentes restent « non disponibles »
+    ss.setdefault("sub_ok", set()).discard(pid)
     d = sjob.start(ctx.get("url") or default_url(), pid, "auto", identity, profile, record or {}, files,
                    answers=ss.get("portal_ans", {}).get(pid, {}), consent=ss.get("portal_consent", {}).get(pid, False))
     ss.setdefault("sub_job", {})[pid] = d
+    if ss.get("sid"):
+        _STARTED.setdefault(ss["sid"], []).append(d)
     ss.setdefault("sub_notify", {})[pid] = {"to": (ctx.get("to") or "").strip() or None,
                                             "docs": [(n, hashlib.sha256(b).hexdigest()) for _, (n, b) in sorted(files.items())]}
 
@@ -124,6 +127,8 @@ def approve(c, yes):
     if not c.job or (sjob.state(c.job).get("pending") or {}).get("type") != "approve":
         raise ServiceError("L'agent n'attend pas d'approbation.")
     sjob.answer(c.job, yes is True)
+    if yes is True:
+        c.ss.setdefault("sub_ok", set()).add(c.pid)
 
 
 def _result(c):
@@ -175,11 +180,39 @@ def close(c):
         c.ss["sub_job"].pop(c.pid, None)
 
 
+_STARTED = {}                                              # identifiant de session -> agents lancés
+
+
+def forget_orphans(ss):
+    """Streamlit oublie ses agents quand la page est rechargée. Ceux qui attendent quelqu'un ou qui ont fini sont arrêtés, avec leurs documents ;
+    un agent en plein travail l'est au passage suivant (il peut être en train d'envoyer ce que vous venez d'approuver)."""
+    mine = {str(d) for d in (ss.get("sub_job") or {}).values()}
+    jobs = _STARTED.get(ss.get("sid")) or []
+    for d in [d for d in jobs if str(d) not in mine]:
+        st = sjob.state(d)
+        if st.get("pending") or st.get("result") or not st.get("alive", True):
+            sjob.clean(d)
+            jobs.remove(d)
+
+
+def forget_private(ss):
+    """La page a été rechargée : pièces, réponses au portail et accord ne survivent pas. Un agent qui n'a pas encore votre approbation est arrêté
+    (rien n'a été envoyé) ; après l'approbation, on le laisse finir pour ne pas perdre le récépissé."""
+    for pid, d in list((ss.get("sub_job") or {}).items()):
+        st = sjob.state(d)
+        if (st.get("result") or {}).get("status") != "submitted" and not (pid in ss.get("sub_ok", ()) and st.get("alive", True) and not st.get("result")):
+            sjob.clean(d)
+            ss["sub_job"].pop(pid)
+    for k in ("pieces", "portal_ans", "portal_consent", "sub_ctx"):
+        ss.pop(k, None)
+
+
 def clean_jobs(ss):
-    """Arrête les agents de la session et efface leurs dossiers temporaires."""
+    """Arrête les agents de la session et oublie ce qu'ils avaient reçu."""
     for d in list((ss.get("sub_job") or {}).values()):
         sjob.clean(d)
     ss.pop("sub_job", None)
+    _STARTED.pop(ss.get("sid"), None)
 
 
 # ---------------------------------------------------------------- vue

@@ -174,7 +174,7 @@ function Pieces({ d, demo, act, busy }: { d: Desk; demo: boolean; act: Act; busy
     <>
       <h3 style={{ margin: '1.6rem 0 .3rem' }}>Pièces justificatives à joindre</h3>
       <Progress ratio={p.ratio} text={`${p.provided} pièce(s) sur ${p.total} jointes${p.missing_required ? ` · ${p.missing_required} obligatoire(s) manquante(s)` : ''}`} />
-      <p className="muted">Elles n’empêchent ni la construction du dossier ni l’envoi : celles que vous avez déjà sont jointes, les autres sont listées dans le plan de financement et dans le rapport. Les fichiers restent en mémoire le temps de la session et ne sont jamais conservés sur disque.</p>
+      <p className="muted">Elles n’empêchent ni la construction du dossier ni l’envoi : celles que vous avez déjà sont jointes, les autres sont listées dans le plan de financement et dans le rapport. Les fichiers restent dans la mémoire du serveur, jamais sur disque : recharger la page les efface.</p>
       <div className="grid2 pieces">
         {p.items.map((x) => (
           <div className="card" key={x.id}>

@@ -136,6 +136,22 @@ WHITELIST = {"mrz": MRZ_CHARS, "mrz_block": MRZ_CHARS, "date": "0123456789/.-",
              "number": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", "sex": "MF"}
 
 
+def _tesseract_data(tess, gray, lang, cfg):
+    """pytesseract.image_to_data(..., DICT) through the program's stdin and stdout: pytesseract itself writes the picture in a temporary file."""
+    import shlex
+    import subprocess
+    png = cv2.imencode(".png", gray)[1].tobytes()
+    cmd = [tess.tesseract_cmd, "stdin", "stdout", "-l", lang, "-c", "tessedit_create_tsv=1", *shlex.split(cfg)]
+    args = {k: v for k, v in tess.subprocess_args().items() if k not in ("stdin", "stdout", "stderr")}
+    try:
+        p = subprocess.run(cmd, input=png, capture_output=True, **args)
+    except FileNotFoundError:
+        raise tess.TesseractNotFoundError() from None
+    if p.returncode:
+        raise tess.TesseractError(p.returncode, tess.get_errors(p.stderr))
+    return tess.file_to_dict(p.stdout.decode("utf-8").replace("\r\n", "\n"), "\t", -1) or {"text": []}
+
+
 def ocr_tesseract(img, kind=None, lang="eng"):
     import shutil
     import pytesseract
@@ -147,7 +163,7 @@ def ocr_tesseract(img, kind=None, lang="eng"):
     cfg = f"--psm {psm}"
     if kind in WHITELIST:
         cfg += f" -c tessedit_char_whitelist={WHITELIST[kind]}"
-    d = pytesseract.image_to_data(gray, lang=lang, config=cfg, output_type=pytesseract.Output.DICT)
+    d = _tesseract_data(pytesseract.pytesseract, gray, lang, cfg)
     items = []
     for i, t in enumerate(d["text"]):
         if t.strip() and float(d["conf"][i]) >= 0:

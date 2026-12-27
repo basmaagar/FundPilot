@@ -102,7 +102,7 @@ Chaque écriture renvoie la vue à jour de l'écran : React n'a aucune règle m�
 
 | Méthode et chemin | Rôle |
 |---|---|
-| `GET /api/session` · `POST /api/session/reset` | état général · recommencer à zéro |
+| `GET /api/session` · `POST /api/session/open` · `POST /api/session/reset` | état général · page (re)chargée : oublier ce qui est sensible · recommencer à zéro |
 | `GET, POST /api/programme` · `POST /api/programme/continue` | choix et réponses (`pick`, `values`), verdict |
 | `GET, POST /api/goal` | vue de l'écran courant · une `action` (`choose`, `status`, `numbers`, `criterion`, `answer`, `results`, `back`, `restart`, `lang`, `sort`, `pick`, `mail`, `refresh`, `continue`) |
 | `GET /api/identity` · `POST /api/identity/{action}` | vue · `consent`, `forget`, `settings`, `live`, `clear`, `phone`, `phone-take`, `read`, `confirm`, `poses`, `save`, `continue` |
@@ -121,13 +121,11 @@ Les QR codes du téléphone sont dans la vue (`data:`), sans adresse à part.
 
 ## 3. Écarts assumés
 - Le fragment Streamlit relevait l'agent toutes les 1,5 s : l'API garde ce relevé court plutôt que des Server-Sent Events (plus simple, même rythme).
-- L'assistant « Objectif », les pièces et les réponses du portail survivent maintenant à F5. Streamlit les perdait.
+- Les réponses de l'assistant « Objectif » survivent maintenant à F5. Les pièces, les photos, les réponses au portail et l'accord donné à l'agent n'y survivent pas : `POST /api/session/open`, appelé à chaque chargement de la page avant tout affichage, les efface. Un agent qui attend votre approbation est arrêté ; un envoi déjà approuvé se termine.
+- Rien de sensible n'est écrit sur disque : l'agent reçoit son travail et rend compte par les tuyaux de son processus, les photos du téléphone et le pack d'e-mail restent en mémoire, la carte est lue sans fichier temporaire. Exception choisie : `FUNDPILOT_STORE=s3` envoie les photos chez AWS.
 - « Recommencer à zéro » efface toute la session (images, pièces et exécutions comprises).
 - L'indice de caméra n'accepte que des chiffres (Streamlit acceptait aussi une adresse de flux).
 
-## 4. Défauts antérieurs, constatés et non corrigés
-Ils touchent aussi Streamlit. Les modules concernés étaient hors du périmètre de cette migration.
-- **Montants de la fiche refusés par le portail** : `dossier/fields.py` les garde en décimal (`250000.0`), `submitter/facts.py` les passe tels quels et le portail n'accepte que des chiffres. L'agent à règles s'arrête, et compléter puis relancer ne suffit pas. Contournement : laisser « montant demandé » et « apport » vides dans la fiche et donner le montant dans le profil.
-- **Statut juridique** : `submitter/needs.py` ne le demande pas avant le départ ; s'il manque au profil, l'agent s'arrête et le réclame.
-- **Page photo du téléphone** : `storage/handoff.py`, la chaîne `PAGE` perd ses `\'` ; son JavaScript ne se charge pas.
-- **Formulaire « il manque » de `pages/2_Assistant.py`** : nom `SPF` inconnu et `dpieces.check` lu avec deux valeurs au lieu de trois ; il échoue si une pièce manque.
+## 4. Défauts antérieurs non corrigés
+- **Formulaire « il manque » de `pages/2_Assistant.py`** : deux lignes à corriger (`SPF` au lieu de `SF`, et `dpieces.check` lu avec deux valeurs au lieu de trois) ; il échoue si une pièce manque. La version React fonctionne.
+- **Deux tests de `storage.test_storage.TestPhonePageInABrowser`** attendent un texte anglais (« All photos received », « optional ») alors que la page du téléphone est en français.

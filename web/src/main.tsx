@@ -1,7 +1,9 @@
-import { StrictMode } from 'react'
+import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import './styles.css'
+import { post } from './api'
+import { Loading } from './ui'
 import Home from './screens/Home'
 import Programme from './screens/Programme'
 import Goal from './screens/Goal'
@@ -26,10 +28,23 @@ function TopBar() {
   )
 }
 
+let opened: Promise<unknown> | null = null // un seul appel par chargement de la page
+const open = () => (opened ??= post('/session/open').catch((e) => { opened = null; throw e }))
+
+/** Rien ne s'affiche avant que le serveur ait oublié pièces, photos et réponses sensibles du chargement précédent. */
+function Gate({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
+  const start = () => { setError(''); open().then(() => setReady(true), (e: Error) => setError(e.message)) }
+  useEffect(start, [])
+  return ready ? children : <Loading error={error} retry={start} />
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <TopBar />
+      <Gate>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/programme" element={<Programme />} />
@@ -39,6 +54,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/envoi" element={<Send />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Gate>
     </BrowserRouter>
   </StrictMode>,
 )

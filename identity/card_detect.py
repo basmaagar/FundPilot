@@ -506,7 +506,11 @@ def draw_debug(img: np.ndarray, quad, score: float) -> np.ndarray:
 
 
 def process(path: Path, assume_cropped: bool = False, side: str = "front"):
-    img = cv2.imread(str(path))
+    return process_image(cv2.imread(str(path)), assume_cropped, side)
+
+
+def process_image(img, assume_cropped: bool = False, side: str = "front"):
+    """The same on an image already in memory (BGR array, or None when it could not be read)."""
     if img is None:
         return None, None, {"error": "unreadable file"}
     quad, method, score = find_card_quad(img, assume_cropped)

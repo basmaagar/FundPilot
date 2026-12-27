@@ -258,6 +258,49 @@ class TestHandoff(unittest.TestCase):
             self.assertEqual(front["fields"]["key"], session_key(self.sid, "front"))
 
 
+class TestMemoryStore(unittest.TestCase):
+    """The app's default: same rules as the folder, no file."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        from unittest import mock
+        p = mock.patch.dict(os.environ, {"FUNDPILOT_VAULT_DIR": self.tmp.name + "/v", "FUNDPILOT_STORE": ""})
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_the_default_vault_keeps_images_in_memory_only(self):
+        import storage
+        v = storage.get_vault()
+        v.audit_path = Path(self.tmp.name) / "audit.jsonl"
+        sid = new_session_id()
+        v.record_consent(sid)
+        up = v.store.presigned_upload(session_key(sid, "front"))["url"].rsplit("/", 1)[1]
+        v.store.accept_upload(up, jpeg())
+        v.put_image(sid, "back", jpeg())
+        self.assertEqual(v.received(sid), ["front", "back"])
+        self.assertEqual(v.get_image_bytes(sid, "front"), jpeg())
+        self.assertEqual([p.name for p in Path(self.tmp.name).rglob("*")], ["audit.jsonl"])
+        self.assertEqual(v.withdraw(sid), 2)
+        self.assertEqual(v.store.list(), [])
+
+    def test_images_expire_by_themselves(self):
+        from storage.memory import MemoryStore
+        s, key = MemoryStore(max_age_s=-1), session_key(new_session_id(), "front")
+        s.put(key, jpeg())
+        self.assertFalse(s.exists(key))
+
+    def test_old_photos_left_on_disk_are_still_purged(self):
+        import storage
+        old, key = LocalStore(self.tmp.name + "/v"), session_key(new_session_id(), "front")
+        old.put(key, jpeg())
+        storage.get_vault(max_age_s=3600)
+        self.assertTrue(old.exists(key))
+        os.utime(old._path(key), (1, 1))
+        storage.get_vault(max_age_s=3600)
+        self.assertFalse(old.exists(key))
+
+
 class TestPhoneScript(unittest.TestCase):
     def test_every_quoted_text_of_the_page_is_closed(self):
         """An apostrophe that loses its backslash stops the whole script: outside its quoted texts, the script has no accented letter and no stray quote."""

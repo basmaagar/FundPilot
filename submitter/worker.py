@@ -1,52 +1,53 @@
-"""The process started by job.start(): python -m submitter.worker <job folder>. See job.py."""
+"""The process started by job.start(): python -m submitter.worker. It reads its job on stdin and writes its state on stdout. See job.py."""
+import base64
 import json
 import os
+import queue
 import sys
-import time
+import threading
 import traceback
-from pathlib import Path
 
 from .agent import run_agent
 from .browser import Portal
 from . import needs as N
 from .facts import build_facts
-from .job import replace_retry
 from .policy import FailoverPolicy, GeminiPolicy, rule_policy
 from .run import PROGRAM_TEXT
 
 WAIT_S = 20 * 60
 
 
-def main(folder):
-    d = Path(folder)
-    job = json.loads((d / "input.json").read_text(encoding="utf-8"))
+def main(given, out):
+    """`given`: binary stream of JSON lines (the job, then the answers). `out`: binary stream that receives the state after each step."""
+    job = json.loads(given.readline())
+    answers, listening, closed = queue.Queue(), [], []
     st = {"events": [], "pending": None, "result": None, "alive": True}
 
     def save():
-        tmp = d / "state.tmp"
-        tmp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
-        replace_retry(tmp, d / "state.json")             # a reader holding the file open must not stop the run (Windows)
+        out.write(json.dumps(st, ensure_ascii=False).encode() + b"\n")
+        out.flush()
+
+    def listen():
+        for line in given:
+            answers.put(json.loads(line)["value"])
+        closed.append(True)
+        answers.put(None)                                    # the page's process is gone: no answer will come
 
     def wait_answer(pending):
-        (d / "answer.json").unlink(missing_ok=True)
+        if not listening:                                    # from the first question on, not before: the browser has started by then
+            listening.append(threading.Thread(target=listen, daemon=True))
+            listening[0].start()
+        while not answers.empty() and not closed:            # a second click on the previous question is not an answer to this one
+            answers.get_nowait()
         st["pending"] = pending
         save()
-        t0 = time.time()
-        while time.time() - t0 < WAIT_S:
-            if (d / "answer.json").exists():
-                try:
-                    v = json.loads((d / "answer.json").read_text(encoding="utf-8"))["value"]
-                except (OSError, ValueError, KeyError):
-                    time.sleep(0.2)
-                    continue
-                (d / "answer.json").unlink(missing_ok=True)
-                st["pending"] = None
-                save()
-                return v
-            time.sleep(0.4)
+        try:
+            v = None if closed else answers.get(timeout=WAIT_S)
+        except queue.Empty:
+            v = None
         st["pending"] = None
         save()
-        return None
+        return v
 
     def ask(question, kind, options, document):
         v = wait_answer({"type": "ask", "kind": kind, "question": question, "options": [o for o in (options or []) if o and not o.strip().startswith(("—", "-"))], "document": document})
@@ -69,7 +70,7 @@ def main(folder):
         st["events"].append({k: e.get(k) for k in ("i", "tool", "ok", "label", "error", "source", "document", "file", "chars", "kind", "submit")})
         save()
 
-    files = {doc: (name, (d / "files" / name).read_bytes()) for doc, name in job["files"].items()}
+    files = {doc: (name, base64.b64decode(data)) for doc, (name, data) in job.pop("files").items()}
     facts = build_facts(job["identity"], job["profile"], job["record"], files)
     facts.add("portail.identifiant", "Adresse e-mail du compte du portail", "demo@guichet-demo.example")
     facts.add("portail.code_acces", "Code d'accès du compte du portail", "000000")
@@ -107,4 +108,11 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    pipe = os.fdopen(os.dup(1), "wb")
+    os.dup2(2, 1)                                            # anything printed goes to the log, never among the states
+    try:
+        main(sys.stdin.buffer, pipe)
+    except Exception:
+        traceback.print_exc()
+    sys.stderr.flush()
+    os._exit(0)                                              # do not wait for the thread that listens to stdin

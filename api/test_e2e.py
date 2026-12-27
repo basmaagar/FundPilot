@@ -163,7 +163,7 @@ class TestJourney(unittest.TestCase):
         self.assertEqual(len([x for x in self.problems if "400" in x]), refused)
         self.assertEqual([x for x in self.problems if "400" not in x], [])
 
-    def test_a_complete_dossier_with_a_piece_survives_a_refresh(self):
+    def test_a_refresh_keeps_the_dossier_and_forgets_the_pieces(self):
         p = self.page
         self.to_the_dossier()
         self.fill_the_fiche()
@@ -179,8 +179,9 @@ class TestJourney(unittest.TestCase):
             p.get_by_role("link", name=re.compile(r"^Rapport.*\.docx$")).click()
         self.assertTrue(Path(got.value.path()).read_bytes().startswith(b"PK"))
         self.shot("5-dossier-construit")
-        p.reload()                                          # F5 ne perd rien
-        expect(p.get_by_text("Jointe : cin.pdf")).to_be_visible()
+        p.reload()                                          # F5 garde le dossier construit et oublie les pièces
+        expect(p.get_by_text(re.compile(r"documents sur \d+ sont complets"))).to_be_visible()
+        expect(p.get_by_text("Jointe : cin.pdf")).to_have_count(0)
         self.clean(refused=1)                                # le faux PDF
 
     def test_from_the_programme_to_the_receipt(self):

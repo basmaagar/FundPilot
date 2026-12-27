@@ -50,11 +50,11 @@ def run(cmd, timeout=25):
 # ---------------------------------------------------------------- AWS
 def check_aws():
     print("\n=== AWS S3 ===")
-    store = os.environ.get("FUNDPILOT_STORE", "local")
+    store = os.environ.get("FUNDPILOT_STORE", "memory")
     bucket = os.environ.get("FUNDPILOT_S3_BUCKET")
     region = os.environ.get("FUNDPILOT_S3_REGION", "eu-west-3")
     say(OK if store.lower() == "s3" else WARN, f"FUNDPILOT_STORE = {store!r}",
-        None if store.lower() == "s3" else "set FUNDPILOT_STORE=s3 in .env to use S3 (local is the default)")
+        None if store.lower() == "s3" else "set FUNDPILOT_STORE=s3 in .env to use S3 (the default keeps the images in memory)")
     if not bucket:
         say(BAD, "FUNDPILOT_S3_BUCKET is not set", "put FUNDPILOT_S3_BUCKET=<your bucket name> in .env")
     else:

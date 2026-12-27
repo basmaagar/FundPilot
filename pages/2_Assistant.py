@@ -59,6 +59,7 @@ R = get_retriever()
 A = get_assistant(KEY if use_llm else "", bool(use_llm and KEY))
 from ui import persist
 thread = persist.restore(ss)
+psvc.forget_orphans(ss)                                    # après un rechargement : les agents restés seuls s'arrêtent, avec leurs documents
 
 # identity from the main page (verified = face match + liveness)
 identity = dsvc.identity_of(ss)

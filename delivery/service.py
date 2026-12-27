@@ -7,7 +7,7 @@ Flow
 Guarantees
   * nothing is sent without `approved=True` and a verified identity in the packs (the graph asks the user first);
   * the webhook body carries NO identity data: only the recipient, a subject, a hash and a download link;
-  * the ZIP is deleted as soon as n8n reports a final status, or when its link expires;
+  * the ZIP (it can hold supporting documents) stays in memory, never on disk, and is deleted as soon as n8n reports a final status, or when its link expires;
   * the same packs to the same recipient are never sent twice (idempotency key);
   * the SMTP fallback runs only when n8n could not be reached, so nothing was sent twice;
   * the event log keeps no personal data (recipient domain only).
@@ -45,6 +45,25 @@ def _unb64(s):
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
+class _Package:
+    """A pack waiting for n8n. The few methods of a Path that the service needs, on bytes in memory."""
+
+    def __init__(self, held, rid):
+        self.held, self.rid = held, rid
+
+    def exists(self):
+        return self.rid in self.held
+
+    def read_bytes(self):
+        return self.held[self.rid]
+
+    def write_bytes(self, data):
+        self.held[self.rid] = data
+
+    def unlink(self):
+        self.held.pop(self.rid, None)
+
+
 class Delivery:
     def __init__(self, webhook_url=None, secret=None, public_url="http://127.0.0.1:8766", out_dir="data/delivery",
                  smtp=None, link_ttl_s=900, stale_s=1800, post_timeout=10, fallback_smtp=True):
@@ -59,6 +78,7 @@ class Delivery:
         self.fallback_smtp = fallback_smtp
         if self.webhook_url and not self.secret:
             raise DeliveryError("FUNDPILOT_N8N_SECRET is required when a webhook URL is set.")
+        self._packs = {}                 # request_id -> ZIP bytes, in memory only
         self._recipients = {}            # request_id -> full address, in memory only (needed for the SMTP fallback)
 
     # ------------------------------------------------------------------ configuration
@@ -117,12 +137,7 @@ class Delivery:
             dup["duplicate"] = True
             return dup
         rid = "d_" + secrets.token_urlsafe(12)
-        path = self._file(rid)
-        path.write_bytes(data)
-        try:
-            os.chmod(path, 0o600)
-        except OSError:
-            pass
+        self._file(rid).write_bytes(data)
         names = [packs[p]["name"] for p in ids]
         subject = "FundPilot application pack: " + ", ".join(names)
         body = ("Hello,\n\nPlease find attached the application pack prepared with FundPilot for: " + ", ".join(names) +
@@ -174,8 +189,8 @@ class Delivery:
         rec = self.log.get(request_id)
         if not rec or rec.get("status") in FINAL or not self._check_token(request_id, token):
             return None
-        path = self._file(request_id)
-        return path.read_bytes() if path.exists() else None
+        pack = self._file(request_id)
+        return pack.read_bytes() if pack.exists() else None
 
     def handle_callback(self, payload):
         """n8n reports the outcome. -> (http status, public record or error text)."""
@@ -202,14 +217,11 @@ class Delivery:
         return {k: rec.get(k) for k in ("request_id", "status", "route", "program_ids", "recipient_domain", "detail", "created_iso")}
 
     def _file(self, rid):
-        return self.out_dir / f"{rid}.zip"
+        return _Package(self._packs, rid)
 
     def _drop(self, rid):
         self._recipients.pop(rid, None)
-        try:
-            self._file(rid).unlink()
-        except FileNotFoundError:
-            pass
+        self._file(rid).unlink()
 
     def purge_expired(self):
         """Delete packages whose link expired; a request that n8n never answered becomes 'unknown'."""
@@ -225,7 +237,7 @@ class Delivery:
                 self.log.add(rid, "expired", status="expired")
                 self._drop(rid)
                 n += 1
-        for f in self.out_dir.glob("d_*.zip"):                      # orphan files (crash between write and log)
+        for f in self.out_dir.glob("d_*.zip"):                      # files left by earlier versions, which wrote the ZIP here
             if now - f.stat().st_mtime > self.link_ttl_s + self.stale_s:
                 f.unlink()
         return n

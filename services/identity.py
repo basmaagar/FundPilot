@@ -5,7 +5,6 @@ import base64
 import json
 import os
 import random
-import tempfile
 import threading
 import time
 from datetime import datetime
@@ -75,13 +74,8 @@ def encode(img, quality=95):
 
 
 def warp(data, side, cropped):
-    """Détecte, redresse et contrôle une photo de carte (card_detect travaille sur des fichiers)."""
-    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as f:
-        f.write(data)
-    try:
-        return card_detect.process(Path(f.name), cropped, side)
-    finally:
-        Path(f.name).unlink(missing_ok=True)
+    """Détecte, redresse et contrôle une photo de carte, sans passer par le disque."""
+    return card_detect.process_image(decode(data), cropped, side)
 
 
 def capture_side(side, source, on_view, timeout=90, stopped=lambda: False):
@@ -183,6 +177,15 @@ def _new_images(ss):
 def drop_images(ss):
     stop_live(ss)
     _pop(ss, *IMAGES, "phone_link", "img_t")
+
+
+def forget_private(ss):
+    """La page a été rechargée : aucune photo ni lecture brute ne survit, en session comme dans le coffre. Le résultat déjà confirmé reste."""
+    drop_images(ss)
+    if ss.get("sid"):
+        vault = get_handoff().vault
+        if vault.received(ss["sid"]):
+            vault.purge_session(ss["sid"], reason="refresh")
 
 
 def purge_images(ss, max_age_s=None):
@@ -436,7 +439,7 @@ def view(ss):
     can_decide = "confirmed" in ss and "face" in ss
     return {"route": (ss.get("goal_route") or {}).get("name"), "consent_text": vault.consent_text(), "consent": vault.has_consent(sid),
             "consent_gemini": vault.has_consent(sid, "gemini_crop_fallback"), "encrypted": bool(getattr(vault.store, "encrypted", False)),
-            "store": type(vault.store).__name__, "minutes": vault.max_age_s // 60, "settings": s, "engines": ENGINES, "backends": list(face_match.BACKENDS),
+            "store": "mémoire du serveur" if type(vault.store).__name__ == "MemoryStore" else type(vault.store).__name__, "minutes": vault.max_age_s // 60, "settings": s, "engines": ENGINES, "backends": list(face_match.BACKENDS),
             "gemini_key": bool(api_key()),
             "live": {"captured": [k for k in SIDE if k in live], "running": bool(job and job["running"]), "side": job["side"] if job else None,
                      "error": job["error"] if job and not job["running"] else ""},

@@ -322,6 +322,26 @@ class TestJob(Base):
         self.assertFalse(Path(d).exists())
 
 
+    def test_a_job_writes_no_file_and_its_death_is_seen(self):
+        import tempfile, time
+        from submitter import job as sjob
+        before = set(os.listdir(tempfile.gettempdir()))
+        d = sjob.start("http://127.0.0.1:9/", "intelaka", "rules", S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE, S.SAMPLE_RECORD, {"cin_copy": ("cin.pdf", b"%PDF" + b"x" * 3_000_000)})
+        try:
+            self.assertFalse(Path(d).exists())
+            self.assertEqual([n for n in set(os.listdir(tempfile.gettempdir())) - before if n.startswith("fundpilot")], [])
+            self.assertTrue(sjob.state(d)["alive"])
+            sjob.stop(d)
+            t0 = time.time()
+            while sjob.state(d)["alive"] and time.time() - t0 < 10:
+                time.sleep(0.1)
+            self.assertFalse(sjob.state(d)["alive"])
+            with self.assertRaises(OSError):
+                sjob.answer(d, True)
+        finally:
+            sjob.clean(d)
+        self.assertEqual(sjob.state(d)["events"], [])
+
     def test_unattended_job_only_ever_waits_for_the_approval(self):
         import time
         from submitter import job as sjob

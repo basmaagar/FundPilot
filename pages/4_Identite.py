@@ -41,7 +41,7 @@ def get_pose_detector():
 
 @st.cache_resource
 def get_handoff():
-    """One vault and one phone-handoff server for the whole app (local vault, or S3 if FUNDPILOT_STORE=s3)."""
+    """One vault and one phone-handoff server for the whole app (in memory, or S3 if FUNDPILOT_STORE=s3)."""
     vault = storage.get_vault()
     port = int(os.environ.get("FUNDPILOT_HANDOFF_PORT", "8765"))
     root = getattr(vault.store, "root", Path("data"))
@@ -108,6 +108,10 @@ persist.restore(ss)
 handoff = get_handoff()
 vault = handoff.vault
 sid = ss.setdefault("sid", storage.new_session_id())
+if not ss.get("_id_opened"):                               # page rechargée : les photos reçues du téléphone ne survivent pas
+    ss["_id_opened"] = True
+    if vault.received(sid):
+        vault.purge_session(sid, reason="refresh")
 
 # ---- 0. privacy and consent
 st.header("Confidentialité et consentement")

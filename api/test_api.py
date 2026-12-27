@@ -1,5 +1,6 @@
 """L'API par HTTP (TestClient, sans réseau) : cookies, barrières, fichiers, et le parcours complet avec une identité synthétique.
 Lancer :  python -m unittest api.test_api"""
+import os
 import io
 import json
 import logging
@@ -12,6 +13,7 @@ from unittest import mock
 
 from services import test_services as T                     # d'abord : il neutralise les clés et n8n
 
+import numpy as np
 from fastapi.testclient import TestClient
 
 from api import app as web
@@ -200,10 +202,10 @@ class TestScreens(Base):
         self.ready()
         self.build()
         form = self.ok(self.c.get("/api/portal/intelaka"))["form"]
-        folder = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        job = T.FakeJob()
         good = {"portail.banque": "Caisse du Rif Démo", "entreprise.rc": "12345", "entreprise.ice": "001234567890123", "portail.tribunal_rc": "Rabat",
                 "portail.date_creation": "01/02/2024"}
-        with mock.patch.object(sjob, "start", return_value=folder) as start:
+        with mock.patch.object(sjob, "start", return_value=job.name) as start:
             url = "/api/portal/intelaka/launch"
             self.assertEqual(self.c.post(url, json={"url": "ftp://x", "answers": good, "consent": True}).status_code, 400)
             v = self.ok(self.c.post(url, json={"url": "http://127.0.0.1:1/", "answers": {q["key"]: good.get(q["key"], "0") for q in form["questions"]}, "consent": True}))
@@ -211,12 +213,50 @@ class TestScreens(Base):
             self.assertEqual(self.c.post(url, json={"answers": good}).status_code, 400)               # déjà en cours
             miss = [{"label": "Banque partenaire choisie", "kind": "choice", "options": ["Caisse du Rif Démo"], "hint": ""},
                     {"label": "Copie de la CIN", "kind": "file", "options": [], "hint": ""}]
-            (folder / "state.json").write_text(json.dumps({"events": [], "pending": None, "alive": False, "result": {"status": "needs_info", "missing": miss}}), encoding="utf-8")
+            job.state = {"events": [], "pending": None, "alive": False, "result": {"status": "needs_info", "missing": miss}}
             self.assertEqual(len(self.ok(self.c.get("/api/portal/intelaka"))["run"]["result"]["missing"]), 2)
             self.ok(self.c.post("/api/portal/intelaka/complete", data={"labels": "Banque partenaire choisie", "values": "Caisse du Rif Démo", "file_labels": "Copie de la CIN", "consent": "true"},
                                 files={"files": ("cin.pdf", T.PDF)}))
         self.assertIn("cin_copy", start.call_args[0][6])
-        self.assertFalse(folder.exists())                       # le dossier de l'exécution précédente est effacé
+        self.assertTrue(job.cleaned)                            # l'exécution précédente est oubliée
+
+    def test_nothing_sensitive_touches_the_disk_or_survives_a_refresh(self):
+        import sys
+        written, watching = [], [True]
+
+        def spy(event, args):
+            if watching and event == "open":
+                path, mode, flags = args
+                if (isinstance(mode, str) and set(mode) & set("wax+")) or (mode is None and isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR)):
+                    written.append(str(path))
+        self.ready()
+        self.build()
+        big = lambda head: head + b"\0" * (2 * 1024 * 1024)      # plus que le Mo au-delà duquel un envoi passait par un fichier temporaire
+        jpg = identity.encode(np.random.default_rng(1).integers(0, 255, (1500, 2000, 3), np.uint8), 100)
+        self.assertGreater(len(jpg), 1024 * 1024)
+        sys.addaudithook(spy)
+        try:
+            self.ok(self.c.post("/api/dossier/intelaka/pieces/cin_copy", files={"file": ("cin.pdf", big(T.PDF))}))
+            self.ok(self.c.post("/api/identity/consent", json={"agree": True}))
+            for side in ("front", "back"):
+                self.ok(self.c.post(f"/api/identity/photo/{side}", files={"file": ("x.jpg", jpg)}))
+            identity.warp(jpg, "front", True)
+            ss = self.session().ss
+            ss["portal_ans"] = {"mdm_invest": {"portail.mre_carte": "1234567890"}}
+            ss.update(T.ready_session())                       # de nouvelles photos annulaient la vérification
+            v = self.ok(self.c.get("/api/dossier"))
+            self.assertEqual(v["desks"][0]["pieces"]["provided"], 1)
+            self.ok(self.c.post("/api/session/open"))
+        finally:
+            watching.clear()
+        self.assertEqual([w for w in written if not w.endswith("audit.jsonl")], [])        # le journal des consentements, sans donnée personnelle
+        self.assertEqual([k for k in ("pieces", "portal_ans", "uploads", "cards", "ocr", "live", "phone") if k in ss], [])
+        self.assertIn("goal_profile", ss)
+        self.assertTrue(ss["confirmed"])
+        pack = web.runtime.get_assistant().dossier_files(self.session().thread, "intelaka")
+        self.assertTrue(pack)
+        self.assertEqual([n for n in pack if n.startswith("pieces/")], [])
+        self.assertEqual(self.ok(self.c.get("/api/dossier"))["desks"][0]["pieces"]["provided"], 0)
 
     def test_help(self):
         self.ready()

@@ -18,7 +18,7 @@ Assistant de financement pour les entreprises au Maroc : il **trouve le programm
 
 - **Le modèle de langage ne décide jamais** de l'éligibilité, ne calcule aucun chiffre et ne voit jamais les images d'identité.
 - **Chaque appel à un modèle a un repli déterministe** : sans clé d'API, tout fonctionne.
-- **Les données restent locales.** Les images d'identité sont de courte durée, effacées après usage, et chiffrées si le paquet `cryptography` est installé. Les traces masquent les valeurs des champs.
+- **Les données restent locales.** Les images d'identité, les pièces justificatives et les réponses au portail restent dans la mémoire du serveur, jamais sur disque ni dans le navigateur ; recharger la page les efface. Les traces masquent les valeurs des champs.
 - **Outils gratuits uniquement.** Docker sert uniquement à n8n.
 
 ## Installation (Windows)

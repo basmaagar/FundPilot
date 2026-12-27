@@ -23,6 +23,23 @@ from submitter import job as sjob  # noqa: E402
 PDF, PNG = b"%PDF-1.4 test", b"\x89PNG\r\n\x1a\n----"
 
 
+class FakeJob:
+    """Un agent dont on écrit soi-même l'état : même place que ceux de submitter.job, sans processus."""
+
+    def __init__(self, result=None, pending=None, alive=True, events=()):
+        self.state = {"events": list(events), "pending": pending, "alive": alive, "result": result}
+        self.sent, self.log, self.read, self.proc = [], b"", [], mock.Mock(**{"poll.return_value": 0})
+        self.name = Path(f"fundpilot_job_faux_{id(self)}")
+        sjob._JOBS[str(self.name)] = self
+
+    def send(self, message):
+        self.sent.append(message)
+
+    @property
+    def cleaned(self):
+        return str(self.name) not in sjob._JOBS
+
+
 def ready_session(**record):
     """Une session dont l'identité (synthétique) est vérifiée et la fiche complète."""
     return {"goal_route": {"name": "Intelaka", "ids": ["intelaka"]}, "goal_profile": dict(sample.SAMPLE_PROFILE, company_age_years=2),
@@ -387,11 +404,10 @@ class TestDossier(unittest.TestCase):
 
     def stopped(self, result, pending=None, alive=False):
         ss, state, c = self.built()
-        folder = Path(tempfile.mkdtemp(dir=self.tmp.name))
-        (folder / "state.json").write_text(json.dumps({"events": [{"i": 1, "tool": "fill", "ok": True, "label": "Nom", "source": ["identite.nom"]}],
-                                                       "pending": pending, "alive": alive, "result": result}), encoding="utf-8")
-        ss["sub_job"] = {"intelaka": folder}
-        return ss, portal.Counter(ss, state, "intelaka"), folder
+        job = FakeJob(result, pending, alive, [{"i": 1, "tool": "fill", "ok": True, "label": "Nom", "source": ["identite.nom"]}])
+        self.addCleanup(sjob.clean, job.name)
+        ss["sub_job"] = {"intelaka": job.name}
+        return ss, portal.Counter(ss, state, "intelaka"), job
 
     def test_a_stopped_run_says_what_is_missing_and_restarts_once_complete(self):
         miss = [{"label": "Banque partenaire choisie", "kind": "choice", "options": ["Caisse du Rif Démo"], "hint": ""},
@@ -407,13 +423,45 @@ class TestDossier(unittest.TestCase):
         self.assertIn("cin_copy", start.call_args[0][6])
 
     def test_only_an_expected_approval_is_passed_on(self):
-        _, c, folder = self.stopped(None, {"type": "approve", "summary": "Montant : 250000"}, True)
+        _, c, job = self.stopped(None, {"type": "approve", "summary": "Montant : 250000"}, True)
         self.assertEqual(portal.counter_view(c, self.dlv, False)["run"]["pending"]["type"], "approve")
         portal.approve(c, "oui")                                # tout sauf True est un refus
-        self.assertIs(json.loads((folder / "answer.json").read_text())["value"], False)
-        _, c, folder = self.stopped(None, None, True)
+        self.assertEqual(job.sent, [{"value": False}])
+        _, c, _ = self.stopped(None, None, True)
         with self.assertRaises(ServiceError):
             portal.approve(c, True)
+
+    def test_a_refresh_forgets_pieces_and_answers_and_stops_an_unapproved_agent(self):
+        def private(ss):
+            ss["pieces"], ss["portal_ans"], ss["portal_consent"] = {"intelaka": {"cin_copy": ("cin.pdf", PDF)}}, {"mdm_invest": {"portail.mre_carte": "12345678"}}, {"intelaka": True}
+        waiting = {"type": "approve", "summary": "CIN AB123456"}
+        ss, c, job = self.stopped(None, waiting, True)
+        private(ss)
+        portal.forget_private(ss)
+        self.assertTrue(job.cleaned)
+        self.assertEqual([k for k in ("pieces", "portal_ans", "portal_consent", "sub_ctx") if k in ss] + list(ss["sub_job"]), [])
+        self.assertIn("goal_profile", ss)                    # les réponses de l'objectif restent
+        self.assertIn("intelaka", ss["dossier_out"])
+        ss, c, job = self.stopped(None, waiting, True)       # approuvé : l'envoi est en cours, on garde le récépissé
+        portal.approve(c, True)
+        job.state = {**job.state, "pending": None}
+        portal.forget_private(ss)
+        self.assertFalse(job.cleaned)
+        ss, c, job = self.stopped({"status": "needs_info", "missing": []})
+        portal.forget_private(ss)
+        self.assertTrue(job.cleaned)
+
+    def test_agents_left_by_a_refresh_of_streamlit_are_stopped(self):
+        busy, waiting, kept = FakeJob(), FakeJob(pending={"type": "approve", "summary": ""}), FakeJob(pending={"type": "approve", "summary": ""})
+        for j in (busy, waiting, kept):
+            self.addCleanup(sjob.clean, j.name)
+        with mock.patch.dict(portal._STARTED, {"s1": [busy.name, waiting.name, kept.name]}):
+            ss = {"sid": "s1", "sub_job": {"intelaka": kept.name}}
+            portal.forget_orphans(ss)
+            self.assertEqual([busy.cleaned, waiting.cleaned, kept.cleaned], [False, True, False])
+            busy.state = {**busy.state, "result": {"status": "submitted"}}
+            portal.forget_orphans(ss)
+            self.assertEqual([busy.cleaned, kept.cleaned], [True, False])
 
     def test_a_receipt_is_written_once_in_the_history(self):
         with mock.patch.dict(os.environ, {"FUNDPILOT_HISTORY": self.tmp.name + "/h.jsonl"}):

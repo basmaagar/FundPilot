@@ -42,6 +42,8 @@ class Store:
             live = [s for k, s in self._all.items() if k not in old]
         for k in old:
             self.drop(k)
+        if any(s.ss.get("sid") for s in live):
+            identity.get_handoff().vault.purge_expired()     # photos du téléphone jamais reprises
         for s in live:
             if s.lock.acquire(blocking=False):
                 try:

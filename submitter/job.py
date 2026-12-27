@@ -1,91 +1,124 @@
-"""Run the submission agent as a separate process that the Streamlit page can follow and answer.
+"""Run the submission agent as a separate process that the page can follow and answer.
 
-Why a process: the agent drives a visible browser window and waits for the person (questions, approval, the robot check). A
-Streamlit script is re-run on every click, so the agent lives in its own process and talks to the page through three small files in
-a private folder:
+Why a process: the agent drives a visible browser window and waits for the person (approval, the robot check), while the page keeps
+answering. The two talk through the process's own pipes, one JSON line per message, so that nothing is ever written on disk (the job
+holds the identity, the answers and the supporting documents):
 
-    input.json    what to do (identity, profile, project answers, which documents; the documents are saved next to it)
-    state.json    written by the agent: the steps so far, the question it is waiting on (if any), the result when done
-    answer.json   written by the page: the answer to the pending question
+    stdin   first line: what to do (identity, profile, project answers, documents); then one line per answer to a pending question
+    stdout  the state after each step: the steps so far, the question it is waiting on (if any), the result when done
+    stderr  the technical log, of which only the end is kept, in memory
 
-The folder is on this computer only and is deleted when the run ends (clean())."""
+start() returns the job's name as a Path (nothing exists there); clean() stops the process and forgets everything. If the page's
+process ends, the pipes close and the agent stops waiting: nothing is submitted without an approval."""
+import base64
 import json
 import os
-import shutil
+import secrets
 import subprocess
 import sys
-import tempfile
-import time
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+LOG_BYTES = 6000
+_JOBS = {}
+
+
+class _Job:
+    def __init__(self, proc):
+        self.proc, self.log, self.write = proc, b"", threading.Lock()
+        self.state = {"events": [], "pending": None, "result": None, "alive": True}
+        self.read = [threading.Thread(target=f, daemon=True) for f in (self._states, self._errors)]
+        for t in self.read:
+            t.start()
+
+    def _states(self):
+        for line in self.proc.stdout:
+            try:
+                self.state = json.loads(line)
+            except ValueError:
+                pass
+        if not self.state.get("result"):                     # the process ended without a word
+            self.state = {**self.state, "pending": None, "alive": False}
+
+    def _errors(self):
+        for line in self.proc.stderr:
+            self.log = (self.log + line)[-LOG_BYTES:]
+
+    def send(self, message):
+        with self.write:
+            self.proc.stdin.write(json.dumps(message, ensure_ascii=False).encode() + b"\n")
+            self.proc.stdin.flush()
 
 
 def start(url, program, policy, identity, profile, record, files, *, key=None, answers=None, consent=False, interactive=False):
-    """files: {document id: (file name, bytes)} -> the job folder (Path).
+    """files: {document id: (file name, bytes)} -> the job (a Path used as a name).
     policy: "auto" (Gemini when a key is available, else the rules), "gemini" or "rules".
     answers/consent: what was asked before the launch (submitter.needs); interactive: let the run ask questions (the command line does; the page does not)."""
-    d = Path(tempfile.mkdtemp(prefix="fundpilot_job_"))
-    (d / "files").mkdir()
-    meta = {}
-    for doc, (name, data) in files.items():
-        (d / "files" / name).write_bytes(data)
-        meta[doc] = name
-    (d / "input.json").write_text(json.dumps({"url": url, "program": program, "policy": policy, "identity": identity, "profile": profile,
-                                              "record": record, "files": meta, "answers": answers or {}, "consent": bool(consent), "interactive": bool(interactive)}, ensure_ascii=False), encoding="utf-8")
-    env = dict(os.environ)
+    d = Path("fundpilot_job_" + secrets.token_hex(8))
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
     if key:
         env["GEMINI_API_KEY"] = key
-    log = open(d / "worker.log", "wb")
-    p = subprocess.Popen([sys.executable, "-m", "submitter.worker", str(d)], cwd=str(ROOT), env=env, stdout=log, stderr=log)
-    (d / "pid").write_text(str(p.pid))
+    p = subprocess.Popen([sys.executable, "-m", "submitter.worker"], cwd=str(ROOT), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    job = _JOBS[str(d)] = _Job(p)
+    message = {"url": url, "program": program, "policy": policy, "identity": identity, "profile": profile, "record": record,
+               "files": {doc: [name, base64.b64encode(data).decode()] for doc, (name, data) in files.items()},
+               "answers": answers or {}, "consent": bool(consent), "interactive": bool(interactive)}
+
+    def hand_over():                                         # the process reads it once it has started: do not make the page wait
+        try:
+            job.send(message)
+        except (OSError, ValueError):
+            pass                                             # it already ended: its state says so
+    threading.Thread(target=hand_over, daemon=True).start()
     return d
 
 
-def replace_retry(src, dst, tries=40):
-    """os.replace that waits a moment when the other process has the target open (Windows refuses with 'Access denied')."""
-    for i in range(tries):
-        try:
-            os.replace(src, dst)
-            return True
-        except PermissionError:
-            time.sleep(0.05)
-    return False
-
-
 def state(d):
-    try:
+    job = _JOBS.get(str(d))
+    if job:
+        return job.state
+    try:                                                     # a folder left by an earlier version is still read, never written
         return json.loads((Path(d) / "state.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"events": [], "pending": None, "result": None, "alive": True}
 
 
 def answer(d, value):
-    tmp = Path(d) / "answer.tmp"
-    tmp.write_text(json.dumps({"value": value}, ensure_ascii=False), encoding="utf-8")
-    if not replace_retry(tmp, Path(d) / "answer.json"):
-        raise OSError("could not hand the answer to the worker")
+    try:
+        _JOBS[str(d)].send({"value": value})
+    except (KeyError, OSError, ValueError):
+        raise OSError("could not hand the answer to the worker") from None
 
 
 def stop(d):
-    try:
-        pid = int((Path(d) / "pid").read_text())
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
-        else:
-            os.kill(pid, 15)
-    except Exception:
-        pass
+    job = _JOBS.get(str(d))
+    if job is None or job.proc.poll() is not None:
+        return
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(job.proc.pid)], capture_output=True)
+    else:
+        job.proc.terminate()
 
 
 def worker_log(d):
-    try:
-        return (Path(d) / "worker.log").read_text(encoding="utf-8", errors="replace")[-1500:]
-    except OSError:
-        return ""
+    job = _JOBS.get(str(d))
+    return job.log.decode("utf-8", "replace")[-1500:] if job else ""
 
 
 def clean(d):
     stop(d)
-    time.sleep(0.3)
-    shutil.rmtree(d, ignore_errors=True)
+    job = _JOBS.pop(str(d), None)
+    if job is None:
+        return
+    try:
+        job.proc.wait(10)
+    except subprocess.TimeoutExpired:
+        job.proc.kill()
+    for t in job.read:
+        t.join(2)
+    for pipe in (job.proc.stdin, job.proc.stdout, job.proc.stderr):
+        try:
+            pipe.close()
+        except OSError:
+            pass
