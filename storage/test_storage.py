@@ -70,8 +70,10 @@ class TestLocal(unittest.TestCase):
         self.assertEqual(self.store.accept_upload(token, jpeg()), key)
         with self.assertRaises(StoreError):
             self.store.accept_upload(token, b"not an image")
+        tampered = token[:-1] + ("1" if token[-1] == "0" else "0")                 # always another character, still a valid one
+        self.assertNotEqual(tampered, token)
         with self.assertRaises(StoreError):
-            self.store.accept_upload(token[:-2] + "00", jpeg())                    # tampered
+            self.store.accept_upload(tampered, jpeg())
         expired = self.store.presigned_upload(key, ttl_s=-1)["url"].rsplit("/", 1)[1]
         with self.assertRaises(StoreError):
             self.store.accept_upload(expired, jpeg())
