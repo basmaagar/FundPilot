@@ -34,6 +34,29 @@ streamlit run app.py
 
 Lecture de la CIN : `rapidocr_onnxruntime` fonctionne sans autre installation ; Tesseract est un moteur de plus (installateur Windows).
 
+## Interface React
+
+La même application, avec une interface React servie par une petite API locale (FastAPI, `127.0.0.1` seulement). Une seule fois, avec Node 20.19 ou plus récent :
+
+```powershell
+npm --prefix web install
+```
+
+Utilisation (construit l'interface, puis sert tout sur http://127.0.0.1:8000) :
+
+```powershell
+npm --prefix web run build; .venv\Scripts\python.exe -m api
+```
+
+Développement (l'API dans une seconde fenêtre, l'interface avec rechargement à chaud sur http://127.0.0.1:5173) :
+
+```powershell
+Start-Process .venv\Scripts\python.exe "-m","api"; npm --prefix web run dev
+```
+
+Le port de l'API se change avec `FUNDPILOT_API_PORT` (en développement, le relais de Vite attend 8000). Les clés restent dans `.env`, côté serveur. Les sessions vivent en mémoire : arrêter l'API efface tout.
+L'interface Streamlit reste disponible en secours : `streamlit run app.py`. Écrans, API, écarts et défauts connus : [docs/REACT_MIGRATION.md](docs/REACT_MIGRATION.md).
+
 ## Structure du dépôt
 
 ```
@@ -48,6 +71,9 @@ FundPilot/
 ├── delivery/              e-mails via n8n (+ repli SMTP), accusés de réception
 ├── submitter/             agent de dépôt (navigateur, politique de sécurité)
 ├── storage/               coffre d'identité (local ou S3), consentement, passage au téléphone
+├── services/              actions des écrans en Python pur, communes à Streamlit et à l'API
+├── api/                   API locale (FastAPI) et sessions en mémoire
+├── web/                   interface React (TypeScript, Vite)
 ├── ui/                    thème, libellés, vues, services partagés
 ├── portal/                portail de démonstration (fictif, statique)
 ├── n8n/                   workflows n8n (voir n8n/README.md)
@@ -70,6 +96,8 @@ python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_piece
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
 python -m unittest storage.test_storage submitter.test_submitter
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines
+python -m unittest services.test_services api.test_api
+npm --prefix web run build; python -m unittest api.test_e2e      # parcours complets dans un navigateur sans fenêtre
 ```
 
 `storage.test_storage` demande `moto[s3]` pour ses tests S3 ; les autres tests n'ont besoin ni de réseau ni de clé.

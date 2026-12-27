@@ -103,21 +103,31 @@ Chaque écriture renvoie la vue à jour de l'écran : React n'a aucune règle m�
 | Méthode et chemin | Rôle |
 |---|---|
 | `GET /api/session` · `POST /api/session/reset` | état général · recommencer à zéro |
-| `GET, POST /api/programme` · `POST /api/programme/continue` | choix, réponses, verdict |
-| `GET, POST /api/goal` | vue de l'écran courant · une action (`choose`, `status`, `numbers`, `criterion`, `answer`, `results`, `back`, `restart`, `lang`, `sort`, `pick`, `mail`, `continue`) |
-| `GET /api/identity` · `POST /api/identity/consent`, `/forget`, `/settings` | vue, consentement, effacement, réglages |
-| `POST, DELETE /api/identity/live` · `GET /api/identity/live/frame` | caméra de l'ordinateur |
-| `POST /api/identity/photo/{side}` · `POST /api/identity/clear` · `GET /api/identity/card/{side}` | photos |
-| `POST /api/identity/phone`, `/phone/take` · `GET /api/identity/phone/qr` | téléphone |
-| `POST /api/identity/read`, `/confirm`, `/face`, `/pose/{i}`, `/poses`, `/save`, `/continue` | lecture, correction, visage, présence, décision |
+| `GET, POST /api/programme` · `POST /api/programme/continue` | choix et réponses (`pick`, `values`), verdict |
+| `GET, POST /api/goal` | vue de l'écran courant · une `action` (`choose`, `status`, `numbers`, `criterion`, `answer`, `results`, `back`, `restart`, `lang`, `sort`, `pick`, `mail`, `refresh`, `continue`) |
+| `GET /api/identity` · `POST /api/identity/{action}` | vue · `consent`, `forget`, `settings`, `live`, `clear`, `phone`, `phone-take`, `read`, `confirm`, `poses`, `save`, `continue` |
+| `DELETE /api/identity/live` · `GET /api/identity/live/frame` | arrêter la caméra de l'ordinateur · dernier aperçu (204 s'il n'y en a pas) |
+| `POST /api/identity/photo/{front ou back}` · `GET /api/identity/image/{card ou live}/{face}` | photos de la carte |
+| `POST /api/identity/face/check` · `POST /api/identity/pose/{i}` | selfie (sans fichier : celui du téléphone) · poses |
 | `GET /api/dossier` · `POST /api/dossier/programmes`, `/profile` | vue, programmes, profil |
-| `POST /api/dossier/{pid}/documents`, `/plan`, `/fiche`, `/suggest`, `/cv`, `/cv/profile`, `/balance`, `/build` | contenu et construction (tâche de fond, progression dans la vue) |
-| `POST, DELETE /api/dossier/{pid}/pieces/{id}` · `POST /api/dossier/{pid}/specimens` | pièces |
+| `POST /api/dossier/{pid}/` + `documents`, `plan`, `fiche`, `suggest`, `cv`, `cv-profile`, `balance`, `specimens`, `build` | contenu et construction (tâche de fond, progression dans la vue) |
+| `POST, DELETE /api/dossier/{pid}/pieces/{id}` | pièces |
 | `GET /api/dossier/{pid}/files/{nom}` | téléchargement |
-| `GET /api/portal` · `POST /api/portal/{pid}/launch`, `/answer`, `/complete`, `/close` · `GET /api/portal/{pid}` | envoi ; React relève `GET` toutes les 1,5 s, comme Streamlit |
+| `GET /api/portal` · `GET /api/portal/{pid}` | envoi ; React relève le second toutes les 1,5 s pendant une exécution, comme Streamlit |
+| `POST /api/portal/{pid}/` + `launch`, `approve`, `complete`, `close` | départ, accord, compléter et relancer, fermer |
 | `GET /api/help` · `POST /api/help/ask` · `GET /api/help/compare` | panneaux d'aide |
+
+Les QR codes du téléphone sont dans la vue (`data:`), sans adresse à part.
 
 ## 3. Écarts assumés
 - Le fragment Streamlit relevait l'agent toutes les 1,5 s : l'API garde ce relevé court plutôt que des Server-Sent Events (plus simple, même rythme).
 - L'assistant « Objectif », les pièces et les réponses du portail survivent maintenant à F5. Streamlit les perdait.
 - « Recommencer à zéro » efface toute la session (images, pièces et exécutions comprises).
+- L'indice de caméra n'accepte que des chiffres (Streamlit acceptait aussi une adresse de flux).
+
+## 4. Défauts antérieurs, constatés et non corrigés
+Ils touchent aussi Streamlit. Les modules concernés étaient hors du périmètre de cette migration.
+- **Montants de la fiche refusés par le portail** : `dossier/fields.py` les garde en décimal (`250000.0`), `submitter/facts.py` les passe tels quels et le portail n'accepte que des chiffres. L'agent à règles s'arrête, et compléter puis relancer ne suffit pas. Contournement : laisser « montant demandé » et « apport » vides dans la fiche et donner le montant dans le profil.
+- **Statut juridique** : `submitter/needs.py` ne le demande pas avant le départ ; s'il manque au profil, l'agent s'arrête et le réclame.
+- **Page photo du téléphone** : `storage/handoff.py`, la chaîne `PAGE` perd ses `\'` ; son JavaScript ne se charge pas.
+- **Formulaire « il manque » de `pages/2_Assistant.py`** : nom `SPF` inconnu et `dpieces.check` lu avec deux valeurs au lieu de trois ; il échoue si une pièce manque.
