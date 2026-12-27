@@ -355,6 +355,24 @@ class TestDossier(unittest.TestCase):
             portal.start(c, "", "", answers, True)
         start.assert_not_called()
 
+    def test_a_chosen_status_brings_its_questions_before_any_launch(self):
+        ss, state, _ = self.built()
+        state["profile"].pop("legal_status")
+        key, c = "entreprise.statut_juridique", portal.Counter(ss, state, "intelaka")
+        form = lambda: {q["key"]: q for q in portal.counter_view(c, self.dlv, False)["form"]["questions"]}
+        self.assertTrue(form()[key]["blank"])
+        base = {"portail.banque": "Caisse du Rif Démo", "entreprise.effectif": "0"}
+        with mock.patch.object(sjob, "start", return_value=Path(self.tmp.name)) as start:
+            with self.assertRaises(ServiceError):
+                portal.start(c, "", "", base, True)
+            self.assertFalse(portal.start(c, "", "", {**base, key: "SARL ou SARL AU immatriculée"}, True))
+            start.assert_not_called()
+            self.assertIn("entreprise.rc", form())
+            with self.assertRaises(ServiceError):            # les nouvelles questions sont obligatoires
+                portal.start(c, "", "", {**base, key: "SARL ou SARL AU immatriculée"}, True)
+            self.assertTrue(portal.start(c, "", "", {**base, key: "Société en cours de création", "entreprise.rc": ""}, True))      # un autre choix ne les demande plus
+        self.assertEqual(start.call_args[1]["answers"][key], "Société en cours de création")
+
     def test_the_launch_passes_the_answers_the_pieces_and_no_question_channel(self):
         ss, state, c = self.built()
         c.held["cin_copy"] = ("cin.pdf", PDF)

@@ -84,15 +84,17 @@ class Counter:
         self.needs = dpieces.needed(PROGS[pid], self.profile)
         self.job = ss.get("sub_job", {}).get(pid)
 
-    def questions(self):
-        return SN.missing(self.pid, SF.build_facts(self.identity, self.profile, self.record), self.profile)
+    def questions(self, answers=None):
+        known = {**self.ss.get("portal_ans", {}).get(self.pid, {}), **(answers or {})}
+        return SN.missing(self.pid, SF.build_facts(self.identity, self.profile, self.record), self.profile, known)
 
     def _go(self, **kw):
         launch(self.ss, self.pid, self.out, self.chosen, self.record, self.identity, self.profile, **kw)
 
 
 def start(c, url, to, answers, consent):
-    """Le formulaire d'avant départ : tout est vérifié, puis l'agent part."""
+    """Le formulaire d'avant départ : tout est vérifié, puis l'agent part. -> False si le statut choisi appelle d'autres questions : l'agent
+    n'est pas parti, le formulaire les montre."""
     if c.pid not in PROGRAM_TEXT:
         raise ServiceError("Le portail de démonstration n'a pas de formulaire pour ce programme.")
     if not c.identity["verified"]:
@@ -102,13 +104,19 @@ def start(c, url, to, answers, consent):
     url = (url or "").strip() or default_url()
     if not re.match(r"https?://[^\s/]+", url):
         raise ServiceError("Adresse du portail non valide.")
-    got = {q["key"]: str(answers.get(q["key"]) or "").strip()[:500] for q in c.questions()}
+    shown = {q["key"] for q in c.questions()}
+    asked = [q["key"] for q in c.questions(answers)]          # selon le statut choisi à l'instant
+    got = {k: str(answers.get(k) or "").strip()[:500] for k in asked if k in shown}
     bad = check_answers(got)
     if bad:
         raise ServiceError(" ".join(bad))
     c.ss.setdefault("portal_ans", {}).setdefault(c.pid, {}).update(got)
     c.ss.setdefault("portal_consent", {})[c.pid] = consent is True
+    if set(asked) - shown:
+        c.ss.setdefault("sub_ctx", {}).setdefault(c.pid, {}).update(to=(to or "").strip()[:200], url=url)
+        return False
     c._go(to=(to or "").strip()[:200], url=url)
+    return True
 
 
 def approve(c, yes):
@@ -231,7 +239,7 @@ def counter_view(c, dl, llm_on):
     form = None
     if not c.job:
         form = {"url": ctx.get("url") or default_url(), "mail_ok": mail_ok, "to": (ctx.get("to") or c.record.get("email", "")) if mail_ok else "",
-                "questions": [{**{k: q[k] for k in ("key", "question", "kind", "options", "hint")}, "value": ans.get(q["key"], "")} for q in c.questions()],
+                "questions": [{**{k: q[k] for k in ("key", "question", "kind", "options", "hint", "blank")}, "value": ans.get(q["key"], "")} for q in c.questions()],
                 "consent": c.ss.get("portal_consent", {}).get(c.pid, False)}
     return {"id": c.pid, "name": pname(c.pid), "has_form": c.pid in PROGRAM_TEXT, "verified": c.identity["verified"], "llm": llm_on,
             "pieces": {"provided": st["provided"], "total": st["total"], "missing_required": st["missing_required"]},

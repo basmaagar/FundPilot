@@ -604,6 +604,34 @@ class TestNeedsCatalogue(unittest.TestCase):
         for pid in N.PROGRAM_KEYS:
             self.assertIn(f"id: '{pid}'", js)
 
+    def test_an_unknown_legal_status_is_asked_and_decides_the_numbers(self):
+        from submitter import needs as N
+        ask = lambda profile, **answers: [m["key"] for m in N.missing("intelaka", facts_for(files={}), profile, answers.get("a"))]
+        for profile in ({}, {"legal_status": "none_yet"}, {"legal_status": "cooperative"}):
+            self.assertEqual(ask(profile)[0], N.STATUS)
+            self.assertIn("portail.numero_ae", ask(profile, a={N.STATUS: "Auto-entrepreneur"}))
+            self.assertIn("entreprise.rc", ask(profile, a={N.STATUS: "SARL ou SARL AU immatriculée"}))
+            self.assertEqual(ask(profile, a={N.STATUS: "Société en cours de création"}), ask(profile))
+        for legal in N.KNOWN_STATUS:
+            self.assertNotIn(N.STATUS, ask({"legal_status": legal}))
+        self.assertNotEqual(N.validate(N.STATUS, ""), "")
+        for label in ("Statut juridique", "Forme juridique", "Statut de l'entreprise"):
+            self.assertEqual(N.key_for_label(label), N.STATUS)
+        self.assertTrue(N.key_for_label("Forme juridique envisagée").startswith("extra:"))
+
+    def test_the_agent_uses_the_status_given_before_the_launch(self):
+        from submitter import needs as N
+        from submitter.policy import RulePolicy
+        opts = N.CATALOGUE[N.STATUS]["options"]
+        for profile in ({}, {"legal_status": "none_yet"}):
+            for o in opts:
+                f = N.apply(build_facts(S.SAMPLE_IDENTITY, profile, S.SAMPLE_RECORD, {}), {N.STATUS: o})
+                pol = RulePolicy(f, "intelaka", interactive=False)
+                for label in ("Statut juridique", "Forme juridique", "Statut de l'entreprise"):
+                    c = {"ref": "e1", "kind": "select", "label": label, "options": ["— Choisir —", *opts]}
+                    act = pol.rule_for(c) or pol.generic_for(c)
+                    self.assertEqual((act or {}).get("args", {}).get("option"), o, (label, profile))
+
     def test_validation(self):
         from submitter import needs as N
         self.assertEqual(N.validate("portail.salaire_brut_mad", "2500") != "", True)

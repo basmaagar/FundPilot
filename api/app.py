@@ -419,8 +419,8 @@ def get_counter(s: S, pid: str):
 @api.post("/portal/{pid}/launch")
 def portal_launch(s: S, pid: str, data: Data):
     answers = data.get("answers")
-    portal.start(_counter(s, pid), str(data.get("url") or ""), str(data.get("to") or ""), answers if isinstance(answers, dict) else {}, data.get("consent"))
-    return _counter_view(s, pid)
+    gone = portal.start(_counter(s, pid), str(data.get("url") or ""), str(data.get("to") or ""), answers if isinstance(answers, dict) else {}, data.get("consent"))
+    return {**_counter_view(s, pid), "more": not gone}
 
 
 @api.post("/portal/{pid}/approve")

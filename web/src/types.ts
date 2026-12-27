@@ -74,10 +74,12 @@ export interface Run {
 }
 export type Level = 'info' | 'warning' | 'error' | 'success'
 export interface Counter {
+  /** Le statut juridique choisi appelle d’autres questions : l’agent n’est pas parti. */
+  more?: boolean
   id: string; name: string; has_form: boolean; verified: boolean; llm: boolean; pieces: { provided: number; total: number; missing_required: string[] }; incomplete: boolean
   form: {
     url: string; mail_ok: boolean; to: string; consent: boolean
-    questions: { key: string; question: string; kind: string; options: string[]; hint: string; value: string }[]
+    questions: { key: string; question: string; kind: string; options: string[]; hint: string; blank: boolean; value: string }[]
   } | null
   run: Run | null; history: { at: string; reference: string; verified: boolean; documents: number; mail: string }[]
 }

@@ -98,7 +98,7 @@ class TestJourney(unittest.TestCase):
     def click(self, name, **kw):
         self.page.get_by_role("button", name=name, exact=True, **kw).click()
 
-    def to_the_dossier(self):
+    def to_the_dossier(self, status=True):
         """I à III : programme, verdict, identité vérifiée ; puis le profil complété à l'étape IV."""
         p = self.page
         p.goto("/")
@@ -137,6 +137,8 @@ class TestJourney(unittest.TestCase):
         self.click("Continuer : préparer mon dossier")
 
         expect(p.get_by_role("heading", level=1)).to_have_text("Préparer votre dossier")
+        if not status:                                       # il sera demandé avant le départ de l'agent
+            return
         p.get_by_text("Compléter mon profil", exact=True).click()
         p.get_by_label("Statut juridique", exact=True).select_option("sarl")
         self.click("Enregistrer mon profil")
@@ -183,7 +185,7 @@ class TestJourney(unittest.TestCase):
 
     def test_from_the_programme_to_the_receipt(self):
         p = self.page
-        self.to_the_dossier()
+        self.to_the_dossier(status=False)
         self.fill_the_fiche()
         expect(p.get_by_text("Tout ce qu’il faut pour les documents choisis est renseigné.")).to_be_visible()
         must = p.locator(".pieces .card").filter(has=p.get_by_text(re.compile("^obligatoire"))).filter(has=p.locator("input[type=file]"))
@@ -202,6 +204,9 @@ class TestJourney(unittest.TestCase):
         effectif = p.get_by_label(re.compile("^Nombre de salariés"))
         if effectif.count():
             effectif.fill("0")
+        status = p.get_by_label("Quel est le statut juridique de l'entreprise ?")
+        self.assertEqual(status.input_value(), "")           # aucun statut choisi d'avance
+        status.select_option("Société en cours de création")
         self.shot("6-envoi")
         self.click("Lancer l’agent")
         expect(p.get_by_text("L’agent s’est arrêté AVANT l’envoi")).to_be_visible(timeout=90000)

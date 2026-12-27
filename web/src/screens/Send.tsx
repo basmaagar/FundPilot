@@ -60,25 +60,29 @@ function Desk({ id, name }: { id: string; name: string }) {
   )
 }
 
+/** Ce que montre une question avant toute saisie. Un choix sans défaut raisonnable (`blank`) reste vide. */
+const start = (q: NonNullable<Counter['form']>['questions'][number]) => q.value || (q.kind === 'choice' && !q.blank ? q.options[0] ?? '' : '')
+
 function Preflight({ c, form, act, busy }: { c: Counter; form: NonNullable<Counter['form']>; act: Act; busy: boolean }) {
   const [url, setUrl] = useState(form.url)
   const [to, setTo] = useState(form.to)
   const [consent, setConsent] = useState(form.consent)
-  const [answers, setAnswers] = useState(() => Object.fromEntries(form.questions.map((q) => [q.key, q.value || (q.kind === 'choice' ? q.options[0] ?? '' : '')])))
+  const [answers, setAnswers] = useState(() => Object.fromEntries(form.questions.map((q) => [q.key, start(q)])))
   const miss = c.pieces.missing_required
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void act(() => post(`/portal/${c.id}/launch`, { url, to, answers, consent })) }}>
+    <form onSubmit={(e) => { e.preventDefault(); void act(() => post(`/portal/${c.id}/launch`, { url, to, answers: Object.fromEntries(form.questions.map((q) => [q.key, answers[q.key] ?? start(q)])), consent })) }}>
       <p className="muted">Une fenêtre de navigateur s’ouvre sur cet ordinateur et l’agent remplit le formulaire du portail avec votre identité vérifiée, vos réponses et ces documents. Tout ce qu’il pourrait vous demander est demandé ici, avant le départ : en route il ne pose aucune question. Rien n’est envoyé avant votre approbation. Utilisez uniquement le portail de démonstration avec des données de test.</p>
       <Text label="Adresse du portail" value={url} onChange={setUrl} />
       <Text label="Envoyer un e-mail de confirmation à (facultatif)" value={to} disabled={!form.mail_ok} onChange={setTo}
         help="Envoyé via n8n et Gmail une fois le récépissé du portail lu et conforme à vos données. Il contient la référence, les noms des documents et un numéro de CIN masqué." />
       {!form.mail_ok && <p className="muted">Les e-mails de confirmation nécessitent n8n (FUNDPILOT_N8N_WEBHOOK_URL). La soumission reste enregistrée dans l’historique ci-dessous.</p>}
       {miss.length > 0 && <p className="muted">Le portail exige aussi : {miss.slice(0, 6).join(', ')}{miss.length > 6 && ' ...'}. Vous pouvez lancer sans : l’agent s’arrêtera avant l’envoi et dira ce qui manque.</p>}
+      {c.more && <Alert>Pour ce statut juridique, le portail demande aussi les informations ci-dessous. L’agent n’est pas encore parti.</Alert>}
       {form.questions.length > 0 && <h4>{form.questions.length} information(s) que le portail demande et que votre dossier ne contient pas</h4>}
       {form.questions.map((q) => {
         const set = (x: string) => setAnswers((old) => ({ ...old, [q.key]: x }))
-        return q.kind === 'choice' && q.options.length ? <Select key={q.key} label={q.question} value={answers[q.key]} options={q.options.map((o) => ({ value: o, label: o }))} onChange={set} />
-          : <Text key={q.key} label={q.question} value={answers[q.key]} help={q.hint || undefined} onChange={set} />
+        return q.kind === 'choice' && q.options.length ? <Select key={q.key} label={q.question} value={answers[q.key] ?? start(q)} empty={q.blank ? 'Choisir…' : undefined} options={q.options.map((o) => ({ value: o, label: o }))} onChange={set} />
+          : <Text key={q.key} label={q.question} value={answers[q.key] ?? start(q)} help={q.hint || undefined} onChange={set} />
       })}
       <Check checked={consent} onChange={setConsent}>J’autorise l’agent à cocher en mon nom les déclarations sur l’honneur et les conditions générales du portail (je les ai lues).</Check>
       <div className="row"><button className="primary" disabled={busy}>{busy ? 'Démarrage…' : 'Lancer l’agent'}</button></div>

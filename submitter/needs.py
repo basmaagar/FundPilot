@@ -36,6 +36,9 @@ def _max_int(hi):
 
 # fact key -> question. `use`: a dossier fact that already answers it (when it is valid, nothing is asked).
 CATALOGUE = {
+    "entreprise.statut_juridique": {"label": "Statut juridique", "question": "Quel est le statut juridique de l'entreprise ?", "kind": "choice", "blank": True,
+                                    "options": ["Auto-entrepreneur", "Personne physique (entreprise individuelle)", "SARL ou SARL AU immatriculée", "Société en cours de création"],
+                                    "hint": "Choisissez le statut de l'entreprise."},
     "portail.banque": {"label": "Banque partenaire", "question": "Quelle banque partenaire choisissez-vous ?", "kind": "choice", "options": BANKS},
     "portail.structure": {"label": "Structure de dépôt", "question": "Auprès de quelle structure déposez-vous le dossier ?", "kind": "choice"},
     "portail.mre_pays": {"label": "Pays de résidence", "question": "Dans quel pays résidez-vous à l'étranger ?", "kind": "choice",
@@ -78,16 +81,21 @@ PROGRAM_KEYS = {
 }
 LEGAL_KEYS = {"sarl": ["entreprise.rc", "entreprise.ice", "portail.tribunal_rc", "portail.date_creation"], "ae": ["portail.numero_ae"], "pp": ["entreprise.ice"]}
 
+STATUS = "entreprise.statut_juridique"
+KNOWN_STATUS = ("auto_entrepreneur", "sarl", "sa")          # the profile's codes the agent can match to a portal status by itself
+STATUS_KEYS = dict(zip(CATALOGUE[STATUS]["options"], ("ae", "pp", "sarl", None)))
 
-def keys_for(program, profile=None):
+
+def keys_for(program, profile=None, answers=None):
+    """`answers`: what the person already chose; the status decides which registration numbers the portal wants."""
     legal, age = (profile or {}).get("legal_status"), (profile or {}).get("company_age_years")
     ks = list(PROGRAM_KEYS.get(program, []))
-    if legal == "sarl" and (age not in (0, "0", None)):
+    if legal not in KNOWN_STATUS:
+        ks = [STATUS] + ks + LEGAL_KEYS.get(STATUS_KEYS.get((answers or {}).get(STATUS)), [])
+    elif legal == "sarl" and (age not in (0, "0", None)):
         ks += LEGAL_KEYS["sarl"]
-    elif legal in ("auto_entrepreneur",):
+    elif legal == "auto_entrepreneur":
         ks += LEGAL_KEYS["ae"]
-    elif legal in ("pp", "personne_physique"):
-        ks += LEGAL_KEYS["pp"]
     ks += ["contact.telephone", "contact.email", "entreprise.effectif"]
     return list(dict.fromkeys(ks))
 
@@ -97,19 +105,20 @@ def _valid(spec, value):
     return value is not None and str(value).strip() != "" and (chk(str(value)) if chk else True)
 
 
-def missing(program, facts, profile=None):
-    """-> [{key, label, question, kind, options, hint}] : what to ask before the run (nothing when the dossier already knows it)."""
+def missing(program, facts, profile=None, answers=None):
+    """-> [{key, label, question, kind, options, hint}] : what to ask before the run (nothing when the dossier already knows it).
+    With `answers`, also what the chosen legal status adds."""
     out = []
-    for k in keys_for(program, profile):
+    for k in keys_for(program, profile, answers):
         spec = CATALOGUE[k]
-        have = facts.get(k)
+        have = None if k == STATUS else facts.get(k)        # asked only when the profile's own code says nothing to the portal
         if not _valid(spec, have) and spec.get("use") and _valid(spec, facts.get(spec["use"])):
             continue
         if _valid(spec, have):
             continue
         opts = spec.get("options") or (STRUCTURES.get(program) if k == "portail.structure" else None)
         out.append({"key": k, "label": spec["label"], "question": spec["question"], "kind": spec["kind"], "options": list(opts or []),
-                    "hint": spec.get("hint", ""), "sensitive": bool(spec.get("sensitive"))})
+                    "hint": spec.get("hint", ""), "blank": bool(spec.get("blank")), "sensitive": bool(spec.get("sensitive"))})
     return out
 
 
@@ -138,7 +147,8 @@ def apply(facts, answers, consent=False):
         spec = CATALOGUE.get(k)
         if spec is None:
             continue
-        facts.add(k, spec["question"], str(v).strip())
+        # the status answers a field that portals name in three ways: the agent finds it by these words
+        facts.add(k, "Statut juridique, forme juridique, statut de l'entreprise" if k == STATUS else spec["question"], str(v).strip())
     facts.consent = bool(consent)
     return facts
 
@@ -156,7 +166,7 @@ def option_for(value, options):
 def key_for_label(label, program=None):
     """The catalogue key of a portal label reported as missing (so the answer is stored under it), or 'extra:<label>'."""
     L = plain(label)
-    pairs = [(r"^banque", "portail.banque"), (r"structure de depot|organisme destinataire|guichet", "portail.structure"), (r"pays de residence", "portail.mre_pays"),
+    pairs = [(r"^statut juridique$|^forme juridique$|statut de l entreprise", STATUS), (r"^banque", "portail.banque"), (r"structure de depot|organisme destinataire|guichet", "portail.structure"), (r"pays de residence", "portail.mre_pays"),
              (r"carte consulaire", "portail.mre_carte"), (r"accompagnement|volet demande", "portail.type_pact"), (r"ratio", "portail.ratio_dette"),
              (r"credit bancaire", "portail.credit_bancaire_mad"), (r"nature du projet vert", "portail.type_vert"), (r"recrutements|salaries a recruter", "portail.nb_recrutements"),
              (r"salaire", "portail.salaire_brut_mad"), (r"type de contrat|nature du contrat", "portail.type_contrat"), (r"tribunal", "portail.tribunal_rc"),

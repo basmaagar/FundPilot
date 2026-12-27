@@ -332,8 +332,8 @@ def portal_section(pid, prog, out, chosen, record):
     if not mail_ok:
         st.caption("Les e-mails de confirmation nécessitent n8n (FUNDPILOT_N8N_WEBHOOK_URL). La soumission reste enregistrée dans l'historique ci-dessous.")
     facts0 = SF.build_facts(identity, state.get("profile") or {}, record or {})
-    ask = SN.missing(pid, facts0, state.get("profile") or {})
     ans = ss.setdefault("portal_ans", {}).setdefault(pid, {})
+    ask = SN.missing(pid, facts0, state.get("profile") or {}, ans)
     req_missing = [n_["label"] for n_ in _needs if n_.get("required") and n_["id"] not in _held]
     if req_missing:
         st.caption("Le portail exige aussi : " + ", ".join(req_missing[:6]) + (" ..." if len(req_missing) > 6 else "") +
@@ -346,13 +346,16 @@ def portal_section(pid, prog, out, chosen, record):
             kk = f"pa_{pid}_{m['key']}"
             if m["kind"] == "choice" and m["options"]:
                 cur = ans.get(m["key"])
-                got[m["key"]] = st.selectbox(m["question"], m["options"], index=(m["options"].index(cur) if cur in m["options"] else 0), key=kk)
+                got[m["key"]] = st.selectbox(m["question"], m["options"], index=(m["options"].index(cur) if cur in m["options"] else None if m["blank"] else 0),
+                                               placeholder="Choisir…", key=kk)
             else:
                 got[m["key"]] = st.text_input(m["question"], value=ans.get(m["key"], ""), key=kk, help=m["hint"] or None)
         consent = st.checkbox("J'autorise l'agent à cocher en mon nom les déclarations sur l'honneur et les conditions générales du portail (je les ai lues).",
                               value=ss.get("portal_consent", {}).get(pid, False), key=f"pc_{pid}")
         go_ = st.form_submit_button("Lancer l'agent", type="primary")
     if go_:
+        need = {m["key"] for m in SN.missing(pid, facts0, state.get("profile") or {}, {**ans, **got})}      # selon le statut choisi à l'instant
+        more, got = need - set(got), {k: v for k, v in got.items() if k in need}
         bad = psvc.check_answers(got)
         if bad:
             for b_ in bad:
@@ -360,6 +363,8 @@ def portal_section(pid, prog, out, chosen, record):
         else:
             ans.update({k: str(v).strip() for k, v in got.items()})
             ss.setdefault("portal_consent", {})[pid] = bool(consent)
+            if more:
+                st.rerun()                                   # le statut choisi appelle d'autres questions : le formulaire les montre avant tout départ
             launch(pid, prog, out, chosen, record, to=to, url=url.strip())
     if not KEY:
         st.caption("Sans clé Gemini, l'agent remplit les formulaires qu'il connaît (règles et appariement des champs). Une clé lui permet de s'adapter à un portail inconnu.")
