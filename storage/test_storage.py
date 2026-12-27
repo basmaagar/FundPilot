@@ -445,7 +445,7 @@ class TestPhonePageInABrowser(unittest.TestCase):
         for i, name in enumerate(("front.jpg", "back.jpg", "selfie.jpg")):
             inputs.nth(i).set_input_files(files=[{"name": name, "mimeType": "image/jpeg", "buffer": self.jpeg}])
         self.assertTrue(self.wait_received(3), self.vault.received(self.sid))
-        p.wait_for_function("document.getElementById('banner').textContent.includes('All photos received')", timeout=8000)
+        p.wait_for_function("document.getElementById('banner').textContent.includes('Toutes les photos sont reçues')", timeout=8000)
         self.assertEqual(sorted(self.vault.received(self.sid)), ["back", "front", "selfie"])
         self.assertEqual(self.vault.get_image_bytes(self.sid, "front")[:3], b"\xff\xd8\xff")
 
@@ -456,7 +456,7 @@ class TestPhonePageInABrowser(unittest.TestCase):
         for i, name in enumerate(("front.jpg", "back.jpg")):
             p.locator("input[type=file]").nth(i).set_input_files(files=[{"name": name, "mimeType": "image/jpeg", "buffer": self.jpeg}])
         self.assertTrue(self.wait_received(2))
-        p.wait_for_function("document.getElementById('banner').textContent.includes('optional')", timeout=8000)
+        p.wait_for_function("document.getElementById('banner').textContent.includes('Le selfie est facultatif')", timeout=8000)
 
     def test_a_file_the_phone_cannot_decode_is_sent_as_it_is_and_refused_politely(self):
         p = self.page

@@ -128,4 +128,3 @@ Les QR codes du téléphone sont dans la vue (`data:`), sans adresse à part.
 
 ## 4. Défauts antérieurs non corrigés
 - **Formulaire « il manque » de `pages/2_Assistant.py`** : deux lignes à corriger (`SPF` au lieu de `SF`, et `dpieces.check` lu avec deux valeurs au lieu de trois) ; il échoue si une pièce manque. La version React fonctionne.
-- **Deux tests de `storage.test_storage.TestPhonePageInABrowser`** attendent un texte anglais (« All photos received », « optional ») alors que la page du téléphone est en français.
