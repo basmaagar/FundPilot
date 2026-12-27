@@ -48,6 +48,15 @@ def to_number(s):
         return None
 
 
+def amount(v):
+    """An amount in MAD as a whole number, the only form a portal takes: 250000.0, "250 000", "250.000", "250000 MAD" -> 250000. What is not an amount is returned as it is."""
+    s = re.sub(r"(?i)\s*(mad|dhs?)\.?\s*$", "", str(v).strip())
+    if re.fullmatch(r"\d{1,3}([.,]\d{3})+", s):              # 250.000 or 1,200,000: thousands (a dirham has no third decimal)
+        return int(digits(s))
+    n = None if v is None or isinstance(v, bool) else to_number(s)
+    return v if n is None else int(round(n))
+
+
 def date_forms(raw):
     """-> ('day', 'JJ/MM/AAAA') or ('month', (mm, yyyy)) or None."""
     s = str(raw).strip()
@@ -71,7 +80,7 @@ def words(s):
 
 
 class Facts:
-    """key -> (description in French, raw value). Raw values are never altered: the agent converts them to the form's format."""
+    """key -> (description in French, raw value). Raw values are not altered (except amounts, see amount()): the agent converts them to the form's format."""
 
     def __init__(self):
         self.items = {}
@@ -172,13 +181,14 @@ def build_facts(identity, profile, record, files=None, dossier_docs=None):
     F.add("projet.date_demarrage", "Date ou mois de démarrage prévu", record.get("start_date"))
     F.add("projet.ville", "Ville du projet", record.get("city"))
     items = record.get("investment_items") or []
-    inv = sum(int(i.get("amount_mad", 0)) for i in items) + int(record.get("working_capital_mad") or 0)
-    ask = record.get("amount_requested_mad")
+    whole = lambda v: n if isinstance(n := amount(v), int) else 0
+    inv = sum(whole(i.get("amount_mad")) for i in items) + whole(record.get("working_capital_mad"))
+    ask = amount(record.get("amount_requested_mad"))
     if ask is None and profile.get("amount_needed_mdh") is not None:
         ask = int(round(float(profile["amount_needed_mdh"]) * 1_000_000))
-    own = record.get("own_contribution_mad")
-    if own is None and inv and ask is not None:
-        own = inv - int(ask) - int(record.get("other_funding_mad") or 0)
+    own = amount(record.get("own_contribution_mad"))
+    if own is None and inv and isinstance(ask, int):
+        own = inv - ask - whole(record.get("other_funding_mad"))
     if inv:
         F.add("financement.investissement_total_mad", "Coût total de l'investissement en MAD (équipements + fonds de roulement)", inv)
     F.add("financement.montant_demande_mad", "Montant du financement demandé en MAD", ask)

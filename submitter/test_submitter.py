@@ -16,7 +16,7 @@ from pathlib import Path
 from dossier import sample as S
 from submitter.agent import run_agent, verify_receipt
 from submitter.browser import Portal
-from submitter.facts import build_facts
+from submitter.facts import amount, build_facts
 from submitter.policy import GeminiPolicy, rule_policy
 from submitter.run import PROGRAMS, sample_files, sample_record
 
@@ -74,6 +74,22 @@ class FactsTests(unittest.TestCase):
     def test_the_financing_plan_facts_balance(self):
         g = lambda k: int(self.f.get(k))
         self.assertEqual(g("financement.montant_demande_mad") + g("financement.apport_personnel_mad"), g("financement.investissement_total_mad"))
+
+    def test_an_amount_is_a_whole_number_whatever_its_form(self):
+        for v in (250000, 250000.0, "250000.0", "250 000", "250\u202f000", "250\u00a0000", "250000 MAD", "250 000 mad", "250 000,00 DH", "250.000", "250,000", " 250000 "):
+            self.assertEqual(amount(v), 250000, v)
+            self.assertIs(type(amount(v)), int)
+        self.assertEqual((amount("1.200.000 MAD"), amount(0), amount("0"), amount(None), amount("à définir"), amount("")), (1200000, 0, 0, None, "à définir", ""))
+
+    def test_amounts_typed_in_the_dossier_reach_the_portal_as_digits(self):
+        from dossier import fields
+        typed = {k: fields.parse_answer(k, str(S.SAMPLE_RECORD[k]))[0] for k in ("amount_requested_mad", "own_contribution_mad", "working_capital_mad")}
+        self.assertIsInstance(typed["amount_requested_mad"], float)                      # what the dossier stores
+        for rec in (typed, {"amount_requested_mad": "250 000", "own_contribution_mad": "100000 MAD", "working_capital_mad": "30 000"}):
+            f = facts_for(files={}, record=dict(S.SAMPLE_RECORD, **rec))
+            got = [str(f.get("financement." + k)) for k in ("investissement_total_mad", "montant_demande_mad", "apport_personnel_mad")]
+            self.assertEqual(got, ["350000", "250000", "100000"])
+            self.assertTrue(f.grounded("250000", "financement.montant_demande_mad")[0])
 
     def test_missing_documents_are_listed_as_unavailable(self):
         docs = {d["document"]: d["available"] for d in self.f.doc_listing()}

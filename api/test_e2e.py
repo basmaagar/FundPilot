@@ -139,15 +139,14 @@ class TestJourney(unittest.TestCase):
         expect(p.get_by_role("heading", level=1)).to_have_text("Préparer votre dossier")
         p.get_by_text("Compléter mon profil", exact=True).click()
         p.get_by_label("Statut juridique", exact=True).select_option("sarl")
-        p.get_by_label(re.compile("^Montant à emprunter")).fill("0,25")
         self.click("Enregistrer mon profil")
         expect(p.get_by_text(re.compile("Statut juridique : "))).to_be_visible()
         expect(p.get_by_role("button", name="Construire le dossier", exact=True)).to_be_disabled()
 
-    def fill_the_fiche(self, leave=()):
+    def fill_the_fiche(self):
         for key, spec in dfields.BY_KEY.items():
             field = self.page.get_by_label(spec["question"], exact=True)
-            if field.count() and key not in leave:
+            if field.count():
                 field.fill(as_typed({**sample.SAMPLE_RECORD, "legal_form": "SARL"}[key]))
         self.shot("4-dossier-fiche")
         self.click("Enregistrer la fiche")
@@ -183,20 +182,17 @@ class TestJourney(unittest.TestCase):
         self.clean(refused=1)                                # le faux PDF
 
     def test_from_the_programme_to_the_receipt(self):
-        """Les deux montants sont laissés vides : l'agent les tire alors du profil. Saisis dans la fiche, ils arrivent « 250000.0 » au portail,
-        qui les refuse (dossier/fields.py, submitter/facts.py ; pareil dans Streamlit)."""
         p = self.page
         self.to_the_dossier()
-        self.fill_the_fiche(leave=("amount_requested_mad", "own_contribution_mad"))
-        expect(p.get_by_text("2 information(s) à renseigner pour ces documents.")).to_be_visible()
+        self.fill_the_fiche()
+        expect(p.get_by_text("Tout ce qu’il faut pour les documents choisis est renseigné.")).to_be_visible()
         must = p.locator(".pieces .card").filter(has=p.get_by_text(re.compile("^obligatoire"))).filter(has=p.locator("input[type=file]"))
         for left in range(must.count(), 0, -1):            # chaque pièce jointe sort de la liste
             must.first.locator("input[type=file]").set_input_files({"name": "piece.pdf", "mimeType": "application/pdf", "buffer": T.PDF})
             expect(must).to_have_count(left - 1)
         p.get_by_label(re.compile("^Choisir un fichier : .*CIN")).set_input_files({"name": "cin.pdf", "mimeType": "application/pdf", "buffer": T.PDF})
         expect(p.get_by_text("Jointe : cin.pdf")).to_be_visible()
-        p.get_by_text("Construire quand même, avec des mentions « À compléter »").click()
-        self.click("Construire avec des trous")
+        self.click("Construire le dossier")
         self.built()
         self.click("Continuer : envoi")
 
