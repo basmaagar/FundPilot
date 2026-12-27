@@ -114,15 +114,17 @@ class Base(unittest.TestCase):
                     else "200000" if "crédit" in low or "credit" in low else "inconnu")
         return ask
 
-    def go(self, qs="captcha=off", program="intelaka", approve=True, ask=None, human=None, files=None, max_steps=90, facts=None, headed=False):
+    def go(self, qs="captcha=off", program="intelaka", approve=True, ask=None, human=None, files=None, max_steps=90, facts=None, headed=False, unattended=False, wrap=None):
         if facts is None:
             if program != "intelaka" and files is None:
                 facts = facts_for(files=sample_files(program), record=sample_record(program))
             else:
                 facts = facts_for(files=files)
-        pol = rule_policy(facts, program)
+        pol = rule_policy(facts, program, interactive=not unattended)
+        if wrap:
+            pol = wrap(pol, facts)
         with Portal(f"{self.srv.base}?today={TODAY}&{qs}", approve=(lambda s: approve)) as portal:
-            res = run_agent(pol, portal, facts, ask=ask or self.answers(), human=(human(portal) if human else None), max_steps=max_steps)
+            res = run_agent(pol, portal, facts, ask=None if unattended else (ask or self.answers()), human=(human(portal) if human else None), max_steps=max_steps)
             self.page_text = portal.page.inner_text("main")
             self.has_reference = portal.page.locator("#reference").count()
         self.facts = facts
@@ -276,7 +278,7 @@ class TestJob(Base):
         from submitter import job as sjob
         os.environ["FUNDPILOT_HEADLESS"] = "1"
         files = {k: v for k, v in sample_files("intelaka").items()}
-        d = sjob.start(f"{self.srv.base}?today={TODAY}&captcha=off", "intelaka", "rules", S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE, S.SAMPLE_RECORD, files)
+        d = sjob.start(f"{self.srv.base}?today={TODAY}&captcha=off", "intelaka", "rules", S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE, S.SAMPLE_RECORD, files, interactive=True)
         seen = set()
         try:
             t0 = time.time()
@@ -302,6 +304,39 @@ class TestJob(Base):
         finally:
             sjob.clean(d)
         self.assertFalse(Path(d).exists())
+
+
+    def test_unattended_job_only_ever_waits_for_the_approval(self):
+        import time
+        from submitter import job as sjob
+        from dossier import specimens as SP
+        os.environ["FUNDPILOT_HEADLESS"] = "1"
+        files = dict(sample_files("intelaka"))
+        for k in ("cin_copy", "quotes_proforma", "lease_or_title"):
+            files[k] = (f"{k}.pdf", SP.pdf("Spécimen", ["x"]))
+        d = sjob.start(f"{self.srv.base}?today={TODAY}&captcha=off", "intelaka", "rules", S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE, S.SAMPLE_RECORD, files,
+                       answers={"portail.banque": "Banque du Souss Démo"}, consent=True)
+        pendings = set()
+        try:
+            t0 = time.time()
+            while time.time() - t0 < 150:
+                st = sjob.state(d)
+                if st.get("result"):
+                    break
+                p = st.get("pending")
+                if p:
+                    pendings.add(p["type"])
+                    if p["type"] == "approve":
+                        sjob.answer(d, True)
+                time.sleep(0.4)
+            res = sjob.state(d)["result"]
+            self.assertIsNotNone(res, sjob.worker_log(d))
+            self.assertEqual(res["status"], "submitted", f"{res}\n{sjob.worker_log(d)}")
+            self.assertEqual(pendings, {"approve"})
+            self.assertEqual(res["asked"], 0)
+            self.assertEqual(sjob.state(d)["policy"], "rules")
+        finally:
+            sjob.clean(d)
 
 
 class TestFileAskLimit(unittest.TestCase):
@@ -397,6 +432,23 @@ class TestGeminiPolicy(unittest.TestCase):
             part["thoughtSignature"] = sig
         return {"candidates": [{"content": {"role": "model", "parts": [part]}}]}
 
+    def test_an_unattended_model_has_no_ask_user_but_can_report_what_is_missing(self):
+        pol, sent = self.policy([self.call("report_missing", {"label": "Banque", "kind": "choice"})])
+        self.assertEqual(pol.next({"ok": True, "page": "PAGE"})["tool"], "report_missing")
+        body = sent[0][1]
+        names = {d["name"] for d in body["tools"][0]["functionDeclarations"]}
+        self.assertNotIn("ask_user", names)
+        self.assertIn("report_missing", names)
+        text = body["systemInstruction"]["parts"][0]["text"]
+        self.assertIn("NEVER click the final Submit", text)
+        self.assertNotIn("ask the user first", text)
+        self.assertIn("has NOT agreed", body["contents"][0]["parts"][0]["text"])
+
+    def test_an_interactive_model_keeps_ask_user(self):
+        pol, sent = self.policy([self.call("read_page")], interactive=True)
+        pol.next({"ok": True, "page": "PAGE"})
+        self.assertIn("ask_user", {d["name"] for d in sent[0][1]["tools"][0]["functionDeclarations"]})
+
     def test_function_calls_are_returned_and_echoed_back_whole(self):
         pol, sent = self.policy([self.call("read_page", sig="SIG1"), self.call("finish", {"outcome": "cannot_continue", "summary": "x"})])
         a = pol.next({"ok": True, "page": "PAGE: Connexion"})
@@ -433,6 +485,115 @@ class TestGeminiPolicy(unittest.TestCase):
         self.assertEqual(pol.next({"ok": True, "page": "p"})["tool"], "read_page")
         self.assertEqual(pol.next({"ok": True, "page": "p"})["tool"], "read_page")
         self.assertIsNone(pol.next({"ok": True, "page": "p"}))
+
+
+USER_DOCS = ("cin_copy", "rc_extract", "statuts", "tax_compliance_certificate", "cnss_certificate", "financial_statements", "bank_statements", "quotes_proforma",
+             "bank_letter", "lease_or_title", "mre_status_proof", "return_proof", "fiscal_identifiers", "poc_proof", "patent_proof", "turnover_proof",
+             "debt_ratio_inputs", "auto_entrepreneur_card", "tahfiz_protocol", "idmaj_contract", "employment_contract", "employee_cnss_proof", "cooperative_documents",
+             "green_technical_study")
+
+
+def unattended_facts(program, answer_all=True, consent=True, without=()):
+    """Facts as the page prepares them: the dossier, the supporting documents the person gave (specimens here), and the answers to the preflight form."""
+    from dossier import specimens as SP
+    from submitter import needs as N
+    files = dict(sample_files(program))
+    for d in USER_DOCS:
+        files.setdefault(d, (f"{d}.pdf", SP.pdf("Spécimen", ["x"])))
+    for d in without:
+        files.pop(d, None)
+    f = facts_for(files=files, record=sample_record(program))
+    ask = N.missing(program, f, S.SAMPLE_PROFILE)
+    fixed = {"portail.mre_carte": "12345678", "portail.ratio_dette": "2.5", "portail.credit_bancaire_mad": "200000", "portail.salaire_brut_mad": "4000", "portail.nb_recrutements": "2"}
+    ans = {m["key"]: (m["options"][0] if m["options"] else fixed.get(m["key"], "0612345678")) for m in ask} if answer_all else {}
+    N.apply(f, ans, consent=consent)
+    return f, ask
+
+
+class TestUnattended(Base):
+    """The run asks nothing: the preflight collected the answers, and what is still missing stops the run BEFORE the submit button."""
+
+    def test_every_kind_of_form_is_submitted_with_zero_questions(self):
+        for prog in ("intelaka", "indh_entrepreneurship", "mdm_invest", "pact_maroc_pme", "tahfiz_anapec", "capaccess", "start_tpe", "tech_start"):
+            f, _ = unattended_facts(prog)
+            res = self.go(program=prog, facts=f, unattended=True)
+            self.assertEqual((prog, res["status"], res["asked"]), (prog, "submitted", 0), res.get("summary"))
+            self.assertTrue(res["verified"], (prog, res["problems"]))
+
+    def test_a_model_quota_never_stops_the_submission(self):
+        from rag import gemini
+        from submitter.policy import FailoverPolicy
+
+        def broken(path, body):
+            raise gemini.GeminiError("HTTP 429: quota exceeded")
+        seen = []
+        wrap = lambda rules, f: FailoverPolicy(GeminiPolicy(f, "Intelaka", key="k", transport=broken, min_interval=0), rules, on_switch=seen.append)
+        f, _ = unattended_facts("intelaka")
+        res = self.go(facts=f, unattended=True, wrap=wrap)
+        self.assertEqual((res["status"], res["asked"]), ("submitted", 0), res.get("summary"))
+        self.assertTrue(res["verified"])
+        self.assertEqual(len(seen), 1)
+        self.assertIn("429", seen[0])
+
+    def test_the_preflight_names_the_portal_only_questions(self):
+        f, ask = unattended_facts("tahfiz_anapec")
+        self.assertEqual({m["key"] for m in ask}, {"portail.structure", "portail.salaire_brut_mad", "portail.type_contrat"})
+        self.assertTrue(all(m["options"] for m in ask if m["kind"] == "choice"))
+
+    def test_an_unanswered_choice_stops_before_the_submit_and_names_it(self):
+        f, ask = unattended_facts("intelaka", answer_all=False)
+        res = self.go(facts=f, unattended=True)
+        self.assertEqual(res["status"], "needs_info")
+        self.assertEqual([m["label"] for m in res["missing"]], ["Banque partenaire choisie"])
+        self.assertEqual(res["missing"][0]["kind"], "choice")
+        self.assertTrue(res["missing"][0]["options"])
+        self.assertEqual(self.has_reference, 0)
+        self.assertEqual(res["asked"], 0)
+
+    def test_a_missing_required_document_stops_before_the_submit(self):
+        f, _ = unattended_facts("intelaka", without=("cin_copy",))
+        res = self.go(facts=f, unattended=True)
+        self.assertEqual(res["status"], "needs_info")
+        self.assertEqual([(m["kind"], m["label"]) for m in res["missing"]], [("file", "Copie de la carte nationale (recto-verso)")])
+        self.assertEqual(self.has_reference, 0)
+
+    def test_without_the_consent_the_declarations_are_not_ticked(self):
+        f, _ = unattended_facts("intelaka", consent=False)
+        res = self.go(facts=f, unattended=True)
+        self.assertEqual(res["status"], "needs_info")
+        self.assertIn("accord", res["missing"][0]["label"])
+        self.assertEqual(self.has_reference, 0)
+        self.assertFalse(any(e["tool"] == "set_checked" and e["ok"] and "attest" in (e.get("label") or "").lower() for e in res["events"]))
+
+    def test_a_field_no_rule_names_is_matched_by_its_words(self):
+        f, _ = unattended_facts("intelaka")
+        from submitter.policy import RulePolicy
+        rp = RulePolicy(f, "intelaka")
+        c = {"kind": "textbox", "ref": "r1", "label": "Problème et besoin auquel le projet répond", "hint": ""}
+        act = rp.generic_for(c)
+        self.assertEqual(act["args"]["source"], ["projet.probleme_besoin"])
+        self.assertIsNone(rp.generic_for({"kind": "textbox", "ref": "r2", "label": "Couleur préférée", "hint": ""}))
+
+
+class TestNeedsCatalogue(unittest.TestCase):
+    def test_the_catalogue_is_the_portals_own_list(self):
+        from submitter import needs as N
+        js = (PORTAL_DIR / "fields.js").read_text(encoding="utf-8")
+        for k, spec in N.CATALOGUE.items():
+            for o in spec.get("options") or []:
+                self.assertIn(o.replace("'", "\\'"), js, (k, o))
+        for pid, items in N.STRUCTURES.items():
+            for o in items:
+                self.assertIn(o.replace("'", "\\'"), js, (pid, o))
+        for pid in N.PROGRAM_KEYS:
+            self.assertIn(f"id: '{pid}'", js)
+
+    def test_validation(self):
+        from submitter import needs as N
+        self.assertEqual(N.validate("portail.salaire_brut_mad", "2500") != "", True)
+        self.assertEqual(N.validate("portail.salaire_brut_mad", "4000"), "")
+        self.assertNotEqual(N.validate("portail.banque", "Banque inconnue"), "")
+        self.assertEqual(N.option_for("Contrat à durée déterminée", ["— Choisir —", "Contrat à durée déterminée"]), "Contrat à durée déterminée")
 
 
 if __name__ == "__main__":

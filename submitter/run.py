@@ -12,6 +12,7 @@ import sys
 
 from .agent import run_agent
 from .browser import Portal
+from . import needs as N
 from .facts import build_facts
 from .policy import GeminiPolicy, rule_policy
 
@@ -61,16 +62,18 @@ def sample_files(program="intelaka"):
 
 
 def run_submission(url, identity, profile, record, files, *, policy="rules", program="intelaka", headed=False, approve=None, ask=None,
-                   human=None, login=("demo@guichet-demo.example", "000000"), max_steps=80, key=None, on_event=None):
+                   human=None, login=("demo@guichet-demo.example", "000000"), max_steps=80, key=None, on_event=None, answers=None, consent=False):
     facts = build_facts(identity, profile, record, files)
+    interactive = ask is not None
     facts.add("portail.identifiant", "Adresse e-mail du compte du portail", login[0])
     facts.add("portail.code_acces", "Code d'accès du compte du portail", login[1])
+    N.apply(facts, answers, consent)
     if policy == "gemini":
-        pol = GeminiPolicy(facts, PROGRAM_TEXT.get(program, program), key=key)
+        pol = GeminiPolicy(facts, PROGRAM_TEXT.get(program, program), key=key, interactive=interactive)
         if not pol.key:
             raise RuntimeError("No Gemini API key: put GEMINI_API_KEY in .env, or use --policy rules")
     else:
-        pol = rule_policy(facts, program)
+        pol = rule_policy(facts, program, interactive)
     with Portal(url, headed=headed, approve=approve) as portal:
         res = run_agent(pol, portal, facts, ask=ask, human=human, max_steps=max_steps, on_event=on_event)
     res["model_calls"] = getattr(pol, "calls", 0)

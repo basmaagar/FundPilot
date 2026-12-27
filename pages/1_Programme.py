@@ -56,9 +56,20 @@ answers = ss.setdefault("prog_answers", {})
 res = elig.evaluate(prog, answers)
 needs = list(dict.fromkeys(n for it in res["unknown"] for n in it.get("needs", [])))
 
+# Les questions restent affichées une fois posées : une valeur donnée ne fait plus disparaître son champ.
+asked = ss.setdefault("prog_asked", {})
+first = elig.evaluate(prog, {})
+known = asked.setdefault(pid, [])
+for n in [n for it in first["unknown"] for n in it.get("needs", [])] + needs:
+    if n not in known:
+        known.append(n)
+needs = list(known)
+
 st.markdown("### Votre situation")
 if needs:
-    st.caption("Seules les informations que les règles de ce programme exigent vous sont demandées.")
+    done = sum(1 for n in needs if answers.get(n) not in (None, "", []))
+    st.caption("Seules les informations que les règles de ce programme exigent vous sont demandées. Vous pouvez modifier une réponse à tout moment.")
+    st.progress(done / len(needs), text=f"{done} réponse(s) sur {len(needs)}")
     values = views.profile_form(answers, "prog", only=set(needs))
     if values and any(answers.get(k) != v for k, v in values.items()):
         answers.update(values)

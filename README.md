@@ -66,7 +66,7 @@ Chaque module a ses tests à côté de son code. Depuis la racine :
 ```powershell
 python -m unittest kb.test_eligibility kb.test_documents kb.test_goal kb.test_goal_page
 python -m unittest agents.test_agents agents.test_french
-python -m unittest dossier.test_dossier rag.test_rag
+python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_pieces dossier.test_cv rag.test_rag rag.test_keys
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
 python -m unittest storage.test_storage submitter.test_submitter
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines

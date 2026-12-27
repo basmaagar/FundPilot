@@ -9,6 +9,7 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
+os.environ.setdefault("FUNDPILOT_CV_PDF", "0")                 # no Chromium launch at every build in these tests (dossier.test_cv covers the PDF)
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ROOT / "pages"
 
@@ -76,6 +77,22 @@ class TestFlow(unittest.TestCase):
         at = page("1_Programme.py").run()
         self.assertLessEqual(len(at.selectbox) + len(at.number_input) + len(at.multiselect), len(needed) + 1)   # + the programme picker
 
+    def test_an_answered_question_stays_on_screen(self):
+        from kb import eligibility as elig
+        prog = {p["id"]: p for p in elig.load_kb()["programs"]}["intelaka"]
+        needed = [n for it in elig.evaluate(prog, {})["unknown"] for n in it.get("needs", [])]
+        at = page("1_Programme.py").run()
+        before = len(at.selectbox) + len(at.number_input) + len(at.multiselect)
+        for i in range(4):                                   # answer widgets one after another
+            ws = list(at.number_input) + [w for w in at.selectbox if w.key != "prog_pick"]
+            if i >= len(ws):
+                break
+            w = ws[i]
+            (w.set_value(30) if hasattr(w, "min") and w.value is None else w.select(w.options[1])).run()
+            ok(self, at)
+            self.assertEqual(len(at.selectbox) + len(at.number_input) + len(at.multiselect), before, "a field disappeared after being answered")
+        self.assertGreater(at.get("progress")[0].value, 0)       # the counter moved
+
     def test_continuing_hands_the_choice_to_the_identity_step(self):
         at = page("1_Programme.py").run()
         btn = [b for b in at.button if b.key == "prog_continue"]
@@ -118,6 +135,195 @@ class TestFlow(unittest.TestCase):
         build = [b for b in at.button if b.key and b.key.startswith("build_")]
         self.assertTrue(build)
         self.assertTrue(all(b.disabled for b in build))
+
+    def _dossier_page(self, record):
+        from dossier import sample
+        at = page("2_Assistant.py", timeout=120)
+        at.session_state["goal_route"] = {"name": "Intelaka", "ids": ["intelaka"]}
+        at.session_state["sel_programs"] = ["intelaka"]
+        at.session_state["face"], at.session_state["liveness"] = {"match": True}, True
+        at.session_state["confirmed"] = sample.SAMPLE_IDENTITY["data"]
+        at.session_state["dossiers"] = {"intelaka": {"doc_ids": ["business_plan", "financing_plan", "financial_forecasts", "cv_promoters"],
+                                                     "record": record, "source": "interview", "skipped": []}}
+        at.session_state["goal_profile"] = dict(sample.SAMPLE_PROFILE)
+        at.session_state["dossier_chosen"] = {"intelaka": ["business_plan", "financing_plan", "financial_forecasts", "cv_promoters"]}
+        return at
+
+    def test_all_missing_information_is_asked_at_once_and_the_build_waits_for_it(self):
+        from dossier import fields as F, sample
+        rec = {k: v for k, v in sample.SAMPLE_RECORD.items() if k not in ("competitors", "marketing_plan", "phone", "revenue_year1_mad")}
+        at = self._dossier_page(rec).run()
+        ok(self, at)
+        form = [t for t in list(at.text_area) + list(at.text_input) if str(t.key).startswith("fi_intelaka_")]
+        asked = {str(t.key)[len("fi_intelaka_"):].rsplit("_", 1)[0] for t in form}
+        self.assertEqual(asked, {"competitors", "marketing_plan", "phone", "revenue_year1_mad"})
+        build = [b for b in at.button if b.key == "build_intelaka"][0]
+        self.assertTrue(build.disabled)
+
+    def test_a_complete_record_asks_nothing_and_unlocks_the_build(self):
+        from dossier import sample
+        at = self._dossier_page(dict(sample.SAMPLE_RECORD))
+        at.run()
+        ok(self, at)
+        self.assertFalse([t for t in list(at.text_area) + list(at.text_input) if str(t.key).startswith("fi_intelaka_")])
+        self.assertFalse([b for b in at.button if b.key == "build_intelaka"][0].disabled)
+
+    def test_an_unbalanced_plan_offers_both_corrections(self):
+        from dossier import sample
+        at = self._dossier_page(dict(sample.SAMPLE_RECORD, own_contribution_mad=1000)).run()
+        ok(self, at)
+        keys = {b.key for b in at.button}
+        self.assertIn("bal_intelaka_own_contribution_mad", keys)
+        self.assertIn("bal_intelaka_amount_requested_mad", keys)
+        [b for b in at.button if b.key == "bal_intelaka_own_contribution_mad"][0].click().run()
+        ok(self, at)
+        self.assertNotIn("bal_intelaka_own_contribution_mad", {b.key for b in at.button})
+
+    def test_building_with_a_full_record_leaves_no_gap_mark(self):
+        import io, zipfile
+        from dossier import sample
+        at = self._dossier_page(dict(sample.SAMPLE_RECORD))
+        at.run()
+        [b for b in at.button if b.key == "build_intelaka"][0].click().run()
+        ok(self, at)
+        out = at.session_state["dossier_out"]["intelaka"]
+        for name, data in out["files"].items():
+            if not name.endswith(".docx"):                       # le CV existe aussi en PDF quand Chromium est là
+                continue
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                xml = z.read("word/document.xml").decode("utf-8")
+            if name != "Rapport_de_preparation.docx":
+                self.assertNotIn("compléter :", xml, name)
+
+    def test_the_cv_form_saves_a_structured_cv_and_keeps_the_text_in_step(self):
+        from dossier import sample
+        at = self._dossier_page(dict(sample.SAMPLE_RECORD)).run()
+        ok(self, at)
+        keys = {str(t.key) for t in at.text_area}
+        for k in ("cve_intelaka_0", "cvd_intelaka_0", "cvs_intelaka_0", "cvl_intelaka_0", "cvt_intelaka_0", "cva_intelaka_0", "cvp_intelaka_0"):
+            self.assertIn(k, keys)
+        [t for t in at.text_area if t.key == "cve_intelaka_0"][0].set_value("2019-2025 | Chef d'atelier | Menuiserie Atlas | Planning ; Qualité")
+        [t for t in at.text_area if t.key == "cvs_intelaka_0"][0].set_value("Gestion, Qualité, Achats")
+        [b for b in at.button if "Enregistrer le CV" in str(b.label)][0].click().run()
+        ok(self, at)
+        rec = at.session_state["dossiers"]["intelaka"]["record"]
+        self.assertEqual(rec["cv"]["experiences"][0]["missions"], ["Planning", "Qualité"])
+        self.assertEqual(rec["cv"]["skills"], ["Gestion", "Qualité", "Achats"])
+        self.assertIn("Chef d'atelier", rec["education_experience"])
+
+    def _built(self):
+        from dossier import sample
+        at = self._dossier_page(dict(sample.SAMPLE_RECORD))
+        at.run()
+        [b for b in at.button if b.key == "build_intelaka"][0].click().run()
+        ok(self, at)
+        at.session_state["stage_asst"] = "send"
+        at.run()
+        ok(self, at)
+        return at
+
+    def test_the_portal_form_asks_everything_before_the_launch_and_has_no_policy_switch(self):
+        at = self._built()
+        keys = {str(w.key) for w in list(at.selectbox) + list(at.text_input) + list(at.checkbox) + list(at.radio)}
+        self.assertIn("pa_intelaka_portail.banque", keys)             # the partner bank: the portal's own choice
+        self.assertIn("pc_intelaka", keys)                            # the consent for the declarations
+        self.assertFalse([k for k in keys if k.startswith("ppol_")])  # one policy: the model when a key exists, else the rules
+
+    def test_launch_passes_the_answers_and_the_consent_and_never_a_question_channel(self):
+        from submitter import job
+        at = self._built()
+        [w for w in at.selectbox if w.key == "pa_intelaka_portail.banque"][0].select("Caisse du Rif Démo")
+        [w for w in at.checkbox if w.key == "pc_intelaka"][0].check()
+        with mock.patch.object(job, "start", return_value=Path(self.tmp.name)) as start:
+            [b for b in at.button if "Lancer l'agent" in str(b.label)][0].click().run()
+        ok(self, at)
+        args, kw = start.call_args
+        self.assertEqual(args[2], "auto")
+        self.assertEqual(kw["answers"], {"portail.banque": "Caisse du Rif Démo"})
+        self.assertTrue(kw["consent"])
+        self.assertFalse(kw.get("interactive"))
+
+    def test_a_stopped_run_shows_what_is_missing_and_nothing_was_sent(self):
+        import json
+        at = self._built()
+        (Path(self.tmp.name) / "state.json").write_text(json.dumps({"events": [{"i": 1, "tool": "fill", "ok": True, "label": "Nom", "source": ["identite.nom"]}], "pending": None, "alive": False,
+            "result": {"status": "needs_info", "summary": "Il manque : Banque partenaire choisie", "reference": None, "missing": [
+                {"label": "Banque partenaire choisie", "kind": "choice", "options": ["Banque Atlas Démo", "Caisse du Rif Démo"], "hint": "", "page": "Projet"}]}}), encoding="utf-8")
+        at.session_state["sub_job"] = {"intelaka": Path(self.tmp.name)}
+        at.run()
+        ok(self, at)
+        self.assertTrue(any("AVANT l'envoi" in str(w.value) for w in at.warning))
+        self.assertIn("ms_intelaka_0", {str(w.key) for w in at.selectbox})
+
+    def test_the_cv_form_is_absent_when_the_cv_is_not_chosen(self):
+        from dossier import sample
+        at = self._dossier_page(dict(sample.SAMPLE_RECORD))
+        at.run()
+        at.multiselect(key="docs_intelaka").set_value(["business_plan"]).run()
+        ok(self, at)
+        self.assertFalse([t for t in at.text_area if str(t.key).startswith("cve_")])
+
+    def _old_company(self, record=None):
+        from dossier import sample
+        at = self._dossier_page(dict(record or sample.SAMPLE_RECORD))
+        at.session_state["goal_profile"] = dict(sample.SAMPLE_PROFILE, company_age_years=2)
+        return at
+
+    def test_the_pieces_panel_lists_every_piece_and_starts_empty(self):
+        at = self._old_company().run()
+        ok(self, at)
+        ups = [u for u in at.file_uploader if str(u.key).startswith("pup_intelaka_")]
+        self.assertGreaterEqual(len(ups), 10)
+        self.assertTrue(any("0 pièce(s) sur" in str(getattr(p, "text", "")) or p.value == 0 for p in at.get("progress")))
+        self.assertFalse([b for b in at.button if b.key == "build_intelaka"][0].disabled)         # missing pieces never lock the build
+
+    def test_uploading_a_piece_shows_it_and_moves_the_progress(self):
+        at = self._old_company().run()
+        up = [u for u in at.file_uploader if str(u.key).startswith("pup_intelaka_cin_copy")][0]
+        up.upload("cin.pdf", b"%PDF-1.4 test", "application/pdf").run()
+        ok(self, at)
+        self.assertIn("cin_copy", at.session_state["pieces"]["intelaka"])
+        self.assertTrue(any("Jointe : cin.pdf" in s.value for s in at.success))
+        self.assertGreater(max(p.value for p in at.get("progress")), 0)
+
+    def test_a_file_that_is_not_what_it_says_is_refused(self):
+        at = self._old_company().run()
+        up = [u for u in at.file_uploader if str(u.key).startswith("pup_intelaka_cin_copy")][0]
+        up.upload("cin.pdf", b"\x89PNG\r\n\x1a\n----", "application/pdf").run()
+        ok(self, at)
+        self.assertNotIn("cin_copy", at.session_state["pieces"]["intelaka"])
+        self.assertTrue(any("ne correspond pas" in e.value for e in at.error))
+
+    def test_pieces_reach_the_pack_the_documents_and_the_agent(self):
+        import io, zipfile
+        at = self._old_company()
+        at.session_state["pieces"] = {"intelaka": {"cin_copy": ("cin.pdf", b"%PDF-1.4 test")}}
+        at.run()
+        [b for b in at.button if b.key == "build_intelaka"][0].click().run()
+        ok(self, at)
+        pack = at.session_state["dossier_out"]["intelaka"]
+        self.assertTrue(pack["report"]["pieces"])
+        with zipfile.ZipFile(io.BytesIO(pack["files"]["Plan_de_financement.docx"] if "Plan_de_financement.docx" in pack["files"] else
+                                        [v for k, v in pack["files"].items() if "inancement" in k][0])) as z:
+            import re
+            self.assertTrue(re.search(r"P\d\d_Copie_de_la_CIN", z.read("word/document.xml").decode("utf-8")))
+
+    def test_demo_mode_offers_specimens_never_a_cin(self):
+        with mock.patch.dict(os.environ, {"FUNDPILOT_DEMO": "1"}):
+            at = self._old_company().run()
+            ok(self, at)
+            [b for b in at.button if b.key == "spec_intelaka"][0].click().run()
+            ok(self, at)
+        held = at.session_state["pieces"]["intelaka"]
+        self.assertTrue(held)
+        self.assertNotIn("cin_copy", held)
+        self.assertTrue(all(n.startswith("SPECIMEN_") for n, _ in held.values()))
+
+    def test_without_demo_mode_there_is_no_specimen_button(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("FUNDPILOT_DEMO", None)
+            at = self._old_company().run()
+        self.assertFalse([b for b in at.button if b.key == "spec_intelaka"])
 
     def test_identity_page_shows_the_chosen_programme(self):
         at = page("4_Identite.py", timeout=120)

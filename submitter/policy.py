@@ -8,8 +8,9 @@ import os
 import re
 import time
 
-from .facts import date_forms, plain
-from .tools import SPECS
+from . import needs as N
+from .facts import date_forms, digits, plain, words
+from .tools import SPECS, UNATTENDED
 
 SECTOR_LABELS = {"agri_food": "Agriculture et agroalimentaire", "industry": "Industrie et transformation", "ict_digital": "Numérique et technologies",
                  "tourism": "Tourisme et restauration", "crafts": "Artisanat", "transport_logistics": "Transport et logistique", "health": "Santé et éducation",
@@ -36,8 +37,8 @@ PROGRAM_WORDS = {"intelaka": "pret bancaire pour jeunes", "damane_express": "gar
 
 
 class RulePolicy:
-    def __init__(self, facts, program="intelaka"):
-        self.f, self.program = facts, program
+    def __init__(self, facts, program="intelaka", interactive=False):
+        self.f, self.program, self.interactive = facts, program, interactive
         self.tb = None
         self.queue, self.tried, self.page_key, self.replans = [], {}, None, {}
         self.asked_consent = False
@@ -95,7 +96,7 @@ class RulePolicy:
 
     # ---------------------------------------------------------------- forms
     def plan_form(self, s, ctl, by_label):
-        acts = []
+        acts, gaps = [], []
         for c in ctl:
             if c["kind"] not in ("textbox", "select", "radio") or c.get("disabled"):
                 continue
@@ -103,11 +104,16 @@ class RulePolicy:
             if not need:
                 continue
             tk = (plain(s["h1"]), c["label"])
-            act = self.rule_for(c) if self.tried.get(tk, 0) < 2 else None
+            act = (self.rule_for(c) or self.generic_for(c)) if self.tried.get(tk, 0) < 2 else None
             if act is None:
                 if not c.get("required") and not c.get("error"):
                     continue
                 if c["kind"] == "radio":
+                    continue
+                if not self.interactive:
+                    gaps.append(c)
+                    acts.append({"tool": "_missing", "args": {"label": c["label"], "kind": "choice" if c["kind"] == "select" else "text", "options": c.get("options", []),
+                                                               "hint": c.get("hint") or ""}})
                     continue
                 acts.append({"tool": "ask_user", "then": c, "args": {"question": f"Que dois-je saisir pour « {c['label']} » ?" + (f" ({c['hint']})" if c.get("hint") else ""),
                                                                       "kind": "choice" if c["kind"] == "select" else "text", "options": c.get("options", [])}})
@@ -115,13 +121,84 @@ class RulePolicy:
             act = dict(act, _tk=tk)
             acts.append(act)
         nav = by_label(r"suivant")
+        if gaps:                                        # what cannot be grounded is reported; the run stops here, before any further page or the submit
+            return acts + [self.say("finish", outcome="needs_info", summary="Il manque : " + ", ".join(g["label"] for g in gaps)[:240])]
         return acts + ([self.say("click", ref=nav["ref"])] if nav else [])
+
+    def generic_for(self, c):
+        """A field no rule names: the nearest fact by its words (label and hint against the fact descriptions). Only when one fact clearly wins."""
+        stop = {"de", "du", "des", "la", "le", "les", "l", "d", "en", "et", "a", "au", "mad", "numero", "n", "votre", "vos", "du", "pour"}
+        lw = {w for w in words(c["label"]) if w not in stop and len(w) > 2}
+        if not lw or c["kind"] not in ("textbox", "select"):
+            return None
+        scored = []
+        for k, (desc, val) in self.f.items.items():
+            if k.startswith(("user.", "portail.identifiant", "portail.code_acces")):
+                continue
+            fw = {w for w in words(desc + " " + k.split(".")[-1].replace("_", " ")) if w not in stop and len(w) > 2}
+            hit = lw & fw
+            if hit:
+                scored.append((len(hit) / len(lw), len(hit), k, val))
+        scored.sort(reverse=True)
+        if not scored or scored[0][0] < 0.99 or (len(scored) > 1 and scored[1][0] >= scored[0][0]):
+            return None
+        _, _, key, val = scored[0]
+        if c["kind"] == "select":
+            opt = N.option_for(val, c.get("options", []))
+            return self.say("select", ref=c["ref"], option=opt, source=[key]) if opt else None
+        hint = plain(c.get("hint") or "") + " " + plain(c["label"])
+        d = date_forms(val)
+        if "jj/mm/aaaa" in hint and d and d[0] == "day":
+            val = d[1]
+        elif "chiffres uniquement" in hint or "mad" in plain(c["label"]).split():
+            val = digits(val)
+        return self.say("fill", ref=c["ref"], value=str(val), source=[key])
 
     def rule_for(self, c):
         L, F, kind = plain(c["label"]), self.f, c["kind"]
         ref = c["ref"]
         fill = lambda v, *src: self.say("fill", ref=ref, value=str(v), source=list(src))
         pick = lambda v, *src: self.say("select", ref=ref, option=str(v), source=list(src))
+        sel = lambda key: (lambda o: pick(o, key) if o else None)(N.option_for(F.get(key), c.get("options", []))) if F.get(key) else None
+        if kind == "select" and re.match(r"banque", L):
+            return sel("portail.banque")
+        if kind == "select" and re.search(r"structure de depot|organisme destinataire|guichet de depot", L):
+            return sel("portail.structure")
+        if kind == "select" and re.search(r"pays de residence", L):
+            return sel("portail.mre_pays")
+        if kind == "select" and re.search(r"accompagnement|volet demande", L):
+            return sel("portail.type_pact")
+        if kind == "select" and re.search(r"nature du projet vert|^type de projet", L):
+            return sel("portail.type_vert")
+        if kind == "select" and re.search(r"type de contrat|nature du contrat", L):
+            return sel("portail.type_contrat")
+        if kind == "select" and re.search(r"tribunal|registre de commerce", L):
+            return sel("portail.tribunal_rc")
+        if re.search(r"carte consulaire", L):
+            return fill(digits(F.get("portail.mre_carte")), "portail.mre_carte") if F.get("portail.mre_carte") else None
+        if re.search(r"ratio", L):
+            return fill(F.get("portail.ratio_dette"), "portail.ratio_dette") if F.get("portail.ratio_dette") else None
+        if re.search(r"credit bancaire", L):
+            return fill(digits(F.get("portail.credit_bancaire_mad")), "portail.credit_bancaire_mad") if F.get("portail.credit_bancaire_mad") else None
+        if re.search(r"salaire", L):
+            return fill(digits(F.get("portail.salaire_brut_mad")), "portail.salaire_brut_mad") if F.get("portail.salaire_brut_mad") else None
+        if re.search(r"recrutements|salaries a recruter", L):
+            k = "portail.nb_recrutements" if F.get("portail.nb_recrutements") else "projet.emplois_a_creer"
+            v = F.get(k)
+            return fill(digits(v), k) if v is not None and re.fullmatch(r"[1-9]|10", digits(v) or "x") else None
+        if re.search(r"date de creation|immatriculation", L) and kind == "textbox":
+            return fill(F.get("portail.date_creation"), "portail.date_creation") if F.get("portail.date_creation") else None
+        if re.search(r"auto entrepreneur", L):
+            return fill(F.get("portail.numero_ae"), "portail.numero_ae") if F.get("portail.numero_ae") else None
+        if re.search(r"registre de commerce|\bn rc\b", L):
+            return fill(digits(F.get("entreprise.rc")), "entreprise.rc") if F.get("entreprise.rc") else None
+        if re.match(r"ice\b|numero ice", L):
+            return fill(digits(F.get("entreprise.ice")), "entreprise.ice") if F.get("entreprise.ice") else None
+        if re.search(r"effectif|employes a ce jour|salaries actuellement", L):
+            v = F.get("entreprise.effectif")
+            if v is not None and re.fullmatch(r"\d+", str(v).strip()):
+                return fill(str(v).strip(), "entreprise.effectif")
+            return fill("0", "entreprise.age_annees") if str(F.get("entreprise.age_annees")) == "0" else None
         if kind == "radio":
             if re.search(r"sexe|genre", L):
                 want = "homme" if F.get("identite.sexe") == "M" else "femme"
@@ -163,10 +240,6 @@ class RulePolicy:
         if re.search(r"secteur|domaine d activite", L):
             lab = SECTOR_LABELS.get(F.get("entreprise.secteur"))
             return pick(lab, "entreprise.secteur") if lab else None
-        if re.search(r"recrutements|salaries a recruter", L):
-            return fill(F.get("projet.emplois_a_creer"), "projet.emplois_a_creer") if F.get("projet.emplois_a_creer") is not None else None
-        if re.search(r"effectif|salaries|employes", L):
-            return fill(F.get("entreprise.effectif"), "entreprise.effectif")
         if re.search(r"chiffre d affaires|\bca\b", L):
             return fill(F.get("entreprise.ca_mad"), "entreprise.ca_mad") if F.get("entreprise.ca_mad") is not None else None
         if re.search(r"intitule|titre du projet|nom du projet", L):
@@ -205,6 +278,9 @@ class RulePolicy:
             return [self.say("hand_to_human", reason="Vérification « Je ne suis pas un robot » : seule une personne peut la résoudre.")]
         acts = []
         boxes = [c for c in ctl if c["kind"] == "checkbox" and c["id"] != "robot"]
+        if any(not c.get("checked") for c in boxes) and not self.f.consent and not self.interactive:
+            return [{"tool": "_missing", "args": {"label": "Votre accord pour les déclarations sur l'honneur", "kind": "confirm", "options": [], "hint": ""}},
+                    self.say("finish", outcome="needs_info", summary="Votre accord est nécessaire pour cocher les déclarations.")]
         if any(not c.get("checked") for c in boxes) and not self.f.consent:
             acts.append(self.say("ask_user", question="Je dois cocher les déclarations (attestation sur l'honneur, conditions générales) en votre nom. Confirmez-vous ?", kind="confirm"))
         for c in boxes:
@@ -218,24 +294,32 @@ class RulePolicy:
         return acts + ([self.say("click", ref=nav["ref"])] if nav else [])
 
     def plan_documents(self, s, ctl, by_label):
-        acts = []
+        acts, gaps = [], []
         for c in ctl:
             if c["kind"] != "file" or (c.get("status") or "").startswith("Reçu"):
                 continue
             doc = next((d for rx, d in DOC_RULES if re.search(rx, plain(c["label"]))), None)
             required = "Obligatoire" in (c.get("badge") or "")
             if doc is None:
-                if required:
+                if required and not self.interactive:
+                    gaps.append(c)
+                elif required:
                     acts.append(self.say("ask_user", question=f"Quel fichier dois-je joindre pour « {c['label']} » ?", kind="file", document=f"slot_{c['ref']}"))
                     acts.append(self.say("upload", ref=c["ref"], document=f"slot_{c['ref']}"))
                 continue
             avail = self.f.files.get(doc, (None, None, False))[2]
             if not avail and not required:
                 continue
+            if not avail and not self.interactive:
+                gaps.append(c)
+                continue
             if not avail:
                 acts.append(self.say("ask_user", question=f"Il me manque : {c['label']}. Indiquez le chemin du fichier à joindre.", kind="file", document=doc))
             acts.append(self.say("upload", ref=c["ref"], document=doc, **({"upload_name": re.sub(r"[^A-Za-z0-9._-]", "_", self.f.files[doc][0] or doc)} if self.f.files.get(doc, (None,))[0] and not re.fullmatch(r"[A-Za-z0-9._-]+", self.f.files[doc][0]) else {})))
         nav = by_label(r"suivant")
+        if gaps:                                        # a required document nobody gave: the portal would refuse the page, so stop here and say which
+            return acts + [{"tool": "_missing", "args": {"label": g["label"], "kind": "file", "options": [], "hint": ""}} for g in gaps] + [
+                self.say("finish", outcome="needs_info", summary="Pièce(s) obligatoire(s) à joindre : " + ", ".join(g["label"] for g in gaps)[:220])]
         return acts + ([self.say("click", ref=nav["ref"])] if nav else [])
 
 
@@ -262,6 +346,9 @@ class _RuleRunner:
             first = False
             if a is None:
                 return None
+            if a["tool"] == "_missing":
+                self.tb.call("report_missing", a["args"])
+                continue
             if a["tool"] == "_maybe_handoff":
                 snap = self.tb.portal.snapshot()
                 self.tb.snap = snap
@@ -274,8 +361,8 @@ class _RuleRunner:
             return a
 
 
-def rule_policy(facts, program="intelaka"):
-    return _RuleRunner(RulePolicy(facts, program))
+def rule_policy(facts, program="intelaka", interactive=False):
+    return _RuleRunner(RulePolicy(facts, program, interactive))
 
 
 # =============================================================== the model
@@ -292,6 +379,10 @@ Rules you must follow:
 9. Use as few tool calls as possible: fill several fields of a page in a row, without reading the page again in between, unless a page just changed.
 Be brief: you do not need to explain, just call tools."""
 
+UNATTENDED_RULES = """5. Declarations (attestation, conditions) are ticked only if the facts say the user agreed (the intro says so). If not, report_missing (kind confirm) and finish with needs_info.
+7. If a required document is not available, or a required control has no fact that fills it, call report_missing (label, kind, options), go on with the other controls, and NEVER click the final Submit while anything is missing: call finish with outcome needs_info instead.
+10. You cannot ask the user anything during the run: there is no ask_user tool. Everything the user could give was collected before you started."""
+
 
 def _upper(node):
     if isinstance(node, dict):
@@ -302,17 +393,27 @@ def _upper(node):
 
 
 class GeminiPolicy:
-    def __init__(self, facts, program_text, key=None, model=None, transport=None, min_interval=None, max_history_pages=1):
+    def __init__(self, facts, program_text, key=None, model=None, transport=None, min_interval=None, max_history_pages=1, interactive=False):
         from rag import gemini
         self.g = gemini
         self.key = gemini.api_key(key)
         self.model = model or os.environ.get("AGENT_MODEL") or gemini.MODEL
         self.transport = transport or (lambda path, body: gemini._post(path, body, self.key, timeout=90))
-        self.min_interval = float(os.environ.get("AGENT_MIN_INTERVAL", "4.5")) if min_interval is None else min_interval
+        self.min_interval = (float(os.environ.get("AGENT_MIN_INTERVAL", "4.5")) / max(1, len(gemini.api_keys()))) if min_interval is None else min_interval
         self.facts, self.program_text = facts, program_text
         self.history, self.pending, self.last_call, self.nudges, self.calls = [], None, 0.0, 0, 0
         self.upper = False
         self.tb = None
+        self.interactive = interactive
+        self.specs = SPECS if interactive else UNATTENDED
+
+    def system(self):
+        if self.interactive:
+            return SYSTEM
+        lines = [ln for ln in SYSTEM.splitlines() if not ln.startswith(("5.", "7."))]
+        i = next(n for n, ln in enumerate(lines) if ln.startswith("8."))
+        r = UNATTENDED_RULES.splitlines()
+        return "\n".join(lines[:i] + r[:2] + lines[i:-1] + r[2:] + lines[-1:])
 
     def bind(self, tb):
         self.tb = tb
@@ -321,7 +422,9 @@ class GeminiPolicy:
         facts = "\n".join(f"- {f['key']}: {f['description']}" for f in self.facts.listing())
         docs = "\n".join(f"- {d['document']}: {d['title']} ({'available' if d['available'] else 'NOT available'})" for d in self.facts.doc_listing())
         return (f"Funding wanted: {self.program_text}\n\nFacts you may use (get their values with get_fact):\n{facts}\n\nDocuments:\n{docs}\n\n"
-                "Portal login: facts 'portail.identifiant' and 'portail.code_acces'.\nThe first page description follows.")
+                "Portal login: facts 'portail.identifiant' and 'portail.code_acces'.\n" +
+                ("The user HAS agreed that you tick the declarations in their name.\n" if getattr(self.facts, "consent", False) else "The user has NOT agreed to the declarations.\n") +
+                "\nThe first page description follows.")
 
     def _contents(self):
         """History with older tool results shortened: only the latest page text is kept in full."""
@@ -351,8 +454,8 @@ class GeminiPolicy:
         wait = self.min_interval - (time.time() - self.last_call)
         if wait > 0:
             time.sleep(wait)
-        decls = [dict(s) for s in SPECS]
-        body = {"systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": self._contents(),
+        decls = [dict(s) for s in self.specs]
+        body = {"systemInstruction": {"parts": [{"text": self.system()}]}, "contents": self._contents(),
                 "tools": [{"functionDeclarations": _upper(decls) if self.upper else decls}],
                 "toolConfig": {"functionCallingConfig": {"mode": "ANY"}}, "generationConfig": {"temperature": 0, "maxOutputTokens": 1024}}
         try:
@@ -386,7 +489,7 @@ class GeminiPolicy:
                 last = e
                 if "HTTP 400" in str(e) and not self.upper and "type" in str(e).lower():
                     self.upper = True
-                    body["tools"] = [{"functionDeclarations": _upper([dict(s) for s in SPECS])}]
+                    body["tools"] = [{"functionDeclarations": _upper([dict(s) for s in self.specs])}]
                     try:
                         return self.transport(f"models/{m}:generateContent", body)
                     except self.g.GeminiError as e2:
@@ -394,6 +497,35 @@ class GeminiPolicy:
                 if not str(e).startswith(getattr(self.g, "OVERLOADED", "\0overloaded")):
                     raise
         raise last
+
+
+class FailoverPolicy:
+    """The model first; when it fails (quota, overload, no network) the rules take over from the page as it stands, so a quota never stops a submission
+    the rules can do. The rules need nothing from the model's history: they read the page again."""
+
+    def __init__(self, primary, fallback, on_switch=None):
+        self.primary, self.fallback, self.on_switch = primary, fallback, on_switch
+        self.cur, self.switched, self.reason = primary, False, ""
+
+    def bind(self, tb):
+        for p in (self.primary, self.fallback):
+            if hasattr(p, "bind"):
+                p.bind(tb)
+
+    @property
+    def calls(self):
+        return getattr(self.primary, "calls", 0)
+
+    def next(self, obs):
+        if self.cur is self.primary:
+            try:
+                return self.primary.next(obs)
+            except Exception as e:                       # GeminiError, timeout, connection lost
+                self.cur, self.switched, self.reason = self.fallback, True, str(e)[:200]
+                if self.on_switch:
+                    self.on_switch(self.reason)
+                obs = None
+        return self.fallback.next(obs)
 
 
 def _trim(obs):

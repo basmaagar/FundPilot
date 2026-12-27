@@ -21,8 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def start(url, program, policy, identity, profile, record, files, *, key=None):
-    """files: {document id: (file name, bytes)} -> the job folder (Path)."""
+def start(url, program, policy, identity, profile, record, files, *, key=None, answers=None, consent=False, interactive=False):
+    """files: {document id: (file name, bytes)} -> the job folder (Path).
+    policy: "auto" (Gemini when a key is available, else the rules), "gemini" or "rules".
+    answers/consent: what was asked before the launch (submitter.needs); interactive: let the run ask questions (the command line does; the page does not)."""
     d = Path(tempfile.mkdtemp(prefix="fundpilot_job_"))
     (d / "files").mkdir()
     meta = {}
@@ -30,7 +32,7 @@ def start(url, program, policy, identity, profile, record, files, *, key=None):
         (d / "files" / name).write_bytes(data)
         meta[doc] = name
     (d / "input.json").write_text(json.dumps({"url": url, "program": program, "policy": policy, "identity": identity, "profile": profile,
-                                              "record": record, "files": meta}, ensure_ascii=False), encoding="utf-8")
+                                              "record": record, "files": meta, "answers": answers or {}, "consent": bool(consent), "interactive": bool(interactive)}, ensure_ascii=False), encoding="utf-8")
     env = dict(os.environ)
     if key:
         env["GEMINI_API_KEY"] = key

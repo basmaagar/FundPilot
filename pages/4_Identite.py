@@ -25,6 +25,7 @@ from identity import ocr_extract as ocr
 from identity import pose_challenge as pose
 from identity import live_capture as live_cap
 from identity import ocr_fallback
+from rag.gemini import api_key as gemini_api_key
 import storage
 from storage import net
 from storage.handoff import Handoff, qr_png
@@ -145,9 +146,9 @@ with st.expander("Réglages avancés (lecture de la carte, reconnaissance facial
                           help="ensemble = RapidOCR + Tesseract, meilleure lecture par champ. Lancez python -m tools.bench_ocr pour comparer.")
     use_gemini = st.checkbox("Secours Gemini vision (un champ à la fois)", value=False,
                              help="Seuls les champs peu fiables sont envoyés, et seulement si vous y consentez plus bas.")
-    gem_key = ""
-    if use_gemini:
-        gem_key = st.text_input("Clé API Gemini", type="password", key="gem_key") or os.environ.get("GEMINI_API_KEY", "")
+    gem_key = (gemini_api_key() or "") if use_gemini else ""      # clé lue dans .env, jamais saisie ici
+    if use_gemini and not gem_key:
+        st.caption("Aucune clé Gemini configurée (`GEMINI_API_KEYS` dans `.env`) : le secours reste désactivé.")
     backend_name = st.selectbox("Moteur de reconnaissance faciale", list(face_match.BACKENDS))
     cropped = st.checkbox("Les photos sont déjà recadrées sur la carte", value=False)
     st.caption("Astuce : lancez d'abord face_match.py pour que le seuil vienne de vos propres mesures FAR/FRR.")

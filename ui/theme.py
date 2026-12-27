@@ -81,6 +81,13 @@ h2, h3 {{ font-size: 1.7rem !important; line-height: 1.15 !important; }}
 [data-tag], [data-tag] *, [data-baseweb="tag"], [data-baseweb="tag"] * {{ color:{INK} !important; }}
 [data-testid="stAlertContainer"] {{ background:#fff !important; }}
 /* les icônes Material sont une police à ligatures : ne pas leur appliquer la police du texte */
+/* dépôt de fichiers en français (Streamlit n'a pas de traduction pour ce composant) */
+[data-testid="stFileUploaderDropzone"] button [data-testid="stMarkdownContainer"] {{ display:none !important; }}
+[data-testid="stFileUploaderDropzone"] button > div::after {{ content:"Choisir un fichier"; font-size:.85rem; margin-left:.4rem; }}
+[data-testid="stFileUploaderDropzoneInstructions"] span {{ display:none !important; }}
+[data-testid="stFileUploaderDropzoneInstructions"]::after {{ content:"Un fichier · 25 Mo au plus"; font-size:.8rem; color:#6B675E; }}
+[class*="st-key-pup_"] [data-testid="stFileUploaderDropzoneInstructions"]::after {{ content:"PDF, PNG ou JPEG · 10 Mo au plus"; }}
+[class*="st-key-up_"] [data-testid="stFileUploaderDropzoneInstructions"]::after {{ content:"Word, PDF ou texte · 25 Mo au plus"; }}
 [data-testid="stIconMaterial"], [class*="material-symbols"], span[translate="no"] {{ font-family:'Material Symbols Rounded','Material Symbols Outlined' !important; }}
 [data-testid="stSidebar"] {{ background:#ECEAE5; border-right:1px solid {LINE}; }}
 [data-testid="stTabs"] [role="tab"] {{ letter-spacing:.06em; }}

@@ -8,9 +8,10 @@ from pathlib import Path
 
 from .agent import run_agent
 from .browser import Portal
+from . import needs as N
 from .facts import build_facts
 from .job import replace_retry
-from .policy import GeminiPolicy, rule_policy
+from .policy import FailoverPolicy, GeminiPolicy, rule_policy
 from .run import PROGRAM_TEXT
 
 WAIT_S = 20 * 60
@@ -65,24 +66,36 @@ def main(folder):
         return ok
 
     def on_event(e):
-        st["events"].append({k: e.get(k) for k in ("i", "tool", "ok", "label", "error")})
+        st["events"].append({k: e.get(k) for k in ("i", "tool", "ok", "label", "error", "source", "document", "file", "chars", "kind", "submit")})
         save()
 
     files = {doc: (name, (d / "files" / name).read_bytes()) for doc, name in job["files"].items()}
     facts = build_facts(job["identity"], job["profile"], job["record"], files)
     facts.add("portail.identifiant", "Adresse e-mail du compte du portail", "demo@guichet-demo.example")
     facts.add("portail.code_acces", "Code d'accès du compte du portail", "000000")
-    if job["policy"] == "gemini":
-        pol = GeminiPolicy(facts, PROGRAM_TEXT.get(job["program"], job["program"]))
+    N.apply(facts, job.get("answers"), job.get("consent"))
+    interactive = bool(job.get("interactive"))
+    pol = None
+    if job["policy"] in ("gemini", "auto"):
+        pol = GeminiPolicy(facts, PROGRAM_TEXT.get(job["program"], job["program"]), interactive=interactive)
         if not pol.key:
-            st["result"] = {"status": "error", "summary": "No Gemini API key (GEMINI_API_KEY in .env)."}
-            st["alive"] = False
-            return save()
-    else:
-        pol = rule_policy(facts, job["program"])
+            if job["policy"] == "gemini":
+                st["result"] = {"status": "error", "summary": "No Gemini API key (GEMINI_API_KEY in .env)."}
+                st["alive"] = False
+                return save()
+            pol = None
+    if pol is None:
+        pol = rule_policy(facts, job["program"], interactive)
+    if isinstance(pol, GeminiPolicy) and job["policy"] == "auto":
+        def switched(why):
+            st["policy"], st["fallback_reason"] = "rules", why
+            save()
+        pol = FailoverPolicy(pol, rule_policy(facts, job["program"], interactive), on_switch=switched)
+    st["policy"] = "gemini" if isinstance(getattr(pol, "primary", pol), GeminiPolicy) else "rules"
+    save()
     try:
         with Portal(job["url"], headed=os.environ.get("FUNDPILOT_HEADLESS") != "1", approve=approve) as portal:
-            res = run_agent(pol, portal, facts, ask=ask, human=human, max_steps=90, on_event=on_event)
+            res = run_agent(pol, portal, facts, ask=ask if interactive else None, human=human, max_steps=90, on_event=on_event)
         res.pop("events", None)
         res["model_calls"] = getattr(pol, "calls", 0)
         st["result"] = res

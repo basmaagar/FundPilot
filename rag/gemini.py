@@ -4,8 +4,11 @@ Models (checked against the Gemini API docs on 2026-11-25), all overridable with
   GEMINI_FAST_MODEL   query rewrite  default gemini-3.5-flash-lite
   GEMINI_EMBED_MODEL  embeddings     default gemini-embedding-2  (no taskType field: the task is a text prefix)
   GEMINI_EMBED_DIM    default 768
-The API key is read from GEMINI_API_KEY (or GOOGLE_API_KEY), from the environment or from a .env file in the project folder, and sent in the x-goog-api-key header, never in a URL."""
-import base64, json, os, time, urllib.error, urllib.request
+The API keys are read from GEMINI_API_KEYS (several, separated by commas), GEMINI_API_KEY or GOOGLE_API_KEY, from the environment or from a .env file in the project folder,
+and sent in the x-goog-api-key header, never in a URL. With several keys the calls rotate between them, a key that hits its quota (429) rests for a minute
+and a key the API rejects is dropped for the session. Keys are never shown anywhere.
+Note: Google counts the free quota per Cloud PROJECT, so keys of the same project share one limit."""
+import base64, json, os, re, threading, time, urllib.error, urllib.request
 from pathlib import Path
 
 
@@ -46,8 +49,41 @@ class GeminiError(Exception):
     pass
 
 
+def api_keys(explicit=None):
+    """Every configured key, in order, without duplicates (explicit first, then GEMINI_API_KEYS, GEMINI_API_KEY, GOOGLE_API_KEY)."""
+    out = []
+    for raw in (explicit, os.environ.get("GEMINI_API_KEYS"), os.environ.get("GEMINI_API_KEY"), os.environ.get("GOOGLE_API_KEY")):
+        for k in re.split(r"[,;\s]+", raw or ""):
+            if k and k not in out:
+                out.append(k)
+    return out
+
+
 def api_key(explicit=None):
-    return explicit or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or None
+    """The first key, or None. Callers use it as 'is a model available?'; the rotation happens inside _post."""
+    keys = api_keys(explicit)
+    return keys[0] if keys else None
+
+
+_LOCK, _RR, _COOL, _DEAD = threading.Lock(), [0], {}, set()
+
+
+def _ordered(key):
+    """Keys in the order to try them: usable ones rotated round-robin first, then the ones resting (soonest back first). Dropped keys are left out."""
+    pool = [k for k in api_keys(key) if k not in _DEAD]
+    now = time.time()
+    live = [k for k in pool if _COOL.get(k, 0) <= now]
+    with _LOCK:
+        start, _RR[0] = _RR[0], _RR[0] + 1
+    if live:
+        live = live[start % len(live):] + live[:start % len(live)]
+    return live + sorted((k for k in pool if k not in live), key=lambda k: _COOL.get(k, 0))
+
+
+def key_status():
+    """-> {'configured': n, 'usable': m} (never the keys themselves), for a line like 'Modèle actif (2 clés)'."""
+    pool = [k for k in api_keys() if k not in _DEAD]
+    return {"configured": len(api_keys()), "usable": len([k for k in pool if _COOL.get(k, 0) <= time.time()])}
 
 
 def _error_message(e):
@@ -58,23 +94,41 @@ def _error_message(e):
 
 
 def _post(path, body, key, timeout=60, retries=3):
-    """POST JSON with retries on rate limits, server errors and dropped connections."""
+    """POST JSON with retries on rate limits, server errors and dropped connections. With several keys, a quota error (429) moves to the next key
+    at once (no waiting until every key has been tried); a key the API rejects is dropped for the session."""
     data = json.dumps(body).encode("utf-8")
-    for attempt in range(retries + 1):
+    keys = _ordered(key) or [key]
+    if not keys[0]:
+        raise GeminiError("no Gemini API key")
+    i, attempt = 0, 0
+    while True:
+        k = keys[i % len(keys)]
         req = urllib.request.Request(BASE + path, data=data, method="POST",
-                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": k})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(min(2 ** attempt * 2, 20)); continue
-            raise GeminiError(f"HTTP {e.code}: {_error_message(e)}") from None
+            msg = _error_message(e)
+            if e.code in (401, 403) or (e.code == 400 and "api key" in msg.lower()):
+                _DEAD.add(k)
+                keys = [x for x in keys if x != k]
+                if not keys:
+                    raise GeminiError(f"HTTP {e.code}: {msg}") from None
+                continue
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries + len(keys) - 1:
+                if e.code == 429:
+                    _COOL[k] = time.time() + 60
+                i += 1
+                if len(keys) == 1 or i % len(keys) == 0:       # every key tried: now wait
+                    time.sleep(min(2 ** attempt * 2, 20))
+                attempt += 1
+                continue
+            raise GeminiError(f"HTTP {e.code}: {msg}") from None
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
             if attempt < retries:
-                time.sleep(min(2 ** attempt * 2, 20)); continue
+                time.sleep(min(2 ** attempt * 2, 20)); attempt += 1; continue
             raise GeminiError(f"network error: {type(e).__name__}") from None
-    raise GeminiError("unreachable")
 
 
 def _text(out):
@@ -131,4 +185,4 @@ def embed(text, kind, *, key=None, model=None, dim=None, title=None):
     if not vals:
         raise GeminiError("no embedding in response")
     v = np.asarray(vals, dtype="float32")
-    return (v / (np.linalg.norm(v) or 1.0)).tolist()
+    return (v / (np.linalg.norm(v) or 1.0)).tolist()

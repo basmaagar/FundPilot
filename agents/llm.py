@@ -14,6 +14,10 @@ class LLM:
     def write(self, prompt, system=""):
         return None
 
+    def extract_many(self, prompt, system=""):
+        """Like extract, for a longer JSON answer (several texts at once). Same fallback: None."""
+        return self.extract(prompt, system)
+
     @property
     def available(self):
         return False
@@ -35,6 +39,18 @@ class GeminiLLM(LLM):
         try:
             out = json.loads(gemini.generate(prompt, system=system, model=self.fast_model, json_mode=True,
                                              key=self.key, max_tokens=800, temperature=0))
+            return out if isinstance(out, dict) else None
+        except (gemini.GeminiError, ValueError) as e:
+            self.errors.append(str(e)[:120])
+            return None
+
+    def extract_many(self, prompt, system=""):
+        """One JSON answer holding several texts: the main model, room for a few paragraphs."""
+        if not self.key:
+            return None
+        try:
+            out = json.loads(gemini.generate(prompt, system=system, model=self.model, json_mode=True,
+                                             key=self.key, max_tokens=4096, temperature=0.2))
             return out if isinstance(out, dict) else None
         except (gemini.GeminiError, ValueError) as e:
             self.errors.append(str(e)[:120])

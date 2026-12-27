@@ -34,7 +34,8 @@ def _widget(key, label, kind, opts, current, ver):
                             format_func=lambda o: NA if o == NA else L.option(key, o))
     if kind == "bool":
         options = [NA, "Oui", "Non"]
-        idx = 0 if current is None else (1 if current else 2)
+        yes = current in (True, "yes", "Oui")
+        idx = 0 if current is None else (1 if yes else 2)
         return st.selectbox(label, options, index=idx, key=k)
     if kind == "multi":
         return st.multiselect(label, opts, default=[x for x in (current or []) if x in opts], key=k, format_func=lambda o: L.option(key, o))

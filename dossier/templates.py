@@ -33,6 +33,23 @@ def birth_fr(iso):
         return str(iso or "")
 
 
+def legal_of(ctx):
+    """Legal form: from the programme answers (profile) if given, else the record."""
+    return LEGAL.get(ctx["profile"].get("legal_status"), "") or str(ctx["record"].get("legal_form") or "").strip()
+
+
+def sector_of(ctx):
+    return str(ctx["profile"].get("sector") or ctx["record"].get("sector") or "").replace("_", " ").strip()
+
+
+def known(ctx, k):
+    """Is this field known, from the record or (legal form, sector) from the programme answers?"""
+    return F.has(ctx["record"], k) or (k == "legal_form" and bool(legal_of(ctx))) or (k == "sector" and bool(sector_of(ctx)))
+
+
+SIGN_LINE = "…………………………………"
+
+
 def fv(ctx, k, label=None):
     """A free-text field as formal sentence(s) (see formal.py), or an 'À compléter' mark."""
     v = (ctx.get("formal") or {}).get(k)
@@ -62,7 +79,7 @@ def status_box(d, ctx, doc_id, extra=None):
     adv = programs.TERMS.get(ctx["program"]["id"], {}).get("advice")
     extra = (extra or []) + ([adv] if adv and doc_id in ("business_plan", "market_study", "feasibility_study") else [])
     lines = ["Document préparé avec FundPilot à partir des informations fournies par le porteur de projet. À relire, corriger et valider avant tout dépôt."]
-    miss = [F.BY_KEY[k]["label"] for k in F.NEEDED.get(doc_id, []) if not F.has(rec, k)]
+    miss = [F.BY_KEY[k]["label"] for k in F.NEEDED.get(doc_id, []) if not known(ctx, k)]
     if miss:
         lines.append("Informations encore à compléter : " + ", ".join(miss) + ".")
     if doc_id in ("business_plan", "financial_forecasts", "financing_plan", "feasibility_study") and fc["assumed_defaults"]:
@@ -78,21 +95,9 @@ def money_table(d, rows, widths=(0.7, 0.3), header=("Poste", "Montant (MAD)"), t
 
 # ------------------------------------------------------------------------------------------------------------ documents
 def cv_promoters(ctx):
-    rec, idt = ctx["record"], ctx["identity"]
-    d = head(ctx, "Curriculum vitae", ctx["promoter_name"])
-    status_box(d, ctx, "cv_promoters")
-    d.h("État civil")
-    d.kv_table([("Nom", idt.get("last_name", "")), ("Prénom", idt.get("first_name", "")), ("Date de naissance", birth_fr(idt.get("birth_date"))),
-                ("Carte nationale d'identité", idt.get("cin_number", "")), ("Adresse", idt.get("address", "")),
-                ("Téléphone", val(rec, "phone")), ("E-mail", val(rec, "email"))])
-    d.h("Formation et expérience professionnelle")
-    parts = [x.strip() for x in str(rec.get("education_experience") or "").replace("\n", ";").split(";") if x.strip()]
-    parts = [formal.cap(formal.third_person(formal.clean(x))).rstrip(".") + "." for x in parts]
-    d.bullets(parts) if len(parts) > 1 else d.p(parts[0] if parts else prose.todo("formation et expérience"))
-    d.h("Rôle dans le projet")
-    team = fv(ctx, "team_description") if F.has(rec, "team_description") else ""
-    d.p(f"{ctx['promoter_name']} porte le projet « {fv(ctx, 'project_title', 'intitulé du projet')} » et en assure la direction." + (" " + team if team else ""))
-    return d
+    """The CV is its own designed document (no photo, no ID number): see dossier/cv.py."""
+    from . import cv
+    return cv.to_docx(ctx)
 
 
 def business_plan(ctx):
@@ -109,7 +114,7 @@ def business_plan(ctx):
                 ("Contact", f"{val(rec, 'phone')} - {val(rec, 'email')}")])
     d.p(section(ctx, "organisation"))
     d.h("3. L'entreprise")
-    legal = LEGAL.get(ctx["profile"].get("legal_status"), "")
+    legal = legal_of(ctx)
     d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", legal or prose.todo("forme juridique")), ("Ville d'implantation", val(rec, "city")),
                 ("Registre de commerce", rec.get("rc_number") or "en cours / non communiqué"), ("ICE", rec.get("ice") or "en cours / non communiqué")])
     d.h("4. Le projet, les produits et services")
@@ -207,6 +212,13 @@ def financing_plan(ctx):
                 ("Mensualité estimée", mad(fc["monthly_payment"])), ("Coût total des intérêts", mad(interest))])
     d.h("Pièces justificatives à joindre")
     d.bullets([f"Facture pro forma : {i['label']} ({mad(i['amount_mad'])})" for i in items] + ["Contrat de bail ou promesse de bail du local (si un local est loué)", "Justificatif de l'apport personnel (relevé bancaire)"])
+    pcs = ctx.get("pieces") or []
+    if pcs:
+        d.h("Index des pièces jointes")
+        d.table([["Pièce", "État", "Fichier"]] + [[x["label"], "jointe" if x["provided"] else ("à fournir (obligatoire)" if x["required"] else "à fournir"), x["file"] or "-"] for x in pcs],
+                widths=[0.55, 0.18, 0.27], size=17)
+        got = sum(1 for x in pcs if x["provided"])
+        d.p(f"{got} pièce(s) sur {len(pcs)} sont jointes à ce dossier. Les autres restent à réunir avant le dépôt ; elles n'empêchent pas de préparer le dossier.")
     sup = ctx["support"]
     if sup["rows"]:
         d.h("5. " + sup["title"])
@@ -237,7 +249,7 @@ def feasibility_study(ctx):
     shown = [f[2] for f in fc["flags"] if f[1] != "info"]
     d.bullets(shown) if shown else d.p("Le calcul ne relève pas de point bloquant.")
     d.h("4. Faisabilité juridique et réglementaire")
-    d.p(prose.todo("autorisations, licences ou normes nécessaires à l'activité (le cas échéant)"))
+    d.p("Les autorisations, licences ou normes propres à l'activité restent à confirmer auprès des autorités compétentes avant le démarrage.")
     d.h("5. Risques")
     d.p(section(ctx, "risques"))
     d.h("6. Conclusion")
@@ -271,7 +283,7 @@ def market_study(ctx):
     d.h("1. Clientèle cible")
     d.p(fv(ctx, "target_customers"))
     d.h("2. Le marché")
-    d.p(fv(ctx, "market_notes", "taille et évolution du marché, avec leurs sources"))
+    d.p(fv(ctx, "market_notes") if F.has(rec, "market_notes") else "Aucune donnée chiffrée sur la taille du marché n'a été fournie : une enquête de terrain auprès de clients potentiels est recommandée avant le dépôt.")
     d.h("3. Concurrence")
     d.p(fv(ctx, "competitors"))
     d.h("4. Positionnement et avantage concurrentiel")
@@ -289,9 +301,9 @@ def company_presentation(ctx):
     d = head(ctx, "Présentation de l'entreprise", ctx["company"])
     status_box(d, ctx, "company_presentation")
     d.h("Fiche d'identité")
-    legal = LEGAL.get(ctx["profile"].get("legal_status"), "")
+    legal = legal_of(ctx)
     d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", legal or prose.todo("forme juridique")), ("Registre de commerce", rec.get("rc_number") or "non communiqué"),
-                ("ICE", rec.get("ice") or "non communiqué"), ("Siège", val(rec, "city")), ("Effectif actuel", str(rec.get("employees_current", prose.todo("effectif")))),
+                ("ICE", rec.get("ice") or "non communiqué"), ("Siège", val(rec, "city")), ("Effectif actuel", str(rec.get("employees_current", "non communiqué"))),
                 ("Dirigeant", ctx["promoter_name"])])
     d.h("Historique")
     d.p(fv(ctx, "company_history", "historique de l'entreprise"))

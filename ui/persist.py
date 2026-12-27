@@ -14,7 +14,7 @@ import time
 import streamlit as st
 
 KEYS = ("confirmed", "face", "liveness", "dossiers", "dossier_out", "goal_route", "goal_profile", "sel_programs", "stage_asst", "_goal_sig", "_route_sig", "_seen_chat",
-        "prog_pick", "prog_answers")
+        "prog_pick", "prog_answers", "prog_asked")
 TTL_S = 12 * 3600
 _OK = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 

@@ -238,7 +238,7 @@ class TestBuild(unittest.TestCase):
     def test_build_complete_dossier(self):
         d = agent.Dossier(["business_plan", "financial_forecasts", "financing_plan", "feasibility_study", "cv_promoters"], S.SAMPLE_RECORD)
         out = agent.build_all(d, P["intelaka"], S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE)
-        self.assertEqual(len(out["files"]), 6)
+        self.assertEqual(len([n for n in out["files"] if n.endswith(".docx")]), 6)
         self.assertIn("Rapport_de_preparation.docx", out["files"])
         self.assertEqual(out["report"]["ready_count"], 5)
         self.assertFalse(out["report"]["blocking"])
@@ -345,7 +345,7 @@ class TestAllPrograms(unittest.TestCase):
         for pid in P:
             ids = self.docs_for(pid)
             out = agent.build_all(agent.Dossier(ids, S.SAMPLE_RECORD), P[pid], S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE)
-            self.assertEqual(len(out["files"]), len(ids) + 1, pid)
+            self.assertEqual(len([n for n in out["files"] if n.endswith(".docx")]), len(ids) + 1, pid)
             self.assertEqual(out["report"]["ready_count"], len(ids), f"{pid}: {[d for d in out['report']['documents'] if not d['ready']]}")
 
     def test_every_program_builds_with_an_empty_record(self):

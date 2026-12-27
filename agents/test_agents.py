@@ -406,7 +406,10 @@ class TestPersistence(unittest.TestCase):
     def test_session_survives_a_new_assistant_when_persistence_is_on(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:      # Windows keeps the SQLite file locked
             path = os.path.join(d, "sessions")
-            a = assistant(checkpointer=file_checkpointer(path))
+            saver = file_checkpointer(path)
+            if saver is None:
+                self.skipTest("no disk saver available: pip install langgraph-checkpoint-sqlite")
+            a = assistant(checkpointer=saver)
             a.start("t", IDENT)
             a.send("t", "sarl")
             b = assistant(checkpointer=file_checkpointer(path))

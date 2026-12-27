@@ -13,6 +13,7 @@ pytesseract               # + installer le programme Tesseract (installateur Win
 
 # --- assistant de financement
 langgraph                 # facultatif à l'exécution : sans lui, un moteur intégré exécute le même graphe
+langgraph-checkpoint-sqlite   # seulement pour garder les sessions sur disque (FUNDPILOT_PERSIST_SESSIONS=1)
 onnxruntime               # seulement pour les embeddings locaux facultatifs (--provider local)
 tokenizers                # idem
 # Gemini est appelé en HTTPS simple : aucun paquet supplémentaire

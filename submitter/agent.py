@@ -50,10 +50,12 @@ def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=80, max_
         pass
     elif tb.finished and tb.finished["outcome"] == "cannot_continue":
         status = "cannot_continue"
+    elif tb.finished and tb.finished["outcome"] == "needs_info" or (tb.missing and status != "not_approved"):
+        status = "needs_info"
     problems = verify_receipt(facts, receipt) if receipt else []
     return {"status": status, "reference": (receipt or {}).get("reference"), "steps": len(tb.events), "asked": tb.asked,
             "errors": sum(1 for e in tb.events if not e["ok"]), "problems": problems, "verified": bool(receipt) and not problems,
-            "blocked_requests": list(portal.blocked), "events": tb.events, "summary": (tb.finished or {}).get("summary")}
+            "blocked_requests": list(portal.blocked), "missing": list(tb.missing), "events": tb.events, "summary": (tb.finished or {}).get("summary")}
 
 
 def _loop(policy, portal, tb, facts, on_event, max_steps, max_errors):

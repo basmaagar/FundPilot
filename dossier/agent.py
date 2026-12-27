@@ -6,14 +6,18 @@ Design rules (same as the rest of FundPilot):
  - everything the model returns is validated (numeric grounding on extraction, a checker on drafted text) and a deterministic
    fallback exists for every model call, so the dossier is always buildable without an AI key."""
 import json
+import hashlib
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import unicodedata
 import zipfile
 from io import BytesIO
 
+from . import cv as cvmod
 from . import fields as F
 from . import formal as formalmod
-from . import programs, prose, templates
+from . import finance, programs, prose, templates
 from .docx_writer import Docx
 from .finance import fmt, numbers_in
 
@@ -278,6 +282,114 @@ def draft(section, ctx, llm, max_tries=2):
     return base, "template"
 
 
+_CACHE, _CACHE_LOCK = {}, threading.Lock()
+
+
+def _cache_key(section, ctx):
+    facts = prose.facts_for(section, ctx["record"], ctx.get("formal"))
+    raw = json.dumps([section, facts, sorted(allowed_numbers(ctx))], ensure_ascii=False, sort_keys=True, default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def draft_many(sections, ctx, llm, workers=4):
+    """-> {section: (text, origin)}. One model call writes every section at once; each text goes through the same checker as before,
+    and only the refused ones are written again, one by one, in parallel. Texts already written for the same facts come from a cache.
+    Without a model, or when it fails, every section is the deterministic text."""
+    out = {s: (prose.fallback(s, ctx["record"], ctx), "template") for s in sections}
+    todo = [s for s in sections if "[À compléter" not in out[s][0]]
+    if llm is None or not getattr(llm, "available", False) or not todo:
+        return out
+    keys = {s: _cache_key(s, ctx) for s in todo}
+    with _CACHE_LOCK:
+        for s in list(todo):
+            if keys[s] in _CACHE:
+                out[s] = (_CACHE[keys[s]], "model")
+                todo.remove(s)
+    pending = list(todo)
+    many = getattr(llm, "extract_many", None)
+    if many and len(pending) > 1:
+        spec = {s: {"titre": prose.SECTIONS[s]["title"], "mots": list(prose.SECTIONS[s]["words"]), "faits": prose.facts_for(s, ctx["record"], ctx.get("formal"))} for s in pending}
+        got = many("Rédige en français chaque section d'un dossier de financement, en un ou deux paragraphes dont la longueur en mots est dans la fourchette « mots », "
+                   "ton professionnel et sobre. Pour chaque section, utilise UNIQUEMENT ses faits : n'invente aucun chiffre, nom, date, client ou promesse ; "
+                   "n'ajoute ni titre ni liste ni balisage. Réponds en JSON {clé de section: texte}.\nSECTIONS: " + json.dumps(spec, ensure_ascii=False),
+                   system="Tu es un conseiller qui rédige des dossiers de financement pour des très petites entreprises marocaines.")
+        if isinstance(got, dict):
+            for s in list(pending):
+                t = got.get(s)
+                if isinstance(t, str) and t.strip() and not check_text(t, s, ctx):
+                    out[s] = (t.strip(), "model")
+                    pending.remove(s)
+    if pending:                                                  # refused or not answered: one by one, in parallel
+        with ThreadPoolExecutor(max_workers=min(workers, len(pending))) as ex:
+            for s, res in zip(pending, ex.map(lambda x: draft(x, ctx, llm), pending)):
+                out[s] = res
+    with _CACHE_LOCK:
+        for s in todo:
+            if out[s][1] == "model":
+                _CACHE[keys[s]] = out[s][0]
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------ suggestions for missing texts
+SUGGESTIBLE = {
+    "competitors": "les principaux types de concurrents du marché visé (sans citer de marque ni de nom d'entreprise) et la façon dont le projet se distingue",
+    "competitive_advantage": "l'avantage concurrentiel du projet, à partir de son offre",
+    "sales_channels": "les canaux de vente cohérents avec l'offre et la clientèle",
+    "marketing_plan": "des actions de communication simples et réalistes pour cette clientèle",
+    "risks": "les principaux risques du projet (marché, approvisionnement, trésorerie, exécution) et une mesure de maîtrise pour chacun",
+    "market_notes": "ce que l'on peut dire du marché de façon prudente, sans aucun chiffre ni source inventés",
+}
+SUGGEST_BASE = ["project_title", "project_summary", "need_problem", "offer", "target_customers", "city", "premises"]
+
+
+def suggest_texts(record, keys, llm):
+    """Proposals for text fields the person left empty, written ONLY from what the record already says. -> {key: text}.
+    They are shown as proposals to read, edit and accept: nothing is stored until the person accepts. Without a model: {}."""
+    keys = [k for k in keys if k in SUGGESTIBLE and not F.has(record, k)]
+    if not keys or llm is None or not getattr(llm, "available", False) or not F.has(record, "project_summary"):
+        return {}
+    facts = {k: record[k] for k in SUGGEST_BASE if F.has(record, k)}
+    many = getattr(llm, "extract_many", None) or llm.extract
+    got = many("Voici les faits connus d'un projet : " + json.dumps(facts, ensure_ascii=False) + "\nPropose, en français, à la première personne du porteur de projet, "
+               "un court texte (deux ou trois phrases) pour chacune de ces rubriques :\n" + "\n".join(f"- {k} : {SUGGESTIBLE[k]}" for k in keys) +
+               "\nRègles strictes : n'utilise que les faits ci-dessus et des idées générales ; n'invente aucun chiffre, nom propre, client, date ni promesse ; "
+               "pas de liste ni de balisage. Réponds en JSON {clé: texte}.", system="Tu aides un porteur de projet à formuler ce qu'il n'a pas encore écrit. Il relira et corrigera.")
+    out, known = {}, _numbers(" ".join(str(v) for v in record.values() if isinstance(v, str)))
+    for k in keys:
+        t = (got or {}).get(k) if isinstance(got, dict) else None
+        if not isinstance(t, str) or not 40 <= len(t.strip()) <= 700:
+            continue
+        nums = {round(F.to_number(m.group(0)) or -1) for m in re.finditer(r"\d[\d\s .,]*\d|\d", t)}
+        if nums - known - SAFE_NUMBERS or re.search(r"https?://|www\.|@|\[|\*\*", t):
+            continue
+        out[k] = t.strip()
+    return out
+
+
+def derive_from_profile(record, profile):
+    """Facts the programme answers already hold (legal form, sector) that the dossier would otherwise ask again. -> {field: value} for empty fields only."""
+    out = {}
+    form = templates.LEGAL.get((profile or {}).get("legal_status"))
+    if form and not F.has(record, "legal_form"):
+        out["legal_form"] = form
+    sector = (profile or {}).get("sector")
+    if sector and not F.has(record, "sector"):
+        out["sector"] = str(sector).replace("_", " ")
+    return out
+
+
+def balance_options(record):
+    """When the financing plan does not balance: two exact corrections -> [{'label', 'key', 'value'}] ([] if it balances or cannot be computed)."""
+    fc = finance.compute(record) if F.has(record, "investment_items") else None
+    if not fc or abs(fc["gap"]) <= 1:
+        return []
+    gap = round(fc["gap"])
+    opts = [{"label": f"Porter l'apport personnel à {fmt(fc['own'] + gap)} MAD", "key": "own_contribution_mad", "value": fc["own"] + gap}]
+    if fc["loan"] + gap > 0:
+        opts.append({"label": f"Porter le crédit demandé à {fmt(fc['loan'] + gap)} MAD", "key": "amount_requested_mad", "value": fc["loan"] + gap})
+    return [o for o in opts if o["value"] >= 0]
+
+
 # ------------------------------------------------------------------------------------------------------ report + build
 def program_checks(ctx):
     """Findings tied to the program (size, ceilings, minimums from its terms), as (level, French text)."""
@@ -294,16 +406,20 @@ def report(dossier, ctx, origins, review=()):
     """Per-document status and overall findings."""
     docs = []
     for d in dossier.doc_ids:
-        miss = [F.BY_KEY[k]["label"] for k in F.NEEDED.get(d, []) if not F.has(dossier.record, k) and not F.BY_KEY[k]["optional"]]
+        miss = [F.BY_KEY[k]["label"] for k in F.NEEDED.get(d, []) if not templates.known(ctx, k) and not F.BY_KEY[k]["optional"]]
         docs.append({"id": d, "file": templates.FILENAMES[d] + ".docx", "ready": not miss, "missing": miss, "text_origin": origins.get(d, "template")})
     findings = [(lvl, txt) for _, lvl, txt in ctx["forecast"]["flags"] if lvl != "info"] + program_checks(ctx)
     if review:
         findings.append(("warning", "Textes encore rédigés à la première personne, à reformuler dans les documents : " +
                          ", ".join(F.BY_KEY[k]["label"] for k in review if k in F.BY_KEY) + "."))
+    pcs = ctx.get("pieces") or []
+    lack = [x["label"] for x in pcs if not x["provided"] and x["required"]]
+    if lack:
+        findings.append(("warning", "Pièces obligatoires pas encore jointes : " + " ; ".join(lack) + ". Cela n'empêche pas de préparer le dossier."))
     ar = ctx["program"].get("application_requirements", {})
     filing = {"channel": ar.get("channel_note") or "", "steps": list(ar.get("steps_fr") or []),
               "forms": [f.get("name_fr") for f in ar.get("forms") or [] if f.get("name_fr")]}
-    return {"documents": docs, "findings": findings, "filing": filing, "ready_count": sum(x["ready"] for x in docs), "total": len(docs),
+    return {"documents": docs, "findings": findings, "filing": filing, "pieces": pcs, "ready_count": sum(x["ready"] for x in docs), "total": len(docs),
             "blocking": any(l == "error" for l, _ in findings)}
 
 
@@ -314,6 +430,9 @@ def report_docx(rep, ctx):
     d.h("Documents")
     d.table([["Document", "État", "Éléments manquants"]] + [[x["file"], "complet" if x["ready"] else "à compléter", ", ".join(x["missing"]) or "-"] for x in rep["documents"]],
             widths=[0.36, 0.14, 0.5], size=18)
+    if rep.get("pieces"):
+        d.h("Pièces justificatives")
+        d.table([["Pièce", "État", "Fichier"]] + [[x["label"], "jointe" if x["provided"] else "à fournir", x["file"] or "-"] for x in rep["pieces"]], widths=[0.58, 0.14, 0.28], size=17)
     d.h("Points d'attention")
     d.bullets([("**Erreur** : " if l == "error" else "") + t for l, t in rep["findings"]]) if rep["findings"] else d.p("Aucun point d'attention relevé par le calcul.")
     fl = rep.get("filing") or {}
@@ -332,20 +451,33 @@ def report_docx(rep, ctx):
     return d
 
 
-def build_all(dossier, program, identity, profile, llm=None, today=None):
-    """-> {'files': {name: bytes}, 'report': dict}. Never raises for missing data: gaps become 'À compléter'."""
+def build_all(dossier, program, identity, profile, llm=None, today=None, progress=None, pieces=None):
+    """-> {'files': {name: bytes}, 'report': dict}. Never raises for missing data: gaps become 'À compléter'.
+    progress(fraction, text) is called as the work advances (the page shows a bar).
+    pieces: the annex list from pieces.for_documents (label, required, provided, file): shown in the financing plan and in the report. Never blocks."""
+    tick = progress or (lambda f, t: None)
+    tick(0.05, "Mise en forme des textes du porteur")
     formal_texts, forigin, review = formalmod.make_formal(dossier.record, llm)
     ctx = templates.make_context(dossier.record, program, identity, profile, today=today, formal_texts=formal_texts)
-    narr, origins = {}, {}
+    ctx["pieces"] = list(pieces or [])
+    tick(0.25, "Rédaction des sections")
+    wanted = []
     for d in dossier.doc_ids:
-        for s in DOC_SECTIONS.get(d, []):
-            if s not in narr:
-                narr[s], origin = draft(s, ctx, llm)
-                if origin == "model":
-                    origins[d] = "model"
+        wanted += [x for x in DOC_SECTIONS.get(d, []) if x not in wanted]
+    drafted = draft_many(wanted, ctx, llm)
+    narr = {k: v[0] for k, v in drafted.items()}
     ctx["narr"] = narr
-    files = {templates.FILENAMES[d] + ".docx": templates.build(d, ctx).to_bytes() for d in dossier.doc_ids}
+    origins = {d: "model" for d in dossier.doc_ids for x in DOC_SECTIONS.get(d, []) if drafted[x][1] == "model"}
+    files = {}
+    for i, d in enumerate(dossier.doc_ids):
+        tick(0.6 + 0.35 * i / max(len(dossier.doc_ids), 1), "Mise en page : " + templates.FILENAMES[d].replace("_", " "))
+        files[templates.FILENAMES[d] + ".docx"] = templates.build(d, ctx).to_bytes()
+    if "cv_promoters" in dossier.doc_ids:
+        pdf = cvmod.to_pdf(cvmod.render_html(ctx))
+        if pdf:
+            files[templates.FILENAMES["cv_promoters"] + ".pdf"] = pdf
     rep = report(dossier, ctx, origins, review)
     rep["formal_origin"] = forigin
     files["Rapport_de_preparation.docx"] = report_docx(rep, ctx).to_bytes()
+    tick(1.0, "Terminé")
     return {"files": files, "report": rep}

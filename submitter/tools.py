@@ -31,10 +31,13 @@ SPECS = [
     {"name": "click", "description": "Click a button or link. The final submit button asks the user for approval first.", "parameters": {"type": "object", "properties": {"ref": {"type": "string"}}, "required": ["ref"]}},
     {"name": "ask_user", "description": "Ask the person something you cannot know (a missing value, a choice, a confirmation, a file). kind: text, choice, confirm or file.",
      "parameters": {"type": "object", "properties": {"question": {"type": "string"}, "kind": {"type": "string", "enum": ["text", "choice", "confirm", "file"]}, "options": {"type": "array", "items": {"type": "string"}}, "document": {"type": "string"}}, "required": ["question", "kind"]}},
+    {"name": "report_missing", "description": "A required control or document slot that none of your facts can fill. Report it (label, kind text/choice/file, options) instead of asking: the person is asked once, before the next run. Then go on with the other controls; never click the final submit while something is missing.",
+     "parameters": {"type": "object", "properties": {"label": {"type": "string"}, "kind": {"type": "string", "enum": ["text", "choice", "file"]}, "options": {"type": "array", "items": {"type": "string"}}, "hint": {"type": "string"}}, "required": ["label"]}},
     {"name": "hand_to_human", "description": "Hand the browser to the person for something only a human may do (the 'I am not a robot' check). Waits until it is done.", "parameters": {"type": "object", "properties": {"reason": {"type": "string"}}, "required": ["reason"]}},
-    {"name": "finish", "description": "End the run when the receipt page is showing, or when you cannot go on (say why).", "parameters": {"type": "object", "properties": {"outcome": {"type": "string", "enum": ["submitted", "cannot_continue"]}, "summary": {"type": "string"}}, "required": ["outcome", "summary"]}},
+    {"name": "finish", "description": "End the run when the receipt page is showing (submitted), when something required is missing (needs_info: after report_missing, BEFORE any submit), or when you cannot go on (cannot_continue). Say why.", "parameters": {"type": "object", "properties": {"outcome": {"type": "string", "enum": ["submitted", "cannot_continue", "needs_info"]}, "summary": {"type": "string"}}, "required": ["outcome", "summary"]}},
 ]
 SPEC_NAMES = {s["name"] for s in SPECS}
+UNATTENDED = [s for s in SPECS if s["name"] != "ask_user"]     # the run asks nothing: what is missing is reported (report_missing)
 
 
 MAX_FILE_ASKS = 3          # a document the person did not give (no answer, or a file that cannot be read) is asked for this many times
@@ -51,6 +54,7 @@ class Toolbox:
         self.failed_files = {}          # document -> how many times the person was asked for it without giving a readable file
         self.finished = None
         self.blocked_attempts = 0
+        self.missing = []               # what the run could not ground (label, kind, options, hint): reported, never asked in the middle of the run
 
     # ---------------------------------------------------------------- helpers
     def _page(self):
@@ -167,6 +171,9 @@ class Toolbox:
 
     def t_click(self, ref):
         c = self._control(ref)
+        if c.get("id") == "submit" and self.missing:
+            self._log("click", False, ref=ref, label=c.get("label"), error="information missing")
+            return {"ok": False, "error": "Something required is still missing (" + ", ".join(m["label"] for m in self.missing[:5]) + "). Do not submit: call finish with outcome needs_info."}
         self.portal.click(ref)
         self._log("click", True, ref=ref, label=c.get("label"), submit=bool(c.get("id") == "submit"))
         return {"ok": True, "page": self._page()}
@@ -209,6 +216,14 @@ class Toolbox:
         key = self.facts.add_answer(str(ans))
         self._log("ask_user", True, kind=kind, source=key)
         return {"ok": True, "answer": str(ans), "fact_key": key}
+
+    def t_report_missing(self, label, kind="text", options=None, hint=None, page=None):
+        """A required control no fact can fill. The run goes on with the rest, then stops BEFORE the submit button."""
+        if not any(m["label"] == label for m in self.missing):
+            self.missing.append({"label": label, "kind": kind, "options": [o for o in (options or []) if o and not str(o).strip().startswith(("—", "-"))],
+                                 "hint": hint or "", "page": page or (self.snap or {}).get("h1", "")})
+        self._log("report_missing", True, label=label, kind=kind)
+        return {"ok": True}
 
     def t_hand_to_human(self, reason):
         ok = bool(self.human(reason))

@@ -5,7 +5,7 @@ says so in the status box."""
 from . import fields as F
 from . import prose
 from .finance import fmt
-from .templates import (LEGAL, birth_fr, date_fr, fv, head, mad, money_table, status_box, val)
+from .templates import (LEGAL, SIGN_LINE, legal_of, sector_of, birth_fr, date_fr, fv, head, mad, money_table, status_box, val)
 
 OFFICIAL_FORM_NOTE = "Contenu préparé pour être reporté dans le formulaire officiel remis par l'opérateur ou la structure d'accompagnement. FundPilot ne reproduit pas le formulaire officiel."
 
@@ -27,8 +27,8 @@ def project_sheet(ctx):
     d.h("1. Porteur de projet")
     d.kv_table(_id_rows(ctx) + [("Téléphone", val(rec, "phone")), ("E-mail", val(rec, "email"))])
     d.h("2. Entreprise")
-    d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", LEGAL.get(ctx["profile"].get("legal_status"), "") or prose.todo("forme juridique")),
-                ("Secteur", str(ctx["profile"].get("sector") or prose.todo("secteur")).replace("_", " ")), ("Lieu d'implantation", val(rec, "city"))])
+    d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", legal_of(ctx) or prose.todo("forme juridique")),
+                ("Secteur", sector_of(ctx) or prose.todo("secteur")), ("Lieu d'implantation", val(rec, "city"))])
     d.h("3. Projet")
     d.p(fv(ctx, "project_summary"))
     d.kv_table([("Date de démarrage prévue", val(rec, "start_date")), ("Emplois à créer", str(rec.get("jobs_to_create", prose.todo("emplois"))))])
@@ -54,7 +54,7 @@ def sworn_declaration(ctx):
         "avoir pris connaissance que toute déclaration inexacte peut entraîner le rejet de la demande, le remboursement des sommes perçues et les sanctions prévues par la loi.",
     ], num_id=3)
     d.spacer(240)
-    d.kv_table([("Fait à", prose.todo("ville")), ("Le", prose.todo("date")), ("Signature (précédée de la mention « lu et approuvé »)", "")], widths=(0.4, 0.6))
+    d.kv_table([("Fait à", SIGN_LINE), ("Le", SIGN_LINE), ("Signature (précédée de la mention « lu et approuvé »)", "")], widths=(0.4, 0.6))
     return d
 
 
@@ -119,14 +119,14 @@ def credit_request_form(ctx):
     d.h("1. Demandeur")
     d.kv_table(_id_rows(ctx) + [("Téléphone", val(rec, "phone")), ("E-mail", val(rec, "email"))])
     d.h("2. Entreprise")
-    d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", LEGAL.get(ctx["profile"].get("legal_status"), "") or prose.todo("forme juridique"))])
+    d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", legal_of(ctx) or prose.todo("forme juridique"))])
     d.h("3. Crédit sollicité")
     d.kv_table([("Montant du crédit d'investissement", mad(fc["loan"])), ("Durée", f"{fc['months']} mois"), ("Besoin en fonds de roulement de démarrage", mad(fc["working_capital"]))] +
                ([("Prêt d'honneur Start-TPE estimé", mad(sup["amount"]))] if ctx["program"]["id"] == "start_tpe" and sup.get("amount") else []))
     d.h("4. Objet")
     d.p(fv(ctx, "project_summary") if F.has(rec, "project_summary") else prose.todo("objet du crédit"))
     d.spacer(200)
-    d.kv_table([("Fait à", prose.todo("ville")), ("Le", prose.todo("date")), ("Signature", "")], widths=(0.4, 0.6))
+    d.kv_table([("Fait à", SIGN_LINE), ("Le", SIGN_LINE), ("Signature", "")], widths=(0.4, 0.6))
     return d
 
 
@@ -135,7 +135,7 @@ def investment_declaration_form(ctx):
     d = head(ctx, "Déclaration d'investissement", ctx["company"])
     status_box(d, ctx, "investment_declaration_form", [OFFICIAL_FORM_NOTE])
     d.h("1. Entreprise")
-    d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", LEGAL.get(ctx["profile"].get("legal_status"), "") or prose.todo("forme juridique")),
+    d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", legal_of(ctx) or prose.todo("forme juridique")),
                 ("Lieu du projet", val(rec, "city")), ("Dirigeant", ctx["promoter_name"]), ("Contact", f"{val(rec, 'phone')} - {val(rec, 'email')}")])
     d.h("2. Projet d'investissement")
     d.p(fv(ctx, "project_summary"))
@@ -154,7 +154,7 @@ def tech_start_annex_1(ctx):
     d = head(ctx, "Annexe 1 - Informations générales sur la startup et l'équipe", ctx["company"])
     status_box(d, ctx, "tech_start_annex_1", [OFFICIAL_FORM_NOTE])
     d.h("1. Startup")
-    d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", LEGAL.get(ctx["profile"].get("legal_status"), "") or prose.todo("forme juridique")),
+    d.kv_table([("Dénomination", val(rec, "company_name")), ("Forme juridique", legal_of(ctx) or prose.todo("forme juridique")),
                 ("Siège", val(rec, "city")), ("Contact", f"{val(rec, 'phone')} - {val(rec, 'email')}")])
     d.h("2. Historique")
     d.p(fv(ctx, "company_history", "historique de la startup"))
