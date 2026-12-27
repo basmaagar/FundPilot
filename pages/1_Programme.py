@@ -6,11 +6,11 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dossier import templates as dtpl
 from kb import documents as kbdocs
 from kb import eligibility as elig
-from kb import goal as kgoal
-from ui import labels as FRL, persist, theme, views
+from services import programme
+from services.texts import PROGS, SOURCES, has_dossier, pname
+from ui import persist, theme, views
 
 st.set_page_config(page_title="FundPilot - programme", layout="wide")
 theme.apply()
@@ -18,28 +18,12 @@ theme.topbar()
 ss = st.session_state
 persist.restore(ss)
 
-KB = elig.load_kb()
-SOURCES = {s["id"]: s for s in KB["sources"]}
-PROGS = {p["id"]: p for p in KB["programs"]}
-
-
-def pname(pid):
-    return PROGS[pid].get("name_fr") or PROGS[pid]["name"]
-
-
-def has_dossier(pid):
-    return any(d["id"] in dtpl.BUILDERS for d in kbdocs.resolve(PROGS[pid], {}))
-
-
 theme.stepper(0)
 theme.heading("Étape I · Votre programme", "Quel programme visez-vous ?",
               "Choisissez-le dans la liste. Quelques questions, uniquement celles que ses règles exigent, disent si vous y avez droit.")
 
-ids = list(PROGS)
-if ss.get("prog_pick") not in ids:
-    first = ((ss.get("goal_route") or {}).get("ids") or [None])[0]
-    ss["prog_pick"] = first if first in ids else ids[0]
-pid = st.selectbox("Programme", ids, key="prog_pick", format_func=pname)
+programme.pick_default(ss)
+pid = st.selectbox("Programme", list(PROGS), key="prog_pick", format_func=pname)
 prog = PROGS[pid]
 
 with st.container(border=True, key="card_prog"):
@@ -53,21 +37,11 @@ with st.container(border=True, key="card_prog"):
                    + (" …" if len(docs) > 8 else ""))
 
 answers = ss.setdefault("prog_answers", {})
-res = elig.evaluate(prog, answers)
-needs = list(dict.fromkeys(n for it in res["unknown"] for n in it.get("needs", [])))
-
-# Les questions restent affichées une fois posées : une valeur donnée ne fait plus disparaître son champ.
-asked = ss.setdefault("prog_asked", {})
-first = elig.evaluate(prog, {})
-known = asked.setdefault(pid, [])
-for n in [n for it in first["unknown"] for n in it.get("needs", [])] + needs:
-    if n not in known:
-        known.append(n)
-needs = list(known)
+needs = programme.needed_fields(ss, pid)                  # une question posée reste affichée
 
 st.markdown("### Votre situation")
 if needs:
-    done = sum(1 for n in needs if answers.get(n) not in (None, "", []))
+    done = programme.count_done(answers, needs)
     st.caption("Seules les informations que les règles de ce programme exigent vous sont demandées. Vous pouvez modifier une réponse à tout moment.")
     st.progress(done / len(needs), text=f"{done} réponse(s) sur {len(needs)}")
     values = views.profile_form(answers, "prog", only=set(needs))
@@ -98,8 +72,7 @@ else:
     if res["verdict"] == "unknown":
         st.caption("Certains points restent à confirmer : le dossier les signalera. Vous pouvez continuer.")
     if c2.button("Continuer : vérifier mon identité", type="primary", key="prog_continue"):
-        ss["goal_route"] = {"name": pname(pid), "ids": [pid]}
-        ss["goal_profile"] = dict(answers)
+        programme.keep(ss, pid)
         persist.save(ss)
         st.switch_page("pages/4_Identite.py")
 persist.save(ss)
