@@ -21,7 +21,7 @@ from pathlib import Path
 
 from .base import MAX_IMAGE_BYTES, SLOTS, StoreError, session_key
 
-PAGE = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
+PAGE = r"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>FundPilot - photos</title>
 <style>body{font-family:system-ui,sans-serif;margin:0;padding:16px;max-width:520px;margin:auto;color:#1a1a1a}
 h1{font-size:1.25rem}.slot{border:1px solid #ccc;border-radius:12px;padding:14px;margin:12px 0}
@@ -91,8 +91,8 @@ async function refresh(){
 }
 (async()=>{
   const box = document.getElementById('slots');
-  let r; try{ r = await fetch('/api/slots/'+token); }catch(e){ box.innerHTML='<p class="err">Le téléphone a perdu la connexion avec l'ordinateur.</p>'; return; }
-  if(!r.ok){box.innerHTML='<p class="err">Ce lien a expiré. Demandez un nouveau QR code à l'ordinateur.</p>';return;}
+  let r; try{ r = await fetch('/api/slots/'+token); }catch(e){ box.innerHTML='<p class="err">Le téléphone a perdu la connexion avec l\'ordinateur.</p>'; return; }
+  if(!r.ok){box.innerHTML='<p class="err">Ce lien a expiré. Demandez un nouveau QR code à l\'ordinateur.</p>';return;}
   const data = await r.json(); box.innerHTML='';
   for (const slot of data.order){
     const d = document.createElement('div'); d.className='slot';

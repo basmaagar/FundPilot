@@ -258,6 +258,17 @@ class TestHandoff(unittest.TestCase):
             self.assertEqual(front["fields"]["key"], session_key(self.sid, "front"))
 
 
+class TestPhoneScript(unittest.TestCase):
+    def test_every_quoted_text_of_the_page_is_closed(self):
+        """An apostrophe that loses its backslash stops the whole script: outside its quoted texts, the script has no accented letter and no stray quote."""
+        import re
+        from storage.handoff import PAGE
+        js = re.sub(r"(?m)^\s*//.*$", "", re.search(r"<script>(.*)</script>", PAGE, re.S)[1])
+        rest = re.sub(r"'(?:\\.|[^'\\\n])*'", "S", js)
+        self.assertNotIn("'", rest)
+        self.assertRegex(rest, r"\A[\x00-\x7f]*\Z")
+
+
 class TestPhoneNetwork(unittest.TestCase):
     def test_wifi_beats_virtual_adapters(self):
         from storage import net
