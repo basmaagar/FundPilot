@@ -1,0 +1,263 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { toNumber } from './api'
+import type { Card, Group, Level, Rule, Value } from './types'
+
+export const STEPS = ['Choix', 'Piste', 'Identité', 'Dossier', 'Envoi']
+const ROMAN = ['I', 'II', 'III', 'IV', 'V']
+
+export function Stepper({ step, en }: { step: number; en?: boolean }) {
+  const names = en ? ['Choice', 'Route', 'Identity', 'File', 'Submission'] : STEPS
+  return (
+    <ol className="steps" aria-label={en ? 'Steps' : 'Étapes'}>
+      {names.map((n, i) => (
+        <li key={n} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}><i aria-hidden="true">{ROMAN[i]}</i>{n}</li>
+      ))}
+    </ol>
+  )
+}
+
+/** Un écran : barre d'étapes, titre (qui reçoit le focus à l'arrivée), introduction. */
+export function Screen({ step, eyebrow, title, lede, narrow, en, children }:
+  { step: number; eyebrow: string; title: string; lede?: string; narrow?: boolean; en?: boolean; children: ReactNode }) {
+  const h = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { document.title = `${title} - FundPilot`; h.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }, [title])
+  return (
+    <main id="contenu" className={narrow ? 'narrow' : ''} lang={en ? 'en' : 'fr'}>
+      <Stepper step={step} en={en} />
+      <p className="eyebrow">{eyebrow}</p>
+      <h1 ref={h} tabIndex={-1}>{title}</h1>
+      {lede && <p className="lede">{lede}</p>}
+      {children}
+    </main>
+  )
+}
+
+export function Alert({ level = 'info', children }: { level?: Level; children: ReactNode }) {
+  return <div className={`alert ${level}`} role={level === 'error' ? 'alert' : 'status'}>{children}</div>
+}
+
+export function Loading({ error, retry }: { error: string; retry: () => void }) {
+  if (error) return <main id="contenu"><Alert level="error">{error}</Alert><button onClick={retry}>Réessayer</button></main>
+  return <main id="contenu" aria-busy="true"><p className="loading" role="status">Chargement…</p></main>
+}
+
+export function Expander({ title, open, children, onOpen }: { title: ReactNode; open?: boolean; children: ReactNode; onOpen?: () => void }) {
+  return (
+    <details open={open} onToggle={(e) => { if (e.currentTarget.open) onOpen?.() }}>
+      <summary>{title}</summary>
+      <div className="inside">{children}</div>
+    </details>
+  )
+}
+
+export function Progress({ ratio, text }: { ratio: number; text: string }) {
+  return (
+    <div className="progress">
+      <span>{text}</span>
+      <div role="progressbar" aria-label={text} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ratio * 100)}><b style={{ width: `${Math.round(ratio * 100)}%` }} /></div>
+    </div>
+  )
+}
+
+export function Tabs({ tabs, label }: { tabs: { name: string; body: ReactNode }[]; label: string }) {
+  const [on, setOn] = useState(0)
+  const id = useId()
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const go = (i: number) => { const n = (i + tabs.length) % tabs.length; setOn(n); refs.current[n]?.focus() }
+  return (
+    <div className="tabs">
+      <div role="tablist" aria-label={label}>
+        {tabs.map((t, i) => (
+          <button key={t.name} ref={(e) => { refs.current[i] = e }} type="button" role="tab" id={`${id}t${i}`} aria-controls={`${id}p${i}`} aria-selected={on === i}
+            tabIndex={on === i ? 0 : -1} onClick={() => setOn(i)}
+            onKeyDown={(e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1) }}>{t.name}</button>
+        ))}
+      </div>
+      {tabs.map((t, i) => <div key={t.name} role="tabpanel" id={`${id}p${i}`} aria-labelledby={`${id}t${i}`} hidden={on !== i}>{on === i && t.body}</div>)}
+    </div>
+  )
+}
+
+/** Le peu de Markdown des textes de l'application : gras, italique, code, liens http(s). Jamais de HTML brut. */
+export function Md({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g)
+  return (
+    <>
+      {parts.map((p, i) => {
+        const link = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(p)
+        if (link) return <a key={i} href={link[2]} target="_blank" rel="noreferrer">{link[1]}</a>
+        if (/^\*\*.+\*\*$/.test(p)) return <strong key={i}>{p.slice(2, -2)}</strong>
+        if (/^\*.+\*$/.test(p)) return <em key={i}>{p.slice(1, -1)}</em>
+        if (/^`.+`$/.test(p)) return <code key={i}>{p.slice(1, -1)}</code>
+        return p
+      })}
+    </>
+  )
+}
+
+export function Text({ label, value, onChange, help, rows, warn, ...rest }: {
+  label: string; value: string; onChange: (v: string) => void; help?: string; rows?: number; warn?: string; placeholder?: string; type?: string
+  inputMode?: 'decimal' | 'numeric'; disabled?: boolean; onBlur?: () => void; autoComplete?: string; readOnly?: boolean
+}) {
+  const id = useId()
+  const props = { id, value, 'aria-describedby': help || warn ? id + 'h' : undefined, autoComplete: 'off', ...rest }
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {rows ? <textarea rows={rows} {...props} onChange={(e) => onChange(e.target.value)} /> : <input {...props} onChange={(e) => onChange(e.target.value)} />}
+      {(warn || help) && <small id={id + 'h'} className={warn ? 'warn' : ''}>{warn || help}</small>}
+    </div>
+  )
+}
+
+export function Select({ label, value, options, onChange, help, empty }:
+  { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; help?: string; empty?: string }) {
+  const id = useId()
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {empty !== undefined && <option value="">{empty}</option>}
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      {help && <small>{help}</small>}
+    </div>
+  )
+}
+
+export function Check({ checked, onChange, disabled, children }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; children: ReactNode }) {
+  return <label className="check"><input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /><span>{children}</span></label>
+}
+
+export function Checks({ label, options, value, onChange }: { label: string; options: { value: string; label: string }[]; value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <fieldset className="field checks">
+      <legend>{label}</legend>
+      {options.map((o) => (
+        <Check key={o.value} checked={value.includes(o.value)} onChange={(on) => onChange(options.map((x) => x.value).filter((x) => (x === o.value ? on : value.includes(x))))}>{o.label}</Check>
+      ))}
+    </fieldset>
+  )
+}
+
+export function FilePick({ label, accept, hint, onFile, disabled, done }:
+  { label: string; accept: string; hint: string; onFile: (f: File) => void; disabled?: boolean; done?: string }) {
+  const [over, setOver] = useState(false)
+  const id = useId()
+  return (
+    <div className={`drop${over ? ' over' : ''}${disabled ? ' off' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f && !disabled) onFile(f) }}>
+      <input id={id} type="file" accept={accept} disabled={disabled} aria-describedby={id + 'h'}
+        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f) }} />
+      <label htmlFor={id}><b>{done ? 'Remplacer le fichier' : 'Choisir un fichier'}</b><span className="sr"> : {label}</span></label>
+      <small id={id + 'h'}>{done ? `✓ ${done}` : hint}</small>
+    </div>
+  )
+}
+
+/** La webcam du navigateur. L'aperçu est en miroir, la photo envoyée ne l'est pas : la gauche reste la gauche. */
+export function Camera({ label, onShot, disabled }: { label: string; onShot: (b: Blob) => void; disabled?: boolean }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    if (video.current) video.current.srcObject = stream
+    return () => stream?.getTracks().forEach((t) => t.stop())
+  }, [stream])
+  const open = async () => {
+    setError('')
+    try {
+      setStream(await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 } }, audio: false }))
+    } catch {
+      setError('La caméra n’est pas accessible. Autorisez-la dans le navigateur, fermez les autres applications qui l’utilisent, ou téléversez une photo.')
+    }
+  }
+  const shoot = () => {
+    const v = video.current
+    if (!v?.videoWidth) return
+    const c = document.createElement('canvas')
+    c.width = v.videoWidth; c.height = v.videoHeight
+    c.getContext('2d')!.drawImage(v, 0, 0)
+    c.toBlob((b) => { if (b) { setStream(null); onShot(b) } }, 'image/jpeg', 0.95)
+  }
+  return (
+    <div className="camera">
+      {stream && <video ref={video} autoPlay playsInline muted aria-label={`Aperçu de la caméra : ${label}`} />}
+      <div className="row">
+        {!stream && <button type="button" onClick={open} disabled={disabled}>{label}</button>}
+        {stream && <button type="button" className="primary" onClick={shoot}>Prendre la photo</button>}
+        {stream && <button type="button" onClick={() => setStream(null)}>Fermer la caméra</button>}
+      </div>
+      {error && <Alert level="error">{error}</Alert>}
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------ formulaire de profil
+/** Un nombre valide part tout de suite ; un champ vidé reprend sa dernière valeur (comme le formulaire d'origine, il n'efface rien). */
+function NumberInput({ label, whole, value, commit }: { label: string; whole: boolean; value: number | null; commit: (v: number) => void }) {
+  const shown = value === null ? '' : String(value).replace('.', ',')
+  const [text, setText] = useState(shown)
+  const typing = useRef(false)
+  useEffect(() => { if (!typing.current) setText(shown) }, [shown])
+  const ok = (n: number | null) => n === null || (!Number.isNaN(n) && (!whole || Number.isInteger(n)))
+  return <Text label={label} value={text} inputMode="decimal" warn={ok(toNumber(text)) ? undefined : whole ? 'Un nombre entier est attendu.' : 'Un nombre est attendu.'}
+    onChange={(t) => { typing.current = true; setText(t); const n = toNumber(t); if (n !== null && ok(n)) commit(n) }}
+    onBlur={() => { typing.current = false; if (text.trim() === '') setText(shown) }} />
+}
+
+export function ProfileFields({ groups, values, onChange }: { groups: Group[]; values: Record<string, Value>; onChange: (key: string, v: Value) => void }) {
+  const NA = '(non renseigné)'
+  return (
+    <>
+      {groups.map((g) => (
+        <section key={g.label}>
+          <h4>{g.label}</h4>
+          <div className="grid3">
+            {g.fields.map((f) => {
+              const v = f.key in values ? values[f.key] : f.value
+              if (f.kind === 'int' || f.kind === 'float') return <NumberInput key={f.key} label={f.label} whole={f.kind === 'int'} value={v as number | null} commit={(x) => onChange(f.key, x)} />
+              if (f.kind === 'multi') return <Checks key={f.key} label={f.label} options={f.options} value={(v as string[]) ?? []} onChange={(x) => onChange(f.key, x)} />
+              if (f.kind === 'bool') return <Select key={f.key} label={f.label} empty={NA} value={v === null ? '' : v ? 'oui' : 'non'}
+                options={[{ value: 'oui', label: 'Oui' }, { value: 'non', label: 'Non' }]} onChange={(x) => onChange(f.key, x === '' ? null : x === 'oui')} />
+              return <Select key={f.key} label={f.label} empty={NA} value={(v as string) ?? ''} options={f.options} onChange={(x) => onChange(f.key, x || null)} />
+            })}
+          </div>
+        </section>
+      ))}
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ fiche d'un programme
+export const ICON = { eligible: '✓', unknown: '?', ineligible: '✕' } as const
+
+function Rules({ title, items }: { title: string; items: Rule[] }) {
+  if (!items.length) return null
+  return (
+    <>
+      <h4>{title}</h4>
+      <ul>{items.map((r) => <li key={r.text}><Md text={r.text} />{r.check && <em> (à vérifier : {r.check})</em>}{r.needs.length > 0 && ` - il faut : ${r.needs.join(', ')}`}</li>)}</ul>
+    </>
+  )
+}
+
+export function ProgramCard({ card, open }: { card: Card; open?: boolean }) {
+  return (
+    <Expander open={open} title={<><span className={`badge ${card.verdict}`}><span aria-hidden="true">{ICON[card.verdict]}</span> {card.verdict_label}</span> {card.name} <small>· {card.verification.label}</small></>}>
+      <p>{card.summary}</p>
+      {card.verification.official ? <p className="muted">{card.verification.notes}</p> : <Alert level="warning">{card.verification.notes}</Alert>}
+      <ul>{card.terms.map((t) => <li key={t}><Md text={t} /></li>)}</ul>
+      {card.benefits.map((b) => <Alert key={b} level="success">Vous concerne : {b}</Alert>)}
+      <Rules title="Conditions non remplies" items={card.unmet} />
+      <Rules title="Encore à confirmer" items={card.unknown} />
+      <Rules title="Conditions remplies" items={card.met} />
+      {card.soft.map((s) => <p key={s} className="muted">{s}</p>)}
+      <h4>Documents {card.documents_published ? '(liste officielle)' : '(pas de liste officielle complète : documents rapportés et usuels, à confirmer auprès de l’organisme)'}</h4>
+      <ul>{card.documents.map((d) => <li key={d.label}>{d.label} [{d.tag}]</li>)}</ul>
+      <p className="muted">Candidater : {card.how_to_apply}</p>
+      <p className="muted">{card.website}{card.phone && ` | ${card.phone}`} | Échéance : {card.deadline}</p>
+      <p className="muted">Sources : {card.sources.map((s, i) => <span key={s.url + i}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> ({s.reliability}, {s.date})</span>)} | dernière vérification {card.last_checked}</p>
+    </Expander>
+  )
+}

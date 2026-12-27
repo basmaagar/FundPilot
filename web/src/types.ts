@@ -1,0 +1,88 @@
+export interface Option { value: string; label: string; help?: string }
+export type Value = string | number | boolean | string[] | null
+export interface Field { key: string; label: string; kind: 'int' | 'float' | 'enum' | 'bool' | 'multi'; options: Option[]; value: Value }
+export interface Group { label: string; fields: Field[] }
+export interface Rule { text: string; check: string; needs: string[] }
+export type Verdict = 'eligible' | 'unknown' | 'ineligible'
+export interface Session { route: string | null; verified: boolean }
+
+export interface Card {
+  id: string; name: string; verdict: Verdict; verdict_label: string; verification: { label: string; official: boolean; notes: string }
+  summary: string; terms: string[]; benefits: string[]; unmet: Rule[]; unknown: Rule[]; met: Rule[]; soft: string[]
+  documents_published: boolean; documents: { label: string; tag: string }[]; how_to_apply: string; website: string; phone: string; deadline: string
+  sources: { title: string; url: string; date: string; reliability: string }[]; last_checked: string
+}
+export interface ProgrammeView {
+  programmes: { id: string; name: string }[]; pick: string; intro: { name: string; summary: string; terms: string[]; documents: string[]; more_documents: boolean }
+  groups: Group[]; done: number; total: number; verdict: Verdict; verdict_label: string; card: Card; has_dossier: boolean
+}
+
+export interface Question {
+  field: string; kind: Field['kind'] | 'province'; unit: 'money' | 'percent' | 'number'; text: string; why: string; options: Option[]; possible: number; number: number
+  excluded: { name: string; reason: string }[]
+}
+export interface Mail { enabled: boolean; subject: string; body: string; status: string | null; detail: string }
+export interface GoalResult {
+  sort: Option[]; crit: string; pick: number; excluded: { name: string; reason: string }[]; checked_on: string
+  routes: { name: string; amount: string; cost: string; docs: number; days: number | null; eligible: boolean }[]
+  lead: { name: string; eligible: boolean; amount: string | null; share: number; need: string; how: string; reasons: string[] } | null
+  detail: { name: string; reasons: string[]; cost: string; time: string; documents: { label: string; tag: string }[]; mail: Mail } | null
+}
+export interface GoalView {
+  lang: 'fr' | 'en'; stage: 'goal' | 'status' | 'numbers' | 'priority' | 'ask' | 'result'; step: number; can_back: boolean; goal_label: string | null; to_finance: string | null
+  options?: Option[]; current?: string | null; question?: Question | null; result?: GoalResult
+  numbers?: { company: boolean; hiring: boolean; cost: number | null; own: number | null; age_co: number | null; turn: number | null; jobs: number | null }
+}
+
+export type Side = 'front' | 'back'
+export interface IdentityView {
+  route: string | null; consent_text: string; consent: boolean; consent_gemini: boolean; encrypted: boolean; store: string; minutes: number
+  settings: { engine: string; use_gemini: boolean; backend: string; cropped: boolean }; engines: string[]; backends: string[]; gemini_key: boolean
+  live: { captured: Side[]; running: boolean; side: Side | null; error: string }; uploaded: Side[]
+  phone: {
+    taken: boolean; hosts: { ip: string; label: string }[]; host: string; link: string | null; qr: string | null; received: string[]; card_ready: boolean
+    ping: string; ping_qr: string | null; firewall: string
+  }
+  ready: boolean; cards: { side: Side; label: string; found: boolean; ok: boolean; problems: string[] }[] | null; flags: string[]
+  mrz: { ok: boolean; failed: string[] } | null; fields: { key: string; label: string; value: string; sure: boolean; note: string }[] | null
+  confirmed: boolean; can_compare: boolean; phone_selfie: boolean; face: { score: number; threshold: number; match: boolean; backend: string } | null
+  poses: { name: string; result: { ok: boolean; text: string } | null }[]; verified: boolean; decision: unknown
+}
+
+export interface Piece { id: string; label: string; help: string; required: boolean; tag: string; file: { name: string; kb: number } | null }
+export interface Cv { profile: string; experiences: string; education: string; skills: string; languages: string; tools: string; achievements: string; tips: string[] }
+export interface Desk {
+  id: string; name: string; published: boolean; documents: { id: string; label: string; chosen: boolean }[]; missing: number
+  groups: { label: string; fields: { key: string; question: string; kind: string; suggestion: string }[] }[]; can_suggest: boolean; has_suggestions: boolean
+  cv: Cv | null; balance: { key: string; label: string }[]; pieces: { items: Piece[]; provided: number; total: number; ratio: number; missing_required: number }
+  build: { running: boolean; fraction: number; text: string; error: string } | null
+  out: { ready: number; total: number; findings: { level: string; text: string }[]; files: string[]; pieces: number } | null
+}
+export interface DossierView {
+  verified: boolean; route: string | null; llm: boolean; demo: boolean; available: { id: string; name: string }[]; selected: string[]; known: string[]
+  profile: Group[]; desks: Desk[]; can_send: boolean; message: string; errors: string[]
+}
+
+export interface Step { i: number; tool: string; ok: boolean; label: string; file: string; source: string; error: string }
+export interface Missing { label: string; kind: string; options: string[]; hint: string }
+export interface Run {
+  running: boolean; policy: string | null; fallback: boolean; count: number; steps: Step[]; pending: { type: 'human' | 'approve'; text: string } | null
+  result: {
+    status: 'submitted' | 'needs_info' | 'failed' | 'crashed'; reference?: string; verified?: boolean; problems?: string[]; mail?: { level: Level; text: string } | null
+    missing?: Missing[]; text?: string; log?: string
+  } | null
+}
+export type Level = 'info' | 'warning' | 'error' | 'success'
+export interface Counter {
+  id: string; name: string; has_form: boolean; verified: boolean; llm: boolean; pieces: { provided: number; total: number; missing_required: string[] }; incomplete: boolean
+  form: {
+    url: string; mail_ok: boolean; to: string; consent: boolean
+    questions: { key: string; question: string; kind: string; options: string[]; hint: string; value: string }[]
+  } | null
+  run: Run | null; history: { at: string; reference: string; verified: boolean; documents: number; mail: string }[]
+}
+export interface PortalView { counters: Counter[]; deliveries: { status: string; programmes: string[]; domain: string; detail: string }[] }
+export interface HelpView {
+  messages: { role: 'user' | 'assistant'; text: string }[]; settings: { keys: number; usable: number; search: string[]; stale: string[]; graph: string }
+}
+export interface CompareView { counts: Record<Verdict, number>; programmes: Card[] }

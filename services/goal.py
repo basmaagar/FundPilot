@@ -200,6 +200,8 @@ def act(ss, action, data, delivery=None):
         ss["lang"] = v
     elif action == "restart":
         ss["w"] = fresh()
+    elif action == "refresh":
+        pass                                            # relire l'état de l'e-mail : la vue suffit
     elif action == "back":
         back(w)
     elif action == "choose" and v in G.GOALS:
