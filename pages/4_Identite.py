@@ -4,28 +4,20 @@ Lancer l'application :  streamlit run app.py        (depuis la racine du projet 
 
 Rien ne quitte votre ordinateur. Seul le JSON final (sans photos) est enregistré dans data/applications/.
 """
-import json
 import os
-import random
 import sys
-import tempfile
-import time
-from datetime import datetime
 from pathlib import Path
 
 import cv2
-import numpy as np
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))      # les modules d'identité sont à la racine du projet
 
-from identity import card_detect
 from identity import face_match
-from identity import ocr_extract as ocr
-from identity import pose_challenge as pose
-from identity import live_capture as live_cap
 from identity import ocr_fallback
 from rag.gemini import api_key as gemini_api_key
+from services import identity as idsvc
+from services.identity import FORM_ORDER, LOW_CONF, POSE, SIDE, SLOT
 import storage
 from storage import net
 from storage.handoff import Handoff, qr_png
@@ -34,25 +26,17 @@ st.set_page_config(page_title="FundPilot - vérification d'identité", layout="w
 from ui import theme
 theme.apply()
 theme.topbar()
-LOW_CONF = 0.80
-SIDE = {"front": "Recto", "back": "Verso"}
-SLOT = {"front": "recto", "back": "verso", "selfie": "selfie"}
-POSE = {"left": "la GAUCHE", "right": "la DROITE", "up": "le HAUT", "down": "le BAS"}
-FORM_ORDER = [("last_name", "Nom"), ("first_name", "Prénom"), ("birth_date", "Date de naissance (AAAA-MM-JJ)"),
-              ("birth_place", "Lieu de naissance"), ("cin_number", "Numéro de CIN"), ("expiry_date", "Date d'expiration (AAAA-MM-JJ)"),
-              ("sex", "Sexe"), ("civil_status_number", "Numéro d'état civil"), ("card_number", "Numéro de carte"),
-              ("father_name", "Père"), ("mother_name", "Mère"), ("address", "Adresse")]
 
 
 # ---------------------------------------------------------------- cached heavy objects
 @st.cache_resource
 def get_backend(name):
-    return face_match.BACKENDS[name]()
+    return idsvc.get_backend(name)
 
 
 @st.cache_resource
 def get_pose_detector():
-    return pose.PoseDetector()
+    return idsvc.get_pose_detector()
 
 
 @st.cache_resource
@@ -75,26 +59,8 @@ class BytesUpload:
         return self._bytes
 
 
-def decode(upload):
-    return cv2.imdecode(np.frombuffer(upload.getvalue(), np.uint8), cv2.IMREAD_COLOR)
-
-
-def warp(upload, side, cropped):
-    """Detect, warp and quality-check an uploaded photo (card_detect works on files)."""
-    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as f:
-        f.write(upload.getvalue())
-    try:
-        return card_detect.process(Path(f.name), cropped, side)
-    finally:
-        Path(f.name).unlink(missing_ok=True)
-
-
 def to_rgb(img):
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-
-
-def merge_fields(front, back):
-    return ocr.merge_sides(front, back)
 
 
 class MemUpload:
@@ -108,25 +74,9 @@ class MemUpload:
 
 def run_live(side, source, holder, timeout=90):
     """Show the camera with the guide box in `holder` until the card is captured. Returns the card or None."""
-    cap = live_cap.open_camera(source)
-    if not cap.isOpened():
-        holder.error("Impossible d'ouvrir la caméra. Vérifiez l'indice, fermez les autres applications qui l'utilisent, ou utilisez l'onglet « Téléverser ».")
-        return None
-    sc, t0, card = live_cap.SideCapturer(side), time.time(), None
-    try:
-        while time.time() - t0 < timeout:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            view, card, _ = sc.step(frame)
-            h, w = view.shape[:2]
-            holder.image(to_rgb(cv2.resize(view, (800, int(800 * h / w)))))
-            if card is not None:
-                break
-    finally:
-        cap.release()
+    card, err = idsvc.capture_side(side, source, lambda view: holder.image(to_rgb(view)), timeout)
     if card is None:
-        holder.warning("Rien n'a été capturé. Remplissez le cadre, utilisez un fond uni et une bonne lumière, puis réessayez.")
+        (holder.error if err.startswith("Impossible") else holder.warning)(err)
     return card
 
 
@@ -296,26 +246,15 @@ if "front" in live and "back" in live:                  # live capture wins over
 
 if up_front and up_back and st.button("Lire la carte", type="primary"):
     with st.spinner("Détection et lecture de la carte..."):
-        cards, reports = {}, {}
-        for side, up in (("front", up_front), ("back", up_back)):
-            card, _, rep = warp(up, side, cropped)
-            cards[side], reports[side] = card, rep
-        ss.cards, ss.reports = cards, reports
+        fallback = None
+        if use_gemini and vault.has_consent(sid, "gemini_crop_fallback"):
+            fallback = ocr_fallback.Fallback(gem_key or None)
+        ss.cards, ss.reports, result, err = idsvc.read_card(up_front.getvalue(), up_back.getvalue(), cropped, engine, fallback)
         ss.pop("ocr", None)
-        if all(c is not None for c in cards.values()):
-            layout = ocr.load_layout()
-            fallback = None
-            if use_gemini and vault.has_consent(sid, "gemini_crop_fallback"):
-                fallback = ocr_fallback.Fallback(gem_key or None)
-            try:
-                f = ocr.read_front(cards["front"], engine, layout, fallback)
-                if fallback:
-                    fallback.calls = 0
-                b = ocr.read_back(cards["back"], engine, layout, fallback)
-                ocr.crosscheck_with_mrz([f, b])
-                ss.ocr = {"front": f, "back": b}
-            except Exception as e:                      # engine missing, crash inside the engine, ...
-                st.error(f"Échec de l'OCR : {e}")
+        if result:
+            ss.ocr = result
+        if err:                                         # moteur absent, plantage du moteur...
+            st.error(err)
 
 if "cards" in ss:
     cols = st.columns(2)
@@ -331,7 +270,7 @@ if "cards" in ss:
 # ---- 2. correction form
 if "ocr" in ss:
     st.header("Vérifiez et corrigez les données")
-    merged = merge_fields(ss.ocr["front"], ss.ocr["back"])
+    merged = idsvc.ocr.merge_sides(ss.ocr["front"], ss.ocr["back"])
     for r in ss.ocr.values():
         for flag in r["flags"]:
             st.warning(flag)
@@ -365,40 +304,33 @@ if "confirmed" in ss and ss.cards.get("front") is not None:
     selfie = (st.camera_input("Prendre un selfie") or st.file_uploader("...ou téléverser un selfie", type=["jpg", "jpeg", "png"])
               or (ss.get("phone") or {}).get("selfie"))
     if selfie:
-        backend = get_backend(backend_name)
-        id_out = face_match.embed_id_card(backend, ss.cards["front"])
-        sf_out = backend.embed(decode(selfie))
-        if id_out is None:
-            st.error("Aucun visage trouvé sur le portrait de la carte. Reprenez la photo du recto.")
-        elif sf_out is None:
-            st.error("Aucun visage trouvé dans le selfie.")
+        get_backend(backend_name)
+        face, err = idsvc.compare_face(ss.cards["front"], selfie.getvalue(), backend_name)
+        if err:
+            st.error(err)
         else:
-            th_file = face_match.OUT_DIR / "threshold.json"
-            info = json.loads(th_file.read_text()) if th_file.exists() else {}
-            th = info.get("threshold", backend.default_threshold)
-            score = float(id_out[0] @ sf_out[0])
-            ss.face = {"score": round(score, 4), "threshold": round(th, 4), "match": score >= th, "backend": backend.name}
+            ss.face = face
             persist.save(ss)
-            (st.success if score >= th else st.error)(
-                f"similarité {score:.3f} / seuil {th:.3f} -> {'CORRESPOND' if score >= th else 'NE CORRESPOND PAS'}")
+            score, th = face["score"], face["threshold"]
+            (st.success if face["match"] else st.error)(
+                f"similarité {score:.3f} / seuil {th:.3f} -> {'CORRESPOND' if face['match'] else 'NE CORRESPOND PAS'}")
 
 # ---- 4. pose challenge
 if ss.get("face", {}).get("match"):
     st.header("Test de présence réelle : deux poses de la tête")
     if "poses" not in ss:
-        ss.poses = pose.random_poses(2, random)
-    det = get_pose_detector()
+        ss.poses = idsvc.pose.random_poses(2)
+    get_pose_detector()
     results = []
     for i, p in enumerate(ss.poses):
         shot = st.camera_input(f"Pose {i + 1} : tournez la tête vers **{POSE.get(p, p.upper())}**, puis prenez la photo", key=f"pose{i}")
         if shot:
-            lm = det.landmarks(decode(shot))
-            if lm is None:
+            got = idsvc.check_pose(p, shot.getvalue())
+            if got is None:
                 st.error("Aucun visage trouvé.")
                 results.append(False)
             else:
-                yaw, pitch = pose.head_angles(lm)
-                ok = pose.pose_ok(p, yaw, pitch)
+                ok, yaw, pitch = got
                 (st.success if ok else st.error)(f"{POSE.get(p, p.upper())} : {'OK' if ok else 'mauvaise pose'} (lacet {yaw:+.2f}, tangage {pitch:+.2f})")
                 results.append(ok)
     if len(results) == len(ss.poses):
@@ -412,11 +344,9 @@ if ss.get("face", {}).get("match"):
 # ---- 5. decision
 if "confirmed" in ss and "face" in ss:
     st.header("Résultat")
-    verdict = "VERIFIED" if ss.face["match"] and ss.get("liveness") else "NOT VERIFIED"      # the stored value stays English: other modules read it
+    record = idsvc.decision(ss)
+    verdict = record["verdict"]                          # la valeur reste en anglais : d'autres modules la lisent
     (st.success if verdict == "VERIFIED" else st.warning)("IDENTITÉ VÉRIFIÉE" if verdict == "VERIFIED" else "IDENTITÉ NON VÉRIFIÉE")
-    record = {"timestamp": datetime.now().isoformat(timespec="seconds"), "verdict": verdict,
-              "data": ss.confirmed, "face": ss.face, "liveness": bool(ss.get("liveness")),
-              "poses": ss.get("poses", [])}
     st.json(record)
     if verdict == "VERIFIED":
         if st.button("Continuer : préparer mon dossier", type="primary", key="to_dossier"):
@@ -424,8 +354,5 @@ if "confirmed" in ss and "face" in ss:
     else:
         st.caption("L'identité doit être vérifiée pour créer le dossier : reprenez la photo du visage ou le test de présence ci-dessus.")
     if st.button("Enregistrer"):
-        out = Path("data/applications")
-        out.mkdir(parents=True, exist_ok=True)
-        path = out / f"application_{datetime.now():%Y%m%d_%H%M%S}.json"
-        path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        path = idsvc.save_decision(record)
         st.success(f"Enregistré : {path}")

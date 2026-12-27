@@ -1,7 +1,6 @@
 """FundPilot - financement par objectif : un parcours guidé court. Une question par écran, des réponses à choisir partout où
 c'est possible, des montants exacts partout où il faut un chiffre. Tout est déterministe (kb/goal.py + le moteur de règles) :
 aucune IA ne décide de l'éligibilité, des montants ni de l'ordre. Français par défaut, anglais au choix (sélecteur FR / EN en haut à droite)."""
-import copy
 import sys
 from pathlib import Path
 
@@ -11,135 +10,56 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from agents import schema
 from delivery import DeliveryError
 from delivery import note as dnote
-from kb import eligibility as elig
 from kb import goal as G
+from services import goal as goalsvc
+from services.goal import KB, MAD, MAX_QUESTIONS, STAGES
 from ui import persist, services, theme
 
 st.set_page_config(page_title="FundPilot - financement par objectif", layout="centered")
 theme.apply()
 ss = st.session_state
 persist.restore(ss)
-KB = elig.load_kb()
-MAD = 1_000_000.0
-STAGES = ["goal", "status", "numbers", "priority", "ask", "result"]
-MAX_QUESTIONS = 8
-
 if "lang" not in ss:
     ss["lang"] = "fr"
 ss["lang"] = theme.topbar(ss["lang"])
 LANG = ss["lang"]
 
 
-def L(fr, en):
-    return fr if LANG == "fr" else en
-
-
-STAGE_NAME = {"goal": L("Votre objectif", "Your goal"), "status": L("Votre situation", "Your situation"), "numbers": L("Les chiffres", "The figures"),
-              "priority": L("Ce qui compte", "What matters"), "ask": L("Quelques précisions", "A few details"), "result": L("Vos pistes", "Your routes")}
-
-GOAL_HELP = {
-    "creation": L("Vous avez une idée et pas encore d'entreprise, ou vous démarrez", "You have an idea and no company yet, or you are just starting"),
-    "equipment": L("Machines, outils, locaux, véhicules", "Machines, tools, premises, vehicles"),
-    "expansion": L("Un deuxième site, plus de capacité, de nouveaux marchés", "A second site, more capacity, new markets"),
-    "working_capital": L("Trésorerie, stock, charges courantes", "Cash, stock, running costs"),
-    "innovation": L("Une technologie ou un produit innovant", "A technology or innovative product"),
-    "hiring": L("Des salariés en CDI", "Permanent employees"),
-    "consulting": L("Diagnostic, qualité, organisation, gestion", "Diagnosis, quality, organisation, management"),
-    "green": L("Solaire, éolien, autres énergies renouvelables", "Solar, wind, other renewable energy")}
-STATUS = {"none_yet": L("Pas encore créée", "Not created yet"), "auto_entrepreneur": "Auto-entrepreneur", "sarl": L("Société (SARL)", "Company (SARL)"),
-          "sa": L("Société (SA)", "Company (SA)"), "cooperative": L("Coopérative", "Cooperative"), "association": "Association"}
-CRIT_HELP = {"amount": L("Apporter le plus d'argent pour mon objectif", "Bring the most money toward my goal"),
-             "cost": L("Me coûter le moins : subventions d'abord, puis prêts sans intérêt", "Cost me the least: grants first, then free loans"),
-             "paperwork": L("Demander le moins de documents", "Need the fewest documents"),
-             "speed": L("Être le plus rapide (seulement là où un délai est publié)", "Be the quickest (only where a time is published)")}
-SECTOR = {"real_estate": L("Immobilier", "Real estate"), "fishing_deep_sea": L("Pêche hauturière", "Deep-sea fishing"),
-          "agri_food": L("Agriculture et agroalimentaire", "Agriculture and food"), "textile_leather": L("Textile et cuir", "Textile and leather"),
-          "tourism": L("Tourisme", "Tourism"), "ict_digital": L("Numérique et informatique", "Digital and IT"),
-          "energy_green": L("Énergie et environnement", "Energy and environment"), "health": L("Santé", "Health"),
-          "education": L("Éducation", "Education"), "crafts": L("Artisanat", "Crafts"), "industry": L("Industrie", "Industry"),
-          "transport_logistics": L("Transport et logistique", "Transport and logistics"), "other": L("Un autre secteur", "Another sector")}
-OPT = {"sex": {"F": L("Une femme", "A woman"), "M": L("Un homme", "A man")}, "sector": SECTOR, "legal_status": STATUS,
-       "employment_status": {"employed": L("Salarié(e)", "Employed"), "student": L("Étudiant(e)", "A student"), "unemployed": L("Sans emploi", "Without work"),
-                             "self_employed": L("Indépendant(e)", "Self-employed")},
-       "stage": {"idea": L("Juste une idée", "Just an idea"), "poc_validated": L("Concept validé", "Concept validated"),
-                 "prototype_mvp": L("Prototype ou première version", "Prototype or first version"), "launched": L("Déjà lancé", "Already launched"),
-                 "growing": L("En croissance", "Growing")},
-       "priority_groups": {"rural": L("Zone rurale", "Rural area"), "young_woman": L("Jeune femme", "Young woman"), "no_diploma": L("Sans diplôme", "No diploma"),
-                           "disability": L("Un handicap", "A disability"), "neet": L("Ni en emploi ni en études", "Neither working nor studying")}}
-Q = {"sector": L("Dans quel secteur l'entreprise travaille-t-elle ?", "Which sector is the business in?"), "age": L("Quel âge avez-vous ?", "How old are you?"),
-     "sex": L("Êtes-vous une femme ou un homme ?", "Are you a woman or a man?"),
-     "employment_status": L("Quelle est votre situation aujourd'hui ?", "What is your situation today?"),
-     "has_public_shareholder": L("Un organisme public ou une entreprise publique est-il actionnaire ?", "Is a public body or a public enterprise a shareholder?"),
-     "has_received_public_support": L("Avez-vous déjà reçu une aide publique pour un projet ?", "Have you already received public support for a project?"),
-     "large_company_capital_pct": L("Quelle part du capital (%) est détenue par une entreprise dont le chiffre d'affaires dépasse 200 MDH ?",
-                                    "What share of the capital (%) is held by a company with a turnover above 200 MDH?"),
-     "planned_stable_jobs": L("Combien d'emplois stables le projet va-t-il créer ?", "How many permanent jobs will the project create?"),
-     "residence_abroad": L("Vivez-vous à l'étranger (Marocain résidant à l'étranger) ?", "Do you live abroad (a Moroccan resident abroad)?"),
-     "returned_resident": L("Êtes-vous revenu(e) vivre définitivement au Maroc ?", "Did you return to live in Morocco for good?"),
-     "province": L("Dans quelle province ou préfecture le projet se déroulera-t-il ?", "In which province or prefecture will the project take place?"),
-     "debt_ratio": L("Quel est votre ratio d'endettement avant ce crédit (dettes divisées par fonds propres) ?",
-                     "What is your debt ratio before this credit (debts divided by equity)?"),
-     "is_innovative_startup": L("S'agit-il d'une startup technologique innovante ?", "Is it an innovative technology startup?"),
-     "stage": L("Où en est le projet aujourd'hui ?", "Where is the project today?"), "has_patent": L("Détenez-vous un brevet ?", "Do you hold a patent?"),
-     "cnss_registered": L("L'entreprise est-elle déclarée à la CNSS ?", "Is the business registered with the CNSS?"),
-     "women_majority_capital": L("Les femmes détiennent-elles la majorité du capital ?", "Do women hold the majority of the capital?"),
-     "woman_manager": L("L'entreprise est-elle dirigée par une femme ?", "Is the company run by a woman?"),
-     "priority_groups": L("L'une de ces situations vous concerne-t-elle ? (cochez toutes celles qui s'appliquent)", "Do any of these apply to you? (pick all that do)"),
-     "employees": L("Combien de salariés l'entreprise compte-t-elle aujourd'hui ?", "How many employees does the business have today?"),
-     "company_creation_year": L("En quelle année l'entreprise a-t-elle été créée ?", "In which year was the company created?")}
-COST_TIER = [L("Non remboursé", "Not repaid"), L("Sans intérêt", "Interest-free"), L("Garantie gratuite", "Free guarantee"),
-             L("Crédit à taux", "Priced credit"), L("Frais ou taux non précisés", "Fee or rate unclear")]
-
-
-def fresh():
-    return {"stage": "goal", "goal": None, "legal": None, "cost": None, "own": None, "age_co": None, "turn": None, "jobs": None,
-            "crit": "amount", "answers": {}, "skipped": [], "asked": 0, "hist": [], "pick": 0}
+T = goalsvc.texts(LANG)
+L, GOAL_HELP, STATUS, CRIT_HELP, OPT, Q, COST_TIER = T.L, T.GOAL_HELP, T.STATUS, T.CRIT_HELP, T.OPT, T.Q, T.COST_TIER
 
 
 if "w" not in ss:
-    ss["w"] = fresh()
+    ss["w"] = goalsvc.fresh()
 W = ss["w"]
 
 
 def go(stage, **upd):
     """Move forward: remember where we were so Back can return exactly there."""
-    W["hist"].append(copy.deepcopy({k: v for k, v in W.items() if k != "hist"}))
-    W.update(upd)
-    W["stage"] = stage
+    goalsvc.forward(W, stage, **upd)
     st.rerun()
 
 
 def back():
-    if W["hist"]:
-        W.update(W["hist"].pop())
+    if goalsvc.back(W):
         st.rerun()
 
 
 def restart():
-    ss["w"] = fresh()
+    ss["w"] = goalsvc.fresh()
     st.rerun()
 
 
 def goal_dict():
-    cost = (W["cost"] or 0) / MAD
-    need = max(0.0, ((W["cost"] or 0) - (W["own"] or 0)) / MAD)
-    return {"goal": W["goal"], "cost_mdh": cost, "need_mdh": need, "jobs": W["jobs"]}
+    return goalsvc.goal_dict(W)
 
 
 def base_profile():
-    p = {"legal_status": W["legal"]}
-    if W["legal"] == "none_yet":
-        p["company_age_years"] = 0
-    elif W["age_co"] is not None:
-        p["company_age_years"] = W["age_co"]
-    if W["turn"] is not None:
-        p["annual_turnover_mdh"] = W["turn"] / MAD
-    p.update(W["answers"])
-    return {k: v for k, v in p.items() if v is not None}
+    return goalsvc.base_profile(W)
 
 
 def money(x):
-    return f"{x:,.0f} MAD".replace(",", " ") if LANG == "fr" else f"{x:,.0f} MAD"
+    return goalsvc.money(x, LANG)
 
 
 def nav():
@@ -147,8 +67,7 @@ def nav():
         back()
 
 
-GOALS = G.GOALS_FR if LANG == "fr" else G.GOALS
-CRITS = G.CRITERIA_FR if LANG == "fr" else G.CRITERIA
+GOALS, CRITS = T.GOALS, T.CRITS
 
 # ---- header -------------------------------------------------------------------------------------------------------------
 si = STAGES.index(W["stage"])
@@ -207,18 +126,7 @@ elif W["stage"] == "numbers":
                                    value=W["jobs"], step=1)
         ok = st.form_submit_button(L("Continuer", "Continue"), type="primary")
     if ok:
-        errs = []
-        if not cost:
-            errs.append(L("Indiquez le coût du projet.", "Enter the cost of the project."))
-        if own is None:
-            errs.append(L("Indiquez votre apport personnel (0 s'il n'y en a pas).", "Enter your own contribution (0 if none)."))
-        if cost and own is not None and own >= cost:
-            errs.append(L("Votre apport couvre tout le projet : il n'y a rien à financer. Il doit être inférieur au coût.",
-                          "Your own contribution covers the whole project, so there is nothing to finance. It must be below the cost."))
-        if W["legal"] != "none_yet" and (age_co is None or turn is None):
-            errs.append(L("Indiquez l'âge de l'entreprise et son chiffre d'affaires.", "Enter the company age and the turnover."))
-        if W["goal"] == "hiring" and not jobs:
-            errs.append(L("Indiquez le nombre d'emplois.", "Enter the number of jobs."))
+        errs = goalsvc.numbers_errors(W, cost, own, age_co, turn, jobs, L)
         for e in errs:
             st.error(e)
         if not errs:
@@ -400,9 +308,7 @@ else:
                        "Next step: verify your identity (ID card and face, on this computer). Your answers become your profile, "
                        "then FundPilot prepares the Word documents for this route."))
             if st.button(L("Continuer : vérifier mon identité", "Continue: verify my identity"), type="primary", key="to_assistant"):
-                ok, _ = schema.coerce_many({k: v for k, v in res["profile"].items() if k in schema.BY_KEY})
-                ss["goal_profile"] = ok
-                ss["goal_route"] = {"name": r["name"], "ids": r["ids"]}
+                goalsvc.keep(ss, res, r)
                 persist.save(ss)
                 st.switch_page("pages/4_Identite.py")
     if res["excluded"]:
