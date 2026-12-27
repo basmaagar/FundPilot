@@ -5,6 +5,12 @@ opencv-python
 matplotlib
 python-dotenv
 
+# --- API locale de l'interface React (python -m api)
+fastapi
+uvicorn
+python-multipart          # réception des fichiers
+# httpx                    # seulement pour lancer api/test_api.py
+
 # --- identité : lecture de la CIN (au moins un moteur OCR)
 rapidocr_onnxruntime      # moteur ONNX, modèles inclus, fonctionne hors ligne
 pytesseract               # + installer le programme Tesseract (installateur Windows)
