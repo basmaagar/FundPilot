@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { call, post, upload, useView } from '../api'
 import type { IdentityView, Side } from '../types'
@@ -13,18 +13,20 @@ export default function Identity() {
   const { view: v, error, busy, act, run, reload } = useView<IdentityView>('/identity', (x) => (x.live.running ? 700 : x.phone.link && !x.phone.taken ? 2000 : null))
   const go = useNavigate()
   const [saved, setSaved] = useState('')
+  const [reading, setReading] = useState(false)
   const [stamp, setStamp] = useState(0) // change d'adresse les images après une nouvelle capture
   if (!v) return <Loading error={error} retry={reload} />
   const send = (path: string, json: unknown = {}) => act(async () => { const x = await post<IdentityView>('/identity/' + path, json); setStamp(Date.now()); return x })
   const photo = (path: string, f: Blob) => act(() => upload('/identity/' + path, f))
   const part = { v, busy, send, photo }
   const next = async () => { if (await run(() => post('/identity/continue'))) go('/dossier') }
+  const read = async () => { setReading(true); await send('read'); setReading(false) }
   const save = () => run(async () => setSaved((await post<{ path: string }>('/identity/save')).path))
   const s = v.settings
   const set = (json: object) => void send('settings', json)
 
   return (
-    <Screen step={2} eyebrow="Étape III · Identité" title="Vérifier votre identité"
+    <Screen step={2} eyebrow="Étape 3 · Identité" title="Vérifier votre identité"
       lede="Votre CIN et votre visage sont comparés sur cet ordinateur. Les images restent locales et sont effacées après usage ; seul le secours Gemini, désactivé par défaut et soumis à votre consentement, enverrait des extraits.">
       {v.route ? <p className="muted"><strong>Programme retenu :</strong> {v.route}. La vérification d’identité est nécessaire pour créer le dossier complet.</p>
         : <Alert>Aucun programme n’est encore retenu. Vous pouvez vérifier votre identité maintenant, mais choisissez un programme ou un objectif depuis l’accueil pour créer votre dossier.</Alert>}
@@ -47,16 +49,17 @@ export default function Identity() {
       {s.use_gemini && !v.consent_gemini && <Alert level="warning">Le secours Gemini est activé mais vous ne l’avez pas autorisé plus haut : il ne sera pas utilisé.</Alert>}
 
       <h2>Votre CIN</h2>
+      <Scanner fields={v.fields} reading={reading} />
       <Tabs label="Comment fournir votre CIN" tabs={[
         { name: 'Caméra en direct', body: <Live {...part} stamp={stamp} /> },
         { name: 'Téléverser des photos', body: <Uploads {...part} /> },
         { name: 'Utiliser mon téléphone', body: <Phone {...part} /> },
       ]} />
       {error && <Alert level="error">{error}</Alert>}
-      <button className="primary" disabled={busy || !v.ready} onClick={() => send('read')}>{busy ? 'Un instant…' : 'Lire la carte'}</button>
+      <button className="primary" disabled={busy || !v.ready} onClick={read}>{busy ? 'Un instant…' : 'Lire la carte'}</button>
       {!v.ready && <p className="muted" style={{ marginTop: '.5rem' }}>Il faut le recto et le verso.</p>}
       {v.cards && (
-        <div className="grid2 photos" style={{ marginTop: '1.2rem' }}>
+        <Veil what="les photos de la carte"><div className="grid2 photos">
           {v.cards.map((c) => !c.found ? <Alert key={c.side} level="error">{c.label} : carte introuvable. Reprenez la photo sur une surface unie et contrastée.</Alert> : (
             <figure key={c.side}>
               <img src={`/api/identity/image/card/${c.side}?${stamp}`} alt={`${c.label} de la carte, redressé`} />
@@ -64,7 +67,7 @@ export default function Identity() {
               {!c.ok && <Alert level="warning">{c.label} : {c.problems.join(', ')} - il vaut mieux reprendre la photo.</Alert>}
             </figure>
           ))}
-        </div>
+        </div></Veil>
       )}
 
       {v.fields && <Correction key={v.fields.map((f) => f.value).join('|')} {...part} />}
@@ -98,7 +101,7 @@ export default function Identity() {
         <>
           <h2>Résultat</h2>
           <Alert level={v.verified ? 'success' : 'warning'}><strong>{v.verified ? 'IDENTITÉ VÉRIFIÉE' : 'IDENTITÉ NON VÉRIFIÉE'}</strong></Alert>
-          <Expander title="Détail du résultat"><pre>{JSON.stringify(v.decision, null, 2)}</pre></Expander>
+          <Expander title="Détail du résultat"><pre>{JSON.stringify(masked(v.decision), null, 2)}</pre></Expander>
           {!v.verified && <p className="muted">L’identité doit être vérifiée pour créer le dossier : reprenez la photo du visage ou le test de présence ci-dessus.</p>}
           <div className="row">
             {v.verified && <button className="primary" disabled={busy} onClick={next}>Continuer : préparer mon dossier</button>}
@@ -108,6 +111,39 @@ export default function Identity() {
         </>
       )}
     </Screen>
+  )
+}
+
+const HIDDEN = '••••••'
+
+/** Le résultat affiché garde les noms des champs, jamais leurs valeurs. */
+function masked(decision: unknown) {
+  const d = decision as { data?: object }
+  return { ...d, data: Object.fromEntries(Object.keys(d.data ?? {}).map((k) => [k, HIDDEN])) }
+}
+
+/** Une image de la carte reste floue tant que la personne ne demande pas à la voir. */
+function Veil({ what, children }: { what: string; children: ReactNode }) {
+  const [shown, setShown] = useState(false)
+  return <div className={shown ? 'veil' : 'veil on'}><button type="button" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? 'Masquer' : 'Afficher'} {what}</button>{children}</div>
+}
+
+/** Panneau sombre : un viseur et une carte dessinée (aucune photo), puis le nom des champs reconnus. Les valeurs n'y passent jamais. */
+function Scanner({ fields, reading }: { fields: IdentityView['fields']; reading: boolean }) {
+  const name = (label: string) => label.replace(/ \((non lu|!)\)$/, '')
+  const got = fields?.filter((f) => f.value).length ?? 0
+  return (
+    <section className="scanner nuit" aria-label="Lecture de la carte">
+      <div className={`finder${reading ? ' reading' : ''}${fields ? ' found' : ''}`} aria-hidden="true">
+        <div className="specimen-card"><span>SPÉCIMEN · dessin fictif</span><u /><i /><i /><i /><i /></div>
+        <hr />
+      </div>
+      <div>
+        <h3>Champs reconnus · valeurs masquées</h3>
+        <p role="status">{reading ? 'Lecture en cours…' : fields ? `${got} champ(s) sur ${fields.length}` : 'Les champs apparaîtront ici après la lecture, sans leur valeur.'}</p>
+        {fields && !reading && <ul className="chips">{fields.map((f) => <li key={f.key}>{name(f.label)} <span>{f.value ? `${HIDDEN} ${f.sure ? '✓ lu' : '! à vérifier'}` : '– non lu'}</span></li>)}</ul>}
+      </div>
+    </section>
   )
 }
 
@@ -136,7 +172,7 @@ function Live({ v, busy, send, stamp }: Part & { stamp: number }) {
         <button disabled={busy || running} onClick={() => start('back')}>Capturer le VERSO</button>
         <button disabled={busy} onClick={() => send('clear')}>{running ? 'Arrêter et effacer' : 'Effacer les captures'}</button>
       </div>
-      <div className="grid2 photos">{captured.map((s) => <figure key={s}><img src={`/api/identity/image/live/${s}?${stamp}-${captured.length}`} alt={`${SIDE[s]} capturé`} /><figcaption>{SIDE[s]} capturé</figcaption></figure>)}</div>
+      {captured.length > 0 && <Veil what="les captures"><div className="grid2 photos">{captured.map((s) => <figure key={s}><img src={`/api/identity/image/live/${s}?${stamp}-${captured.length}`} alt={`${SIDE[s]} capturé`} /><figcaption>{SIDE[s]} capturé</figcaption></figure>)}</div></Veil>}
       {captured.length === 2 && <Alert level="success">Les deux faces sont capturées. Cliquez sur « Lire la carte » ci-dessous.</Alert>}
     </>
   )
@@ -190,14 +226,19 @@ function Phone({ v, busy, send }: Part) {
 
 function Correction({ v, busy, send }: Part) {
   const [form, setForm] = useState<Record<string, string>>(() => Object.fromEntries(v.fields!.map((f) => [f.key, f.value])))
+  const [shown, setShown] = useState(false)
+  // une remarque de lecture cite parfois la valeur lue, entre guillemets
+  const note = (t: string) => (shown ? t : t.replace(/'[^']*'|"[^"]*"/g, HIDDEN))
   return (
     <>
       <h2>Vérifiez et corrigez les données</h2>
       {v.flags.map((f) => <Alert key={f} level="warning">{f}</Alert>)}
       {v.mrz && <Alert level={v.mrz.ok ? 'success' : 'warning'}>Chiffres de contrôle MRZ : {v.mrz.ok ? 'tous valides' : `certains échouent (${v.mrz.failed.join(', ')})`}</Alert>}
-      <form onSubmit={(e) => { e.preventDefault(); void send('confirm', form) }}>
+      <p>Les valeurs sont masquées. Affichez-les, à l’abri des regards, le temps de les comparer à votre carte.</p>
+      <button type="button" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? 'Masquer les valeurs' : 'Afficher les valeurs pour les vérifier'}</button>
+      <form className={shown ? '' : 'masked'} onSubmit={(e) => { e.preventDefault(); setShown(false); void send('confirm', form) }}>
         <div className="grid2" style={{ gap: '0 1.2rem' }}>
-          {v.fields!.map((f) => <Text key={f.key} label={f.label} value={form[f.key]} help={f.sure ? f.note || undefined : undefined} warn={f.sure ? undefined : f.note} onChange={(x) => setForm({ ...form, [f.key]: x })} />)}
+          {v.fields!.map((f) => <Text key={f.key} label={f.label} value={form[f.key]} help={f.sure ? note(f.note) || undefined : undefined} warn={f.sure ? undefined : note(f.note)} onChange={(x) => setForm({ ...form, [f.key]: x })} />)}
         </div>
         <button className="primary" disabled={busy}>Confirmer les données</button>
       </form>

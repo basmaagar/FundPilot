@@ -16,10 +16,10 @@ export default function Dossier() {
   const free = v.available.filter((p) => !v.selected.includes(p.id))
   const name = (id: string) => v.available.find((p) => p.id === id)?.name ?? id
   return (
-    <Screen step={3} eyebrow="Étape IV · Dossier" title="Préparer votre dossier"
+    <Screen step={3} eyebrow="Étape 4 · Dossier" title="Préparer votre dossier"
       lede="Choisissez les programmes retenus, répondez aux questions manquantes, puis FundPilot rédige les documents Word en français.">
       {v.verified ? <p className="muted">Identité vérifiée : les dossiers peuvent être préparés et envoyés.</p> : (
-        <Alert level="warning">Pour créer votre dossier complet, confirmez d’abord votre identité (étape III). <div className="row"><button className="primary" onClick={() => go('/identite')}>Vérifier mon identité</button></div></Alert>
+        <Alert level="warning">Pour créer votre dossier complet, confirmez d’abord votre identité (étape 3). <div className="row"><button className="primary" onClick={() => go('/identite')}>Vérifier mon identité</button></div></Alert>
       )}
       {v.route && <Alert>Depuis votre objectif : <strong>{v.route}</strong>. Les programmes de cette piste sont déjà retenus ci-dessous.</Alert>}
       <h2>Programmes retenus</h2>
@@ -106,10 +106,31 @@ function DeskCard({ d, v, act, busy, open }: { d: Desk; v: DossierView; act: Act
       )}
       <div aria-live="polite">
         {running && <Progress ratio={d.build!.fraction} text={d.build!.text} />}
+        <Papers d={d} />
         {d.build?.error && <Alert level="error">{d.build.error}</Alert>}
       </div>
       {d.out && !running && <Out d={d} />}
     </Expander>
+  )
+}
+
+/** L'état de chaque document choisi. Le serveur met les documents en page l'un après l'autre entre 60 % et 95 % de la construction (dossier/agent.py). */
+function Papers({ d }: { d: Desk }) {
+  const docs = d.documents.filter((x) => x.chosen)
+  if (!docs.length) return null
+  const b = d.build?.running ? d.build : null
+  const built = !b && d.out?.total === docs.length
+  const done = built ? docs.length : b && b.fraction >= 0.6 ? Math.min(docs.length, Math.round(((b.fraction - 0.6) / 0.35) * docs.length)) : 0
+  const state = (i: number) => (i < done ? 'ready' : b && i === done ? 'now' : 'wait')
+  const word = { ready: ['✓', built && d.out!.ready < d.out!.total ? 'Construit' : 'Prêt'], now: ['…', 'En cours'], wait: ['–', 'En attente'] }
+  return (
+    <div className="papers">
+      <div className={`slot${b ? ' on' : ''}`} aria-hidden="true"><div className="sheets"><i /><i /><i /></div></div>
+      <div>
+        <p><strong>{done} sur {docs.length}</strong></p>
+        <ul>{docs.map((x, i) => <li key={x.id} className={state(i)}><span aria-hidden="true">{word[state(i)][0]}</span><span>{x.label}</span><span>{word[state(i)][1]}</span></li>)}</ul>
+      </div>
+    </div>
   )
 }
 

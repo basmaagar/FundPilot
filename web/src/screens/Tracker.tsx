@@ -8,6 +8,25 @@ type Act = (fn: () => Promise<TrackerView>) => Promise<boolean>
 const fr = (iso: string | null) => (iso ? iso.split('-').reverse().join('/') : '')
 const today = () => new Date().toLocaleDateString('sv') // AAAA-MM-JJ, heure locale
 
+// les six statuts de services/tracker.py, dans l'ordre
+const LINE = [['draft', 'Brouillon'], ['dossier_ready', 'Dossier prêt'], ['sent', 'Envoyé'], ['receipt_received', 'Récépissé reçu'], ['waiting', 'En attente de réponse'], ['answered', 'Réponse reçue']]
+
+/** La ligne de progression : le statut en cours y porte le badge, il n'est donc écrit qu'une fois. */
+function Line({ a }: { a: Application }) {
+  const at = LINE.findIndex(([k]) => k === a.status)
+  return (
+    <ol className="line" aria-label="Progression de la demande">
+      {LINE.map(([k, label], i) => (
+        <li key={k} className={i < at ? 'done' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}>
+          <i aria-hidden="true">{i < at ? '✓' : i + 1}</i>
+          {i === at ? <span className={`badge ${a.outcome === 'accepted' ? 'eligible' : a.outcome === 'refused' ? 'ineligible' : ''}`}>{a.status_label}{a.outcome_label && ` : ${a.outcome_label.toLowerCase()}`}</span>
+            : <span className="word">{label}{i < at && <span className="sr"> (fait)</span>}</span>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export default function Tracker() {
   const { view: v, error, busy, act, reload } = useView<TrackerView>('/tracker')
   const go = useNavigate()
@@ -41,10 +60,8 @@ function Item({ a, v, act, busy }: { a: Application; v: TrackerView; act: Act; b
   return (
     <section className="card" aria-label={a.name}>
       <h3>{a.name}</h3>
-      <p>
-        <span className={`badge ${a.outcome === 'accepted' ? 'eligible' : a.outcome === 'refused' ? 'ineligible' : ''}`}>{a.status_label}{a.outcome_label && ` : ${a.outcome_label.toLowerCase()}`}</span>
-        {a.overdue && <span className="badge ineligible">Attente trop longue</span>}
-      </p>
+      <Line a={a} />
+      {a.overdue && <p><span className="badge ineligible"><span aria-hidden="true">!</span> <span>Attente trop longue</span></span></p>}
       <p><strong>Prochaine action :</strong> {a.next_action}</p>
       <p className="muted">
         Créée le {fr(a.created)}{a.sent_date && ` · Envoyée le ${fr(a.sent_date)}`}{a.receipt_number && ` · Récépissé ${a.receipt_number}`}

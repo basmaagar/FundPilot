@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { call, post, useView } from '../api'
 import type { CompareView, HelpView } from '../types'
-import { Alert, Expander, Md, ProgramCard, Text } from '../ui'
+import { Alert, Expander, Filters, Md, ProgramCard, Text, type Shown } from '../ui'
 
 /** Panneaux d'aide, sous le dossier et sous l'envoi. `version` change quand le profil change : la comparaison est alors relue. */
 export default function Help({ version }: { version: string }) {
   const { view: v, error, busy, act, run } = useView<HelpView>('/help')
+  const [shown, setShown] = useState<Shown>('all')
   const [q, setQ] = useState('')
   const [cmp, setCmp] = useState<{ version: string; data: CompareView } | null>(null)
   const go = useNavigate()
@@ -26,8 +27,8 @@ export default function Help({ version }: { version: string }) {
         {!cmp ? <p className="muted" role="status">Comparaison…</p> : (
           <>
             {cmp.version !== version && <p><button disabled={busy} onClick={compare}>Actualiser avec le profil actuel</button></p>}
-            <div className="metrics"><div><b>{cmp.data.counts.eligible}</b>Éligibles</div><div><b>{cmp.data.counts.unknown}</b>À confirmer</div><div><b>{cmp.data.counts.ineligible}</b>Non éligibles</div></div>
-            {cmp.data.programmes.map((c) => <ProgramCard key={c.id} card={c} />)}
+            <Filters counts={cmp.data.counts} value={shown} onChange={setShown} />
+            {cmp.data.programmes.filter((c) => shown === 'all' || c.verdict === shown).map((c) => <ProgramCard key={c.id} card={c} />)}
             <p className="muted">Indications issues d’un vérificateur de règles et d’une base aux sources datées, pas une décision officielle.</p>
           </>
         )}

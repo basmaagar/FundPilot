@@ -1,33 +1,52 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import programmes, { type Programme } from 'virtual:programmes'
 import { post, toNumber, useView } from '../api'
 import type { GoalResult, GoalView, Mail, Question } from '../types'
-import { Alert, Check, Checks, Expander, Loading, Md, Screen, Select, Tabs, Text } from '../ui'
+import { Alert, Check, Checks, Expander, Filters, Loading, Md, Profile, Screen, Select, Tabs, Text, Verdict, type Shown } from '../ui'
 
 type L = (fr: string, en: string) => string
 type Send = (action: string, data?: Record<string, unknown>) => Promise<boolean>
+interface Answer { key: string; label: string; value: string; lang: 'fr' | 'en' }
 interface Part { v: GoalView; L: L; send: Send; busy: boolean }
 
 export default function Goal() {
   const { view: v, error, busy, act, run, reload } = useView<GoalView>('/goal')
   const go = useNavigate()
+  const [told, setTold] = useState<Answer[]>([]) // ce qui a été répondu depuis l'ouverture de la page, pour le panneau de profil
   if (!v) return <Loading error={error} retry={reload} />
   const L: L = (fr, en) => (v.lang === 'fr' ? fr : en)
-  const send: Send = (action, data) => act(() => post('/goal', { action, ...data }))
+  const here = v.stage === 'ask' ? v.question?.field ?? '' : v.stage
+  // revenir à une question retire sa réponse et les suivantes
+  const before = (list: Answer[], key: string) => { const i = list.findIndex((a) => a.key === key); return i < 0 ? list : list.slice(0, i) }
+  const known = before(told, here)
+  const send: Send = async (action, data) => {
+    const said = describe(v, L, action, data)
+    const ok = await act(() => post('/goal', { action, ...data }))
+    if (ok && said) setTold([...known, { key: here, lang: v.lang, ...said }])
+    if (ok && action === 'restart') setTold([])
+    return ok
+  }
+  const rows = [
+    ...(v.goal_label && v.stage !== 'goal' ? [{ label: L('Objectif', 'Goal'), value: v.goal_label }] : []),
+    ...(v.to_finance && v.stage !== 'goal' ? [{ label: L('À financer', 'To finance'), value: v.to_finance }] : []),
+    ...known,
+  ]
   const part = { v, L, send, busy }
   const result = v.stage === 'result'
   const next = async () => { if (await run(() => post('/goal', { action: 'continue' }))) go('/identite') }
 
   return (
-    <Screen narrow={!result} en={v.lang === 'en'} step={result ? 1 : 0}
-      eyebrow={result ? L('Étape II · Piste', 'Step II · Route') : L(`Étape I · Votre objectif · ${v.step + 1} sur 5`, `Step I · Your goal · ${v.step + 1} of 5`)}
+    <Screen en={v.lang === 'en'} step={result ? 1 : 0}
+      eyebrow={result ? L('Étape 2 · Piste', 'Step 2 · Route') : L(`Étape 1 · Votre objectif · ${v.step + 1} sur 5`, `Step 1 · Your goal · ${v.step + 1} of 5`)}
       title={result ? L('Vos pistes de financement', 'Your funding routes') : L('Votre projet de financement', 'Your funding project')}
       lede={result ? L('Classées selon ce qui compte pour vous. Chaque chiffre est un plafond issu d’une source datée, jamais une promesse.', 'Ordered by what matters to you. Every figure is a ceiling from a dated source, never a promise.')
         : v.stage === 'goal' ? L('Quelques questions, une à la fois. Nous écartons ce qui ne vous concerne pas, et vous gardez la main à chaque étape.', 'A few questions, one at a time. We rule out what does not apply to you, and you stay in control at every step.') : undefined}>
       <div className="lang" role="group" aria-label="Langue / Language">
         {(['fr', 'en'] as const).map((l) => <button key={l} aria-pressed={v.lang === l} onClick={() => send('lang', { value: l })}>{l.toUpperCase()}</button>)}
       </div>
-      {v.goal_label && v.stage !== 'goal' && <p className="muted">{L('Objectif : ', 'Goal: ')}{v.goal_label}{v.to_finance && ` - ${v.to_finance} ${L('à financer', 'to finance')}`}</p>}
+      {result && v.goal_label && <p className="muted">{L('Objectif : ', 'Goal: ')}{v.goal_label}{v.to_finance && ` - ${v.to_finance} ${L('à financer', 'to finance')}`}</p>}
+      <div className={result ? '' : 'with-arch'}><div>
       {error && <Alert level="error">{error}</Alert>}
       {v.stage === 'goal' && <Choices {...part} title={L('À quoi sert l’argent ?', 'What is the money for?')} action="choose" two />}
       {v.stage === 'status' && <Choices {...part} title={L('Où en êtes-vous aujourd’hui ?', 'Where are you today?')} action="status" />}
@@ -41,8 +60,25 @@ export default function Goal() {
         {v.stage === 'ask' && <button disabled={busy} onClick={() => send('results')}>{L('Voir mes pistes maintenant', 'Show my routes now')}</button>}
         {result && <button disabled={busy} onClick={() => send('restart')}>{L('Recommencer', 'Start again')}</button>}
       </div>
+      </div>
+      {!result && <Profile title={L('Votre profil', 'Your profile')} rows={rows} empty={L('Vos réponses s’affichent ici au fur et à mesure.', 'Your answers appear here as you go.')} />}
+      </div>
     </Screen>
   )
+}
+
+/** La réponse qui vient d'être donnée, en mots. Rien pour les actions qui ne sont pas des réponses. */
+function describe(v: GoalView, L: L, action: string, data?: Record<string, unknown>): { label: string; value: string } | null {
+  const word = (options: { value: string; label: string }[] | undefined, x: unknown) => options?.find((o) => o.value === x)?.label ?? String(x)
+  if (action === 'status') return { label: L('Situation', 'Situation'), value: word(v.options, data!.value) }
+  if (action === 'criterion') return { label: L('Ce qui compte le plus', 'What matters most'), value: word(v.options, data!.value) }
+  const q = v.question
+  if (action !== 'answer' || !q) return null
+  const x = data!.value
+  const value = data!.skip ? (q.kind === 'multi' ? L('Aucune de ces situations', 'None of these') : L('Je ne sais pas', 'Not sure'))
+    : typeof x === 'boolean' ? (x ? L('Oui', 'Yes') : L('Non', 'No')) : Array.isArray(x) ? x.map((o) => word(q.options, o)).join(', ')
+      : typeof x === 'number' ? x.toLocaleString(v.lang) + (q.unit === 'money' ? ' MAD' : q.unit === 'percent' ? ' %' : '') : word(q.options, x)
+  return { label: q.text, value }
 }
 
 function Choices({ v, send, busy, title, action, note, two }: Part & { title: string; action: string; note?: string; two?: boolean }) {
@@ -132,6 +168,11 @@ function LeftOut({ L, items }: { L: L; items: { name: string; reason: string }[]
 function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => void }) {
   const crit = r.sort.find((s) => s.value === r.crit)!.label.toLowerCase()
   const d = r.detail
+  const en = L('fr', 'en') === 'en'
+  const [shown, setShown] = useState<Shown>('all')
+  const detail = useRef<HTMLHeadingElement>(null)
+  const counts = { eligible: r.routes.filter((x) => x.eligible).length, unknown: r.routes.filter((x) => !x.eligible).length, ineligible: r.excluded.length }
+  const open = async (i: number) => { if (await send('pick', { value: i })) detail.current?.focus() }
   const list = (xs: string[]) => <ul>{xs.map((x) => <li key={x}><Md text={x} /></li>)}</ul>
   return (
     <>
@@ -139,9 +180,9 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
         <legend>{L('Trier par', 'Sorted by')}</legend>
         {r.sort.map((s) => <label key={s.value} className="check"><input type="radio" name="tri" checked={r.crit === s.value} onChange={() => send('sort', { value: s.value })} />{s.label}</label>)}
       </fieldset>
-      {!r.lead && <Alert level="error">{L('Aucun programme de la base ne correspond à cet objectif et à vos réponses. Les raisons sont en bas de page.', 'No programme in the knowledge base fits this goal and your answers. The reasons are at the bottom of the page.')}</Alert>}
+      {!r.lead && <Alert level="error">{L('Aucun programme de la base ne correspond à cet objectif et à vos réponses. Les raisons sont sur les cartes ci-dessous.', 'No programme in the knowledge base fits this goal and your answers. The reasons are on the cards below.')}</Alert>}
       {r.lead && (
-        <section className="card lead">
+        <section className="card lead zellige">
           <p><strong>{r.lead.eligible ? L('Meilleure piste pour vous', 'Best fit for you') : L('Meilleure piste possible, une fois les points ouverts confirmés', 'Best possible fit, once the open points are confirmed')} ({crit})</strong></p>
           <h3>{r.lead.name}</h3>
           <p>{r.lead.amount ? <>{L('Jusqu’à ', 'Up to ')}<strong>{r.lead.amount}</strong>{L(`, soit ${r.lead.share} % des ${r.lead.need} dont vous avez besoin`, `, covering ${r.lead.share}% of the ${r.lead.need} you need`)}</>
@@ -149,22 +190,39 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
           {list(r.lead.reasons)}
         </section>
       )}
+      <h2>{L('Toutes les pistes', 'All routes')}</h2>
+      <Filters counts={counts} value={shown} onChange={setShown} en={en} />
+      <ul className="routes">
+        {r.routes.map((x, i) => {
+          const status = x.eligible ? 'eligible' : 'unknown'
+          return (shown === 'all' || shown === status) && (
+            <li key={x.name} className={`tone ${status}${i === r.pick ? ' on' : ''}`}>
+              <p><Verdict value={status} en={en} /></p>
+              <h3>{x.name}</h3>
+              <dl>
+                <div><dt>{L('Peut apporter', 'Can bring')}</dt><dd>{x.amount}</dd></div>
+                <div><dt>{L('Coût', 'Cost')}</dt><dd>{x.cost}</dd></div>
+                <div><dt>Documents</dt><dd>{x.docs}</dd></div>
+                {x.days !== null && <div><dt>{L('Délai', 'Speed')}</dt><dd>{L(`~${x.days} jours`, `~${x.days} days`)}</dd></div>}
+              </dl>
+              <Cite name={x.name} L={L} />
+              <button aria-pressed={i === r.pick} disabled={busy} onClick={() => open(i)}>{i === r.pick ? L('Piste ouverte', 'Route open') : L('Ouvrir cette piste', 'Open this route')}<span className="sr"> : {x.name}</span></button>
+            </li>
+          )
+        })}
+        {(shown === 'all' || shown === 'ineligible') && r.excluded.map((x) => (
+          <li key={x.name} className="tone ineligible">
+            <p><Verdict value="ineligible" en={en} /></p>
+            <h3>{x.name}</h3>
+            <p><Md text={x.reason} /></p>
+            <Cite name={x.name} L={L} />
+          </li>
+        ))}
+      </ul>
+      {shown !== 'all' && !counts[shown] && <p className="muted">{L('Aucune piste avec ce statut.', 'No route with this status.')}</p>}
       {d && (
         <>
-          <h2>{L('Toutes les pistes', 'All routes')}</h2>
-          <div className="scroll">
-            <table>
-              <thead><tr><th>#</th><th>{L('Piste', 'Route')}</th><th className="num">{L('Peut apporter (MAD)', 'Can bring (MAD)')}</th><th>{L('Coût', 'Cost')}</th><th className="num">Documents</th><th>{L('Délai', 'Speed')}</th><th>{L('Statut', 'Status')}</th></tr></thead>
-              <tbody>
-                {r.routes.map((x, i) => (
-                  <tr key={x.name} className={i === r.pick ? 'on' : ''}>
-                    <td>{i + 1}</td><td>{x.name}</td><td className="num">{x.amount.replace(' MAD', '')}</td><td>{x.cost}</td><td className="num">{x.docs}</td>
-                    <td>{x.days === null ? L('non publié', 'not published') : L(`~${x.days} jours`, `~${x.days} days`)}</td><td>{x.eligible ? L('Vous remplissez les règles', 'You meet the rules') : L('À confirmer', 'Need more info')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <h2 ref={detail} tabIndex={-1}>{L('Piste ouverte : ', 'Open route: ')}{d.name}</h2>
           <Select label={L('Ouvrir une piste', 'Open a route')} value={String(r.pick)} options={r.routes.map((x, i) => ({ value: String(i), label: x.name }))} onChange={(x) => send('pick', { value: Number(x) })} />
           <Tabs label={d.name} tabs={[
             { name: L('Pourquoi', 'Why'), body: <>{list(d.reasons)}<p className="muted">{L('Coût : ', 'Cost: ')}{d.cost}</p><p className="muted">{L('Délai : ', 'Time: ')}{d.time}</p></> },
@@ -178,11 +236,18 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
           <button className="primary" disabled={busy} onClick={next}>{L('Continuer : vérifier mon identité', 'Continue: verify my identity')}</button>
         </>
       )}
-      <div style={{ marginTop: '1.6rem' }}>{r.excluded.length > 0 && <LeftOut L={L} items={r.excluded} />}</div>
       <p className="muted">{L(`Les chiffres viennent de la base de connaissances datée de FundPilot et sont des plafonds (« jusqu’à »), pas des offres. Les programmes ne sont combinés que là où une source le permet ; pour tout autre couple, demandez à l’organisme avant de compter sur les deux. Dernière vérification des délais et cumuls : ${r.checked_on}.`,
         `Figures come from FundPilot's dated knowledge base and are ceilings ('up to'), not offers. Programmes are combined only where a source says they can be; for any other pair, ask the operator before counting on both. Processing times and combinations last checked: ${r.checked_on}.`)}</p>
     </>
   )
+}
+
+/** Une piste seule ou combinée (« A + B ») : la première source de chaque programme, tirée de la base. */
+function Cite({ name, L }: { name: string; L: L }) {
+  const find = (n: string) => programmes.find((p) => p.name === n || p.name_en === n)
+  const whole = find(name)
+  const found = whole ? [whole] : name.split(' + ').map(find).filter((p): p is Programme => !!p)
+  return <p className="cite">Source : {found.length ? found.map((p, i) => <span key={p.id}>{i > 0 && ' · '}<a href={p.source.url} target="_blank" rel="noreferrer">{p.source.title}</a>, {p.source.date}</span>) : L('non trouvée dans la base', 'not found in the knowledge base')}</p>
 }
 
 function MailBox({ mail, L, send, busy }: { mail: Mail; L: L; send: Send; busy: boolean }) {

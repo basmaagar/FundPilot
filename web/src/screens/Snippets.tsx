@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { call, post } from '../api'
 import type { DossierView, Snippet } from '../types'
-import { Alert, Expander, Text } from '../ui'
+import { Alert, Expander, Switch, Text } from '../ui'
 
 /** Textes validés une fois, repris dans les autres dossiers. Rien n'est gardé sans un clic. */
 export default function Snippets({ items, act, busy }: { items: Snippet[]; act: (fn: () => Promise<DossierView>) => Promise<boolean>; busy: boolean }) {
@@ -18,7 +18,7 @@ export default function Snippets({ items, act, busy }: { items: Snippet[]; act: 
   const remove = (path: string) => act(async () => { await call(path, { method: 'DELETE' }); setAsk(null); return call<DossierView>('/dossier') })
   return (
     <Expander title="Textes réutilisables">
-      <p className="muted">Validez un texte une fois : il sera proposé dans vos autres dossiers, où vous pourrez encore le modifier. Rien n’est gardé sans votre clic. Les textes enregistrés restent dans un fichier de cet ordinateur.</p>
+      <p className="muted">Validez un texte une fois : il sera proposé dans vos autres dossiers, où vous pourrez encore le modifier. Rien n’est gardé sans votre clic. Les textes enregistrés restent dans un fichier de cet ordinateur ; désactiver « Réutiliser » efface le texte enregistré.</p>
       {items.map((s) => (
         <section key={s.kind} aria-label={s.label}>
           <Text label={s.label} rows={3} value={value(s)} help={s.saved_on ? `Enregistré le ${s.saved_on.split('-').reverse().join('/')}` : 'Pas encore enregistré'}
@@ -30,7 +30,8 @@ export default function Snippets({ items, act, busy }: { items: Snippet[]; act: 
           ) : (
             <div className="row">
               <button disabled={busy || !value(s).trim() || value(s) === s.text} aria-label={`Enregistrer pour réutiliser : ${s.label}`} onClick={() => save(s, false)}>Enregistrer pour réutiliser</button>
-              {s.text && <button className="link" disabled={busy} aria-label={`Supprimer le texte : ${s.label}`} onClick={() => { forget(s.kind); void remove(`/snippets/${s.kind}`) }}>Supprimer</button>}
+              <Switch on={!!s.text} label={`Réutiliser : ${s.label}`} disabled={busy || (!s.text && !value(s).trim())}
+                onChange={(on) => { if (on) void save(s, false); else { setTyped((old) => ({ ...old, [s.kind]: value(s) })); void remove(`/snippets/${s.kind}`) } }}>Réutiliser</Switch>
             </div>
           )}
         </section>

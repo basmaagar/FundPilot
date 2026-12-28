@@ -50,9 +50,9 @@ export function Loading({ error, retry }: { error: string; retry: () => void }) 
   return <main id="contenu" aria-busy="true"><p className="loading" role="status">Chargement…</p></main>
 }
 
-export function Expander({ title, open, children, onOpen }: { title: ReactNode; open?: boolean; children: ReactNode; onOpen?: () => void }) {
+export function Expander({ title, open, children, onOpen, tone }: { title: ReactNode; open?: boolean; children: ReactNode; onOpen?: () => void; tone?: string }) {
   return (
-    <details open={open} onToggle={(e) => { if (e.currentTarget.open) onOpen?.() }}>
+    <details className={tone && `tone ${tone}`} open={open} onToggle={(e) => { if (e.currentTarget.open) onOpen?.() }}>
       <summary>{title}</summary>
       <div className="inside">{children}</div>
     </details>
@@ -247,6 +247,31 @@ export function Verdict({ value, en }: { value: keyof typeof STATUS; en?: boolea
   return <span className={`badge ${value}`}><span aria-hidden="true">{ICON[value]}</span> {STATUS[value][en ? 1 : 0]}</span>
 }
 
+export type Shown = 'all' | keyof typeof STATUS
+
+/** Filtre par statut. Le compte de chaque statut est écrit sur son bouton. */
+export function Filters({ counts, value, onChange, en }: { counts: Record<keyof typeof STATUS, number>; value: Shown; onChange: (v: Shown) => void; en?: boolean }) {
+  const total = counts.eligible + counts.unknown + counts.ineligible
+  return (
+    <div className="filters" role="group" aria-label={en ? 'Filter by status' : 'Filtrer par statut'}>
+      <button type="button" aria-pressed={value === 'all'} onClick={() => onChange('all')}>{en ? 'All' : 'Tout'} ({total})</button>
+      {(['eligible', 'unknown', 'ineligible'] as const).map((s) => <button key={s} type="button" aria-pressed={value === s} onClick={() => onChange(s)}><span aria-hidden="true">{ICON[s]}</span> {STATUS[s][en ? 1 : 0]} ({counts[s]})</button>)}
+    </div>
+  )
+}
+
+/** Panneau en arche : le profil qui se construit, réponse après réponse. */
+export function Profile({ title, rows, empty, children }: { title: string; rows: { label: string; value: string; lang?: string }[]; empty: string; children?: ReactNode }) {
+  return (
+    <aside className="arch profile" aria-label={title}>
+      <Khatam />
+      <h2>{title}</h2>
+      {rows.length ? <dl>{rows.map((r) => <div key={r.label} lang={r.lang}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl> : <p className="muted">{empty}</p>}
+      {children}
+    </aside>
+  )
+}
+
 /** Interrupteur : le mot « Oui » ou « Non » suit la position. */
 export function Switch({ on, onChange, disabled, label, children }: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string; children: ReactNode }) {
   return <button type="button" role="switch" className="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}><i aria-hidden="true" /><span>{children} : {on ? 'oui' : 'non'}</span></button>
@@ -264,7 +289,7 @@ function Rules({ title, items }: { title: string; items: Rule[] }) {
 
 export function ProgramCard({ card, open }: { card: Card; open?: boolean }) {
   return (
-    <Expander open={open} title={<><Verdict value={card.verdict} /> {card.name} <small>· {card.verification.label}</small></>}>
+    <Expander open={open} title={<><Verdict value={card.verdict} /> {card.name} <small>· {card.verification.label}</small>{card.sources[0] && <small className="cite">Source : {card.sources[0].title}, {card.sources[0].date}</small>}</>} tone={card.verdict}>
       <p>{card.summary}</p>
       {card.verification.official ? <p className="muted">{card.verification.notes}</p> : <Alert level="warning">{card.verification.notes}</Alert>}
       <ul>{card.terms.map((t) => <li key={t}><Md text={t} /></li>)}</ul>

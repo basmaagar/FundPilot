@@ -12,7 +12,7 @@ export default function Send() {
   const go = useNavigate()
   if (!v) return <Loading error={error} retry={reload} />
   return (
-    <Screen step={4} eyebrow="Étape V · Envoi" title="Envoyer votre dossier"
+    <Screen step={4} eyebrow="Étape 5 · Envoi" title="Envoyer votre dossier"
       lede="L’agent remplit le formulaire du portail avec votre identité vérifiée et vos documents. Rien n’est transmis avant votre approbation.">
       {error && <Alert level="error">{error}</Alert>}
       {!v.counters.length && <Alert>Aucun dossier n’est encore construit. Revenez à l’étape Dossier.</Alert>}
@@ -71,7 +71,7 @@ function Preflight({ c, form, act, busy }: { c: Counter; form: NonNullable<Count
   const miss = c.pieces.missing_required
   return (
     <form onSubmit={(e) => { e.preventDefault(); void act(() => post(`/portal/${c.id}/launch`, { url, to, answers: Object.fromEntries(form.questions.map((q) => [q.key, answers[q.key] ?? start(q)])), consent })) }}>
-      <p className="muted">Une fenêtre de navigateur s’ouvre sur cet ordinateur et l’agent remplit le formulaire du portail avec votre identité vérifiée, vos réponses et ces documents. Tout ce qu’il pourrait vous demander est demandé ici, avant le départ : en route il ne pose aucune question. Rien n’est envoyé avant votre approbation. Utilisez uniquement le portail de démonstration avec des données de test.</p>
+      <p className="muted">Une fenêtre de navigateur s’ouvre sur cet ordinateur et l’agent remplit le formulaire du portail avec votre identité vérifiée, vos réponses et ces documents. Tout ce qu’il pourrait vous demander est demandé ici, avant le départ. Rien n’est envoyé avant votre approbation. Utilisez uniquement le portail de démonstration avec des données de test.</p>
       <Text label="Adresse du portail" value={url} onChange={setUrl} />
       <Text label="Envoyer un e-mail de confirmation à (facultatif)" value={to} disabled={!form.mail_ok} onChange={setTo}
         help="Envoyé via n8n et Gmail une fois le récépissé du portail lu et conforme à vos données. Il contient la référence, les noms des documents et un numéro de CIN masqué." />
@@ -96,14 +96,14 @@ function RunView({ c, run, act, busy }: { c: Counter; run: Run; act: Act; busy: 
   const r = run.result
   return (
     <>
-      {run.policy && <p className="muted">Agent : {run.policy === 'gemini' ? 'Gemini (appels d’outils, s’adapte aux formulaires inconnus)' : 'règles et appariement des champs (sans modèle)'}. Il ne vous pose aucune question en route.</p>}
+      {run.policy && <p className="muted">Agent : {run.policy === 'gemini' ? 'Gemini (appels d’outils, s’adapte aux formulaires inconnus)' : 'règles et appariement des champs (sans modèle)'}. Tout ce qu’il pouvait vous demander l’a été avant le départ.</p>}
       {run.fallback && <Alert level="warning">Le modèle n’est plus disponible (quota ou réseau) : l’agent continue avec les règles, sans vous redemander quoi que ce soit.</Alert>}
       {run.running && !run.count && <p role="status" className="muted">L’agent ouvre le portail…</p>}
       {run.count > 0 && (
         <Expander key={String(run.running)} open={run.running} title={`Ce que fait l’agent : ${run.count} appel(s) d’outil${run.running ? ' (en cours)' : ''}`}>
           <ol className="log" reversed>
             {[...run.steps].reverse().map((s) => (
-              <li key={s.i} className={s.ok ? '' : 'bad'}>{s.i}. <span aria-hidden="true">{s.ok ? '✓' : '⚠'}</span><span className="sr">{s.ok ? 'réussi' : 'à reprendre'}</span> <code>{s.tool}</code>
+              <li key={s.i} className={s.ok ? '' : 'bad'}>{s.i}. <span className="tick" aria-hidden="true">{s.ok ? '✓' : '!'}</span><span className="sr">{s.ok ? 'réussi' : 'à reprendre'}</span> <code>{s.tool}</code>
                 {s.label && ` · ${s.label}`}{s.source && ` · ← ${s.source}`}{s.file && ` · ${s.file}`}{s.error && ` — ${s.error}`}</li>
             ))}
           </ol>
@@ -123,6 +123,14 @@ function RunView({ c, run, act, busy }: { c: Counter; run: Run; act: Act; busy: 
       )}
       {r?.status === 'submitted' && (
         <>
+          <div className="slip nuit">
+            <div className="receipt">
+              <p className="eyebrow">Reçu</p>
+              <h3>{c.name}</h3>
+              <dl><div><dt>Référence</dt><dd>{r.reference}</dd></div><div><dt>Contrôle</dt><dd>{r.verified ? '✓ conforme' : '! à contrôler'}</dd></div></dl>
+              <span className="stamp">Déposé</span>
+            </div>
+          </div>
           <Alert level="success">Soumis. Référence du récépissé : <strong>{r.reference}</strong>{r.verified && ' (vérifiée par rapport à vos données)'}</Alert>
           {r.problems?.map((p) => <Alert key={p} level="error">{p}</Alert>)}
           {r.mail && <Alert level={r.mail.level}>{r.mail.text}</Alert>}

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { post, useView } from '../api'
-import type { ProgrammeView, Value } from '../types'
-import { Alert, Loading, Md, ProfileFields, ProgramCard, Progress, Screen, Select, Verdict } from '../ui'
+import type { Field, ProgrammeView, Value } from '../types'
+import { Alert, Loading, Md, Profile, ProfileFields, ProgramCard, Progress, Screen, Select, Verdict } from '../ui'
 
 export default function Programme() {
   const { view: v, error, act, run, reload } = useView<ProgrammeView>('/programme')
@@ -28,9 +28,16 @@ export default function Programme() {
   const pick = async (id: string) => { await flush(); await act(() => post('/programme', { pick: id })) }
   const next = async () => { if (await flush() && await run(() => post('/programme/continue'))) go('/identite') }
 
+  const show = (f: Field) => {
+    const word = (x: unknown) => f.options.find((o) => o.value === x)?.label ?? String(x)
+    return Array.isArray(f.value) ? f.value.map(word).join(', ') : typeof f.value === 'boolean' ? (f.value ? 'Oui' : 'Non') : typeof f.value === 'number' ? String(f.value).replace('.', ',') : f.value === null ? '' : word(f.value)
+  }
+  const rows = v.groups.flatMap((g) => g.fields).map((f) => ({ label: f.label, value: show(f) })).filter((r) => r.value)
+
   return (
-    <Screen step={0} eyebrow="Étape I · Votre programme" title="Quel programme visez-vous ?"
+    <Screen step={0} eyebrow="Étape 1 · Votre programme" title="Quel programme visez-vous ?"
       lede="Choisissez-le dans la liste. Quelques questions, uniquement celles que ses règles exigent, disent si vous y avez droit.">
+      <div className="with-arch"><div>
       <Select label="Programme" value={v.pick} options={v.programmes.map((p) => ({ value: p.id, label: p.name }))} onChange={pick} />
       <section className="card">
         <p><strong>{v.intro.name}</strong></p>
@@ -47,6 +54,11 @@ export default function Programme() {
         </>
       ) : <p className="muted">Aucune autre information n’est nécessaire pour évaluer ce programme.</p>}
       {error && <Alert level="error">{error}</Alert>}
+      </div>
+      <Profile title="Votre profil" rows={rows} empty="Vos réponses s’affichent ici au fur et à mesure.">
+        <p className="muted">{v.done} réponse(s) sur {v.total}</p>
+      </Profile>
+      </div>
       <div aria-live="polite">
         <h2>Verdict : <Verdict value={v.verdict} /></h2>
       </div>
