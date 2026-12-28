@@ -1,0 +1,27 @@
+/* Identité « Médina » : couleurs, polices et formes. Seul fichier où une couleur est écrite en dur.
+   Contrastes (WCAG AA) : encre sur crème 15,2 ; majorelle-texte sur crème 7,2 ; blanc sur majorelle 6,4. Jamais moins de 4,5 pour du texte courant.
+   Polices libres, déjà dans static/fonts : aucun appel externe. */
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-display: swap; src: url(../../../static/fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 600; font-display: swap; src: url(../../../static/fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-style: italic; font-display: swap; src: url(../../../static/fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 400; font-display: swap; src: url(../../../static/fonts/hanken-grotesk-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 500; font-display: swap; src: url(../../../static/fonts/hanken-grotesk-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 600; font-display: swap; src: url(../../../static/fonts/hanken-grotesk-latin-600-normal.woff2) format('woff2'); }
+
+:root {
+  /* fonds */
+  --creme: #F5EFE4; --papier: #FFFBF4; --sable: #EFE5D3; --lavande: #E4DEFA;
+  /* textes */
+  --encre: #1F1530; --texte: #45394F; --texte-2: #5E5470;
+  /* accents */
+  --majorelle: #5B45D6; --majorelle-texte: #4A35BF; --rose: #E9A48F; --rose-clair: #F8DFD7; --safran: #F2B53A; --safran-clair: #FBE7BD;
+  --menthe: #CDE8D8; --menthe-texte: #26704C; --blanc: #FFFFFF;
+  /* lignes ; --trait-champ borde les champs (3:1 au moins sur papier) */
+  --ligne: #DCCFBA; --ligne-2: #E6DCCB; --trait-champ: #857A92;
+  /* panneau sombre */
+  --nuit: #2E2342; --nuit-ligne: #3B2E50; --nuit-texte: #DDD5E6; --nuit-texte-2: #BDB2C9;
+  /* polices et formes */
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; --sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --pilule: 999px; --arche: 215px 215px 0 0;
+  --zellige: repeating-conic-gradient(from 45deg, var(--majorelle) 0 25%, transparent 0 50%) 0 0 / 28px 28px;
+}
