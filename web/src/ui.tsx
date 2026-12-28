@@ -247,6 +247,23 @@ export function Verdict({ value, en }: { value: keyof typeof STATUS; en?: boolea
   return <span className={`badge ${value}`}><span aria-hidden="true">{ICON[value]}</span> {STATUS[value][en ? 1 : 0]}</span>
 }
 
+/** Le viseur et une carte dessinée, marquée « SPÉCIMEN » : données inventées, jamais celles de la personne. Décoratif. */
+export function Finder({ reading, found }: { reading?: boolean; found?: boolean }) {
+  return (
+    <div className={`finder${reading ? ' reading' : ''}${found ? ' found' : ''}`} aria-hidden="true">
+      <div className="specimen-card">
+        <svg viewBox="0 0 100 135"><circle cx="50" cy="50" r="22" /><path d="M7 135c0-34 19-52 43-52s43 18 43 52z" /></svg>
+        <div>
+          <b>Carte d’identité · spécimen</b>
+          {[['Nom', 'EXEMPLE'], ['Prénom', 'Prénom'], ['Né(e) le', '01.01.1990'], ['N° de carte', 'A 000000']].map(([k, x]) => <p key={k}><small>{k}</small><span>{x}</span></p>)}
+        </div>
+        <em>SPÉCIMEN</em><u />
+      </div>
+      <hr />
+    </div>
+  )
+}
+
 export type Shown = 'all' | keyof typeof STATUS
 
 /** Filtre par statut. Le compte de chaque statut est écrit sur son bouton. */

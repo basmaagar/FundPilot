@@ -4,8 +4,10 @@ import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 're
 import './styles/tokens.css'
 import './styles.css'
 import './styles/screens.css'
+import './styles/concept.css'
 import { post } from './api'
 import { Khatam, Loading } from './ui'
+import Concept from './screens/Concept'
 import Home from './screens/Home'
 import Programme from './screens/Programme'
 import Goal from './screens/Goal'
@@ -44,22 +46,30 @@ function Gate({ children }: { children: ReactNode }) {
   return ready ? children : <Loading error={error} retry={start} />
 }
 
+function Screens() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/programme" element={<Programme />} />
+      <Route path="/objectif" element={<Goal />} />
+      <Route path="/identite" element={<Identity />} />
+      <Route path="/dossier" element={<Dossier />} />
+      <Route path="/envoi" element={<Send />} />
+      <Route path="/suivi" element={<Tracker />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <TopBar />
-      <Gate>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/programme" element={<Programme />} />
-        <Route path="/objectif" element={<Goal />} />
-        <Route path="/identite" element={<Identity />} />
-        <Route path="/dossier" element={<Dossier />} />
-        <Route path="/envoi" element={<Send />} />
-        <Route path="/suivi" element={<Tracker />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* hors de Gate : ouvrir cette page dans un nouvel onglet ne doit pas effacer les photos en cours dans l'autre */}
+        <Route path="/concept" element={<Concept />} />
+        <Route path="*" element={<Gate><Screens /></Gate>} />
       </Routes>
-      </Gate>
     </BrowserRouter>
   </StrictMode>,
 )

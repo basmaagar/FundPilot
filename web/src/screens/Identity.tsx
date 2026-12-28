@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { call, post, upload, useView } from '../api'
 import type { IdentityView, Side } from '../types'
-import { Alert, Camera, Check, Expander, FilePick, Loading, Screen, Select, Tabs, Text } from '../ui'
+import { Alert, Camera, Check, Expander, FilePick, Finder, Loading, Screen, Select, Tabs, Text } from '../ui'
 
 const SIDE: Record<Side, string> = { front: 'Recto', back: 'Verso' }
 const IMAGES = '.jpg,.jpeg,.png,.webp'
@@ -146,17 +146,7 @@ function Scanner({ v, reading }: { v: IdentityView; reading: boolean }) {
   return (
     <section className="scanner nuit" aria-label="Lecture de la carte">
       <p className="scan-head"><span>Lecture de la CIN</span><span>{cardState(v, reading)}</span></p>
-      <div className={`finder${reading ? ' reading' : ''}${fields ? ' found' : ''}`} aria-hidden="true">
-        <div className="specimen-card">
-          <svg viewBox="0 0 100 135"><circle cx="50" cy="50" r="22" /><path d="M7 135c0-34 19-52 43-52s43 18 43 52z" /></svg>
-          <div>
-            <b>Carte d’identité · spécimen</b>
-            {[['Nom', 'EXEMPLE'], ['Prénom', 'Prénom'], ['Né(e) le', '01.01.1990'], ['N° de carte', 'A 000000']].map(([k, x]) => <p key={k}><small>{k}</small><span>{x}</span></p>)}
-          </div>
-          <em>SPÉCIMEN</em><u />
-        </div>
-        <hr />
-      </div>
+      <Finder reading={reading} found={!!fields} />
       <div>
         <h3>Champs reconnus · valeurs masquées</h3>
         <p role="status">{reading ? 'Lecture en cours…' : fields ? `${got} champ(s) sur ${fields.length}` : 'Les champs apparaîtront ici après la lecture, sans leur valeur.'}</p>
