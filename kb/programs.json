@@ -487,6 +487,8 @@
     "note": "The 2026 product sheets (urban and rural) were read: neither lists documents. Ask the partner bank."
    },
    "how_to_apply": "Submit the request through the partner financial institution of your choice, which prepares the file and sends it to Tamwilcom (electronic exchange).",
+   "response_delay_days": 21,
+   "response_delay_source": "r_bmci_ma_gpbm_vf_0110_pdf",
    "deadline": {
     "type": "rolling",
     "date": null,

@@ -4,6 +4,7 @@ import { call, post, upload, useView } from '../api'
 import type { Cv, Desk, DossierView, Value } from '../types'
 import { Alert, Checks, Expander, FilePick, Loading, ProfileFields, Progress, Screen, Select, Text } from '../ui'
 import Help from './Help'
+import Snippets from './Snippets'
 
 type Act = (fn: () => Promise<DossierView>) => Promise<boolean>
 
@@ -30,6 +31,7 @@ export default function Dossier() {
       <Expander title="Compléter mon profil"><Profile v={v} act={act} busy={busy} /></Expander>
       <Feedback v={v} error={error} />
       {v.desks.map((d) => <DeskCard key={d.id} d={d} v={v} act={act} busy={busy} open={v.desks.length === 1} />)}
+      {v.desks.length > 0 && <Snippets items={v.snippets} act={act} busy={busy} />}
       <div className="row end">
         <button onClick={() => go('/identite')}>Retour</button>
         <button className="primary" disabled={!v.can_send} title={v.can_send ? undefined : 'Construisez d’abord au moins un dossier.'} onClick={() => go('/envoi')}>Continuer : envoi</button>
@@ -80,6 +82,7 @@ function DeskCard({ d, v, act, busy, open }: { d: Desk; v: DossierView; act: Act
       )}
 
       {d.missing > 0 ? <Fiche d={d} act={act} busy={busy} /> : <Alert level="success">Tout ce qu’il faut pour les documents choisis est renseigné.</Alert>}
+      {d.reused.length > 0 && <p className="muted">Repris d’un texte validé : {d.reused.join(', ')}.</p>}
       {d.cv && <CvForm key={JSON.stringify({ ...d.cv, tips: 0 })} d={d} cv={d.cv} act={act} busy={busy} />}
 
       {d.balance.length > 0 && (
@@ -110,6 +113,8 @@ function DeskCard({ d, v, act, busy, open }: { d: Desk; v: DossierView; act: Act
   )
 }
 
+const REUSED = 'Repris d’un texte validé : vous pouvez encore le modifier.'
+
 function Fiche({ d, act, busy }: { d: Desk; act: Act; busy: boolean }) {
   const [typed, setTyped] = useState<Record<string, string>>({})
   const base = `/dossier/${d.id}/`
@@ -124,7 +129,7 @@ function Fiche({ d, act, busy }: { d: Desk; act: Act; busy: boolean }) {
         {d.groups.map((g) => (
           <section key={g.label}>
             <h4>{g.label}</h4>
-            {g.fields.map((f) => <Text key={f.key} label={f.question} value={value(f.key, f.suggestion)} rows={['number', 'int', 'pct'].includes(f.kind) ? undefined : 3} onChange={(x) => setTyped((old) => ({ ...old, [f.key]: x }))} />)}
+            {g.fields.map((f) => <Text key={f.key} label={f.question} help={f.reused ? REUSED : undefined} value={value(f.key, f.suggestion)} rows={['number', 'int', 'pct'].includes(f.kind) ? undefined : 3} onChange={(x) => setTyped((old) => ({ ...old, [f.key]: x }))} />)}
           </section>
         ))}
         <button className="primary" disabled={busy}>Enregistrer la fiche</button>
@@ -136,7 +141,7 @@ function Fiche({ d, act, busy }: { d: Desk; act: Act; busy: boolean }) {
 function CvForm({ d, cv, act, busy }: { d: Desk; cv: Cv; act: Act; busy: boolean }) {
   const [f, setF] = useState(cv)
   const base = `/dossier/${d.id}/`
-  const area = (k: keyof Omit<Cv, 'tips'>, label: string, rows: number, placeholder?: string, help?: string) =>
+  const area = (k: keyof Omit<Cv, 'tips' | 'reused'>, label: string, rows: number, placeholder?: string, help?: string) =>
     <Text label={label} rows={rows} value={f[k]} placeholder={placeholder} help={help} onChange={(x) => setF({ ...f, [k]: x })} />
   return (
     <div style={{ marginTop: '1rem' }}>
@@ -144,7 +149,7 @@ function CvForm({ d, cv, act, busy }: { d: Desk; cv: Cv; act: Act; busy: boolean
         <p className="muted">Sans photo ni numéro de CIN. Plus le CV est précis, plus il est convaincant : il sort en PDF mis en page et en Word. Une ligne par expérience ou par diplôme ; les champs séparés par « | ».</p>
         <button disabled={busy} onClick={() => act(() => post(base + 'cv-profile'))}>Proposer un profil à partir de mes informations</button>
         <form style={{ marginTop: '1rem' }} onSubmit={(e) => { e.preventDefault(); void act(() => post(base + 'cv', f)) }}>
-          {area('profile', 'Profil (3 à 4 lignes)', 4, undefined, 'Une proposition est tirée de vos faits : relisez-la et corrigez-la avant d’enregistrer.')}
+          {area('profile', 'Profil (3 à 4 lignes)', 4, undefined, cv.reused ? REUSED : 'Une proposition est tirée de vos faits : relisez-la et corrigez-la avant d’enregistrer.')}
           {area('experiences', 'Expériences : période | poste | organisme | missions séparées par des ;', 5, '2018-2024 | Responsable de production | Coopérative X, Salé | Pilotage d’une équipe ; Contrôle qualité')}
           {area('education', 'Formation : année | diplôme | établissement', 3, '2016 | Licence en gestion | Université Mohammed V, Rabat')}
           <div className="grid2" style={{ gap: '0 1.2rem' }}>

@@ -10,6 +10,7 @@ import Goal from './screens/Goal'
 import Identity from './screens/Identity'
 import Dossier from './screens/Dossier'
 import Send from './screens/Send'
+import Tracker from './screens/Tracker'
 
 function TopBar() {
   const sending = useLocation().pathname === '/envoi'
@@ -23,6 +24,7 @@ function TopBar() {
         <NavLink to="/objectif">Objectif</NavLink>
         <NavLink to="/identite">Identité</NavLink>
         <NavLink to="/dossier" className={({ isActive }) => (isActive || sending ? 'active' : '')}>Dossier et envoi</NavLink>
+        <NavLink to="/suivi">Suivi</NavLink>
       </nav>
     </header>
   )
@@ -52,6 +54,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/identite" element={<Identity />} />
         <Route path="/dossier" element={<Dossier />} />
         <Route path="/envoi" element={<Send />} />
+        <Route path="/suivi" element={<Tracker />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Gate>

@@ -50,17 +50,20 @@ export interface IdentityView {
 }
 
 export interface Piece { id: string; label: string; help: string; required: boolean; tag: string; file: { name: string; kb: number } | null }
-export interface Cv { profile: string; experiences: string; education: string; skills: string; languages: string; tools: string; achievements: string; tips: string[] }
+export interface Cv { profile: string; experiences: string; education: string; skills: string; languages: string; tools: string; achievements: string; tips: string[]; reused: boolean }
+export interface Snippet { kind: string; label: string; text: string; saved_on: string; current: string }
 export interface Desk {
   id: string; name: string; published: boolean; documents: { id: string; label: string; chosen: boolean }[]; missing: number
-  groups: { label: string; fields: { key: string; question: string; kind: string; suggestion: string }[] }[]; can_suggest: boolean; has_suggestions: boolean
+  groups: { label: string; fields: { key: string; question: string; kind: string; suggestion: string; reused: boolean }[] }[]; can_suggest: boolean; has_suggestions: boolean
+  /** Ce qui a été repris d’un texte validé, sans modification depuis. */
+  reused: string[]
   cv: Cv | null; balance: { key: string; label: string }[]; pieces: { items: Piece[]; provided: number; total: number; ratio: number; missing_required: number }
   build: { running: boolean; fraction: number; text: string; error: string } | null
   out: { ready: number; total: number; findings: { level: string; text: string }[]; files: string[]; pieces: number } | null
 }
 export interface DossierView {
   verified: boolean; route: string | null; llm: boolean; demo: boolean; available: { id: string; name: string }[]; selected: string[]; known: string[]
-  profile: Group[]; desks: Desk[]; can_send: boolean; message: string; errors: string[]
+  profile: Group[]; desks: Desk[]; snippets: Snippet[]; can_send: boolean; message: string; errors: string[]
 }
 
 export interface Step { i: number; tool: string; ok: boolean; label: string; file: string; source: string; error: string }
@@ -84,6 +87,11 @@ export interface Counter {
   run: Run | null; history: { at: string; reference: string; verified: boolean; documents: number; mail: string }[]
 }
 export interface PortalView { counters: Counter[]; deliveries: { status: string; programmes: string[]; domain: string; detail: string }[] }
+export interface Application {
+  programme_id: string; name: string; status: string; status_label: string; outcome: string | null; outcome_label: string; created: string; updated: string
+  sent_date: string | null; receipt_number: string | null; expected_response_date: string | null; has_delay: boolean; overdue: boolean; next_action: string; note: string; follow_up: string
+}
+export interface TrackerView { applications: Application[]; outcomes: Option[]; note_max: number }
 export interface HelpView {
   messages: { role: 'user' | 'assistant'; text: string }[]; settings: { keys: number; usable: number; search: string[]; stale: string[]; graph: string }
 }

@@ -451,13 +451,14 @@ def report_docx(rep, ctx):
     return d
 
 
-def build_all(dossier, program, identity, profile, llm=None, today=None, progress=None, pieces=None):
+def build_all(dossier, program, identity, profile, llm=None, today=None, progress=None, pieces=None, validated=()):
     """-> {'files': {name: bytes}, 'report': dict}. Never raises for missing data: gaps become 'À compléter'.
     progress(fraction, text) is called as the work advances (the page shows a bar).
-    pieces: the annex list from pieces.for_documents (label, required, provided, file): shown in the financing plan and in the report. Never blocks."""
+    pieces: the annex list from pieces.for_documents (label, required, provided, file): shown in the financing plan and in the report. Never blocks.
+    validated: fields holding a reused text the person has validated: no model call rewrites them."""
     tick = progress or (lambda f, t: None)
     tick(0.05, "Mise en forme des textes du porteur")
-    formal_texts, forigin, review = formalmod.make_formal(dossier.record, llm)
+    formal_texts, forigin, review = formalmod.make_formal(dossier.record, llm, validated)
     ctx = templates.make_context(dossier.record, program, identity, profile, today=today, formal_texts=formal_texts)
     ctx["pieces"] = list(pieces or [])
     tick(0.25, "Rédaction des sections")

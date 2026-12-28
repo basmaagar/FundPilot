@@ -14,6 +14,8 @@ import numpy as np
 for _k in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY", "FUNDPILOT_N8N_WEBHOOK_URL", "FUNDPILOT_N8N_RECEIPT_URL", "FUNDPILOT_SMTP_HOST"):
     os.environ[_k] = ""                                     # jamais de vraie clé ni de vrai n8n dans un test
 os.environ["FUNDPILOT_CV_PDF"] = "0"
+_KEPT = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+os.environ.update(FUNDPILOT_TRACKER=_KEPT.name + "/suivi.json", FUNDPILOT_SNIPPETS=_KEPT.name + "/textes.json")      # jamais le vrai suivi de data/
 
 from delivery import Delivery  # noqa: E402
 from dossier import sample  # noqa: E402

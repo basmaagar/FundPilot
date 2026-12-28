@@ -51,6 +51,10 @@ def main():
             if m["source"] not in sids: errs.append(f"{pid}.modifier: unknown source")
             for c in leaves(m["if"]): chk(c, f"{pid}.modifier")
         if not ISO.match(p.get("last_checked", "")): errs.append(f"{pid}: bad last_checked")
+        if "response_delay_days" in p:
+            d = p["response_delay_days"]
+            if type(d) is not int or d < 1: errs.append(f"{pid}: response_delay_days must be a positive whole number of days")
+            if p.get("response_delay_source") not in sids: errs.append(f"{pid}: response_delay_days needs a known response_delay_source")
         c = p["contact"]
         if c.get("email"):
             src = next((x for x in kb["sources"] if x["id"] == c.get("email_source")), None)

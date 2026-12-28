@@ -57,7 +57,8 @@ class TestJourney(unittest.TestCase):
                   mock.patch.object(identity, "read_card", return_value=read),
                   mock.patch.object(identity, "compare_face", return_value=({"match": True, "score": .61, "threshold": .36, "backend": "test"}, "")),
                   mock.patch.object(identity, "check_pose", return_value=(True, .31, .02)),
-                  mock.patch.dict(os.environ, {"FUNDPILOT_HEADLESS": "1", "FUNDPILOT_CV_PDF": "0", "FUNDPILOT_HISTORY": self.tmp.name + "/h.jsonl"})):
+                  mock.patch.dict(os.environ, {"FUNDPILOT_HEADLESS": "1", "FUNDPILOT_CV_PDF": "0", "FUNDPILOT_HISTORY": self.tmp.name + "/h.jsonl",
+                                               "FUNDPILOT_TRACKER": self.tmp.name + "/suivi.json", "FUNDPILOT_SNIPPETS": self.tmp.name + "/textes.json"})):
             p.start()
             self.addCleanup(p.stop)
         self.jpg = identity.encode(card)
@@ -223,6 +224,49 @@ class TestJourney(unittest.TestCase):
         expect(p.get_by_text("Soumis. Référence du récépissé")).to_be_visible(timeout=60000)
         expect(p.get_by_text("(vérifiée par rapport à vos données)")).to_be_visible()
         self.shot("9-recepisse")
+        p.get_by_role("link", name="Suivi").click()          # le suivi a noté l'envoi et le récépissé tout seul
+        expect(p.get_by_text("Récépissé reçu", exact=True)).to_be_visible()
+        expect(p.get_by_text(re.compile(r"Récépissé DEMO-\d{4}-[0-9A-F]{8}"))).to_be_visible()
+        self.clean()
+
+    def test_the_tracker_from_the_dossier_to_the_answer(self):
+        """Dossier construit, marqué envoyé, récépissé noté, réponse saisie ; un texte validé est repris au passage."""
+        p = self.page
+        self.to_the_dossier()
+        self.fill_the_fiche()
+        p.get_by_text("Textes réutilisables", exact=True).click()
+        self.click("Enregistrer pour réutiliser : Description du projet")
+        expect(p.get_by_text(re.compile("^Enregistré le "))).to_be_visible()
+        self.shot("t1-textes")
+        p.get_by_label("Ajouter un programme").select_option("damane_express")
+        p.get_by_text(re.compile("^Damane Express : ")).click()
+        again = p.get_by_label(dfields.BY_KEY["project_summary"]["question"], exact=True)
+        expect(again).to_have_value(sample.SAMPLE_RECORD["project_summary"])
+        expect(p.get_by_text("Repris d’un texte validé : vous pouvez encore le modifier.").first).to_be_visible()
+        self.click("Retirer Damane Express")
+        expect(again).to_have_count(0)
+        self.click("Construire le dossier")
+        self.built()
+
+        p.get_by_role("link", name="Suivi").click()
+        card = p.get_by_role("region", name=re.compile("^Damane Intelak"))
+        expect(card.get_by_text("Dossier prêt", exact=True)).to_be_visible()
+        self.shot("t2-suivi")
+        card.get_by_label("Date d’envoi").fill("2026-01-05")
+        card.get_by_role("button", name="Marquer comme envoyé").click()
+        expect(card.get_by_text("Envoyé", exact=True)).to_be_visible()
+        expect(card.get_by_text("Attente trop longue", exact=True)).to_be_visible()
+        self.shot("t3-retard")
+        card.get_by_text("Modifier", exact=True).click()
+        card.get_by_label("Numéro de récépissé").fill("REC-2026-0042")
+        card.get_by_role("button", name="Enregistrer le récépissé").click()
+        expect(card.get_by_text("Récépissé reçu", exact=True)).to_be_visible()
+        p.reload()                                           # le suivi, lui, survit à F5
+        expect(card.get_by_text(re.compile("Récépissé REC-2026-0042"))).to_be_visible()
+        card.get_by_label("Réponse de l’organisme").select_option("Acceptée")
+        expect(card.get_by_text("Réponse reçue : acceptée")).to_be_visible()
+        expect(card.get_by_text("Attente trop longue", exact=True)).to_have_count(0)
+        self.shot("t4-reponse")
         self.clean()
 
     def test_the_goal_path_on_a_small_screen_with_the_keyboard(self):

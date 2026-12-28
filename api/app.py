@@ -19,7 +19,8 @@ from starlette.exceptions import HTTPException
 from starlette.formparsers import MultiPartParser
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from services import ServiceError, aide, dossier, goal, identity, portal, programme, runtime
+from services import ServiceError, aide, dossier, goal, identity, portal, programme, runtime, snippets, tracker
+from services.local import known_identity
 
 from .sessions import TTL_S, Session, Store
 
@@ -309,6 +310,7 @@ def _state(s):
 
 def _dossier_view(s, message="", errors=()):
     A, state = _state(s)
+    tracker.follow(s.ss)
     v = dossier.view(s.ss, state, runtime.get_llm() is not None)
     for pid, out in s.ss.get("dossier_out", {}).items():        # le pack d'e-mail suit les pièces ajoutées ou retirées
         if pid in s.ss["sel_programs"]:
@@ -367,6 +369,7 @@ def _build(s, pid, gaps):
             with s.lock:
                 if s.thread == thread and ss.get("build", {}).get(pid) is job:      # la session n'a pas été effacée entre-temps
                     ss.setdefault("dossier_out", {})[pid] = out
+                    tracker.note_event(tracker.dossier_built, pid)
         except Exception as e:
             log.error("construction : %s", type(e).__name__)
             job["error"] = "La construction a échoué. Réessayez."
@@ -416,7 +419,9 @@ def _counter(s, pid):
 
 
 def _counter_view(s, pid):
-    return portal.counter_view(_counter(s, pid), runtime.get_delivery(), runtime.get_llm() is not None)
+    c = _counter(s, pid)
+    tracker.follow(s.ss)
+    return portal.counter_view(c, runtime.get_delivery(), runtime.get_llm() is not None)
 
 
 @api.get("/portal")
@@ -456,6 +461,82 @@ def portal_complete(s: S, pid: str, labels: Annotated[list[str] | None, Form()] 
     got = {lab: (f.filename or "", f.file.read()) for lab, f in zip(file_labels or [], files or [])}
     portal.complete(_counter(s, pid), dict(zip(labels or [], values or [])), got, consent)
     return _counter_view(s, pid)
+
+
+# ---------------------------------------------------------------- suivi et textes réutilisables (gardés sur cet ordinateur)
+def _download(data, name):
+    return JSONResponse(data, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@api.get("/tracker")
+def get_tracker(s: S):
+    A = runtime.get_assistant()
+    tracker.follow(s.ss, A.deliveries(s.thread) if A.started(s.thread) else ())
+    return tracker.view()
+
+
+@api.get("/tracker/export")
+def export_tracker(s: S):
+    return _download(tracker.export(), "fundpilot-suivi.json")
+
+
+@api.post("/tracker/{pid}/{action}")
+def tracker_action(s: S, pid: str, action: str, data: Data):
+    if action == "sent":
+        tracker.mark_sent(pid, data.get("date"))
+    elif action == "receipt":
+        tracker.set_receipt(pid, data.get("number"), known_identity(s.ss))
+    elif action == "answer":
+        tracker.set_answer(pid, data.get("outcome"))
+    elif action == "note":
+        tracker.set_note(pid, data.get("note"), known_identity(s.ss))
+    else:
+        raise HTTPException(404)
+    return tracker.view()
+
+
+@api.delete("/tracker/{pid}")
+def delete_application(s: S, pid: str):
+    tracker.delete(pid)
+    return tracker.view()
+
+
+@api.delete("/tracker")
+def delete_tracker(s: S):
+    tracker.delete_all()
+    return tracker.view()
+
+
+def _snippets_view(s):
+    return {"snippets": snippets.view([d.get("record") or {} for p, d in s.ss.get("dossiers", {}).items() if p in s.ss.get("sel_programs", [])])}
+
+
+@api.get("/snippets")
+def get_snippets(s: S):
+    return _snippets_view(s)
+
+
+@api.get("/snippets/export")
+def export_snippets(s: S):
+    return _download(snippets.export(), "fundpilot-textes.json")
+
+
+@api.post("/snippets/{kind}")
+def save_snippet(s: S, kind: str, data: Data):
+    warnings = snippets.save(kind, data.get("text"), known_identity(s.ss), data.get("confirm") is True)
+    return {**_snippets_view(s), "saved": not warnings, "warnings": warnings}
+
+
+@api.delete("/snippets/{kind}")
+def delete_snippet(s: S, kind: str):
+    snippets.delete(kind)
+    return _snippets_view(s)
+
+
+@api.delete("/snippets")
+def delete_snippets(s: S):
+    snippets.delete_all()
+    return _snippets_view(s)
 
 
 # ---------------------------------------------------------------- aide
