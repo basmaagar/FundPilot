@@ -115,6 +115,11 @@ Chaque écriture renvoie la vue à jour de l'écran : React n'a aucune règle m�
 | `GET /api/dossier/{pid}/files/{nom}` | téléchargement |
 | `GET /api/portal` · `GET /api/portal/{pid}` | envoi ; React relève le second toutes les 1,5 s pendant une exécution, comme Streamlit |
 | `POST /api/portal/{pid}/` + `launch`, `approve`, `complete`, `close` | départ, accord, compléter et relancer, fermer |
+| `GET /api/tracker` · `GET /api/tracker/export` | suivi des demandes · export JSON |
+| `POST /api/tracker/{pid}/` + `sent`, `receipt`, `answer`, `note` | envoi fait hors de l'application, récépissé, réponse de l'organisme, note |
+| `DELETE /api/tracker/{pid}` · `DELETE /api/tracker` | supprimer une demande · tout supprimer |
+| `GET /api/snippets` · `GET /api/snippets/export` · `POST /api/snippets/{sorte}` | textes réutilisables · export · enregistrer (`text`, `confirm` après un avertissement) |
+| `DELETE /api/snippets/{sorte}` · `DELETE /api/snippets` | supprimer un texte · tout supprimer |
 | `GET /api/help` · `POST /api/help/ask` · `GET /api/help/compare` | panneaux d'aide |
 
 Les QR codes du téléphone sont dans la vue (`data:`), sans adresse à part.
