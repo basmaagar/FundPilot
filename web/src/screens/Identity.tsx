@@ -49,7 +49,7 @@ export default function Identity() {
       {s.use_gemini && !v.consent_gemini && <Alert level="warning">Le secours Gemini est activé mais vous ne l’avez pas autorisé plus haut : il ne sera pas utilisé.</Alert>}
 
       <h2>Votre CIN</h2>
-      <Scanner fields={v.fields} reading={reading} />
+      <Scanner v={v} reading={reading} />
       <Tabs label="Comment fournir votre CIN" tabs={[
         { name: 'Caméra en direct', body: <Live {...part} stamp={stamp} /> },
         { name: 'Téléverser des photos', body: <Uploads {...part} /> },
@@ -128,14 +128,33 @@ function Veil({ what, children }: { what: string; children: ReactNode }) {
   return <div className={shown ? 'veil' : 'veil on'}><button type="button" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? 'Masquer' : 'Afficher'} {what}</button>{children}</div>
 }
 
-/** Panneau sombre : un viseur et une carte dessinée (aucune photo), puis le nom des champs reconnus. Les valeurs n'y passent jamais. */
-function Scanner({ fields, reading }: { fields: IdentityView['fields']; reading: boolean }) {
+/** Où en est la carte, d'après ce que le serveur a vraiment reçu. */
+function cardState(v: IdentityView, reading: boolean) {
+  if (reading) return 'Lecture en cours'
+  if (v.confirmed) return 'Données confirmées'
+  if (v.fields) return 'Carte lue'
+  if (v.ready) return 'Recto et verso reçus'
+  const got = [...v.uploaded, ...v.live.captured]
+  return got.length ? `${SIDE[got[0]]} reçu` : 'En attente de la carte'
+}
+
+/** Panneau sombre : un viseur et une carte spécimen dessinée (données inventées, jamais celles de la personne), puis le nom des champs reconnus, sans leur valeur. */
+function Scanner({ v, reading }: { v: IdentityView; reading: boolean }) {
+  const { fields } = v
   const name = (label: string) => label.replace(/ \((non lu|!)\)$/, '')
   const got = fields?.filter((f) => f.value).length ?? 0
   return (
     <section className="scanner nuit" aria-label="Lecture de la carte">
+      <p className="scan-head"><span>Lecture de la CIN</span><span>{cardState(v, reading)}</span></p>
       <div className={`finder${reading ? ' reading' : ''}${fields ? ' found' : ''}`} aria-hidden="true">
-        <div className="specimen-card"><span>SPÉCIMEN · dessin fictif</span><u /><i /><i /><i /><i /></div>
+        <div className="specimen-card">
+          <svg viewBox="0 0 100 135"><circle cx="50" cy="50" r="22" /><path d="M7 135c0-34 19-52 43-52s43 18 43 52z" /></svg>
+          <div>
+            <b>Carte d’identité · spécimen</b>
+            {[['Nom', 'EXEMPLE'], ['Prénom', 'Prénom'], ['Né(e) le', '01.01.1990'], ['N° de carte', 'A 000000']].map(([k, x]) => <p key={k}><small>{k}</small><span>{x}</span></p>)}
+          </div>
+          <em>SPÉCIMEN</em><u />
+        </div>
         <hr />
       </div>
       <div>

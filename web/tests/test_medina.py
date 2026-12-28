@@ -69,11 +69,13 @@ class TestMedina(unittest.TestCase):
 
     def test_reduced_motion_stops_everything(self):
         p = self.page
-        p.emulate_media(reduced_motion="reduce")
+        p.emulate_media(reduced_motion="reduce", color_scheme="dark")
         p.goto("/")
         top = p.locator('.paper[data-at="0"] b')
         first = top.text_content()
         self.assertEqual(p.locator(".marquee ul").count(), 1)
+        self.assertEqual(p.evaluate("[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.documentElement).colorScheme]"),
+                         ["rgb(245, 239, 228)", "light only"])       # un navigateur en mode sombre ne l'assombrit pas
         last = p.locator(".marquee li").last.bounding_box()  # tous les programmes sont visibles sans défilement
         self.assertLessEqual(last["x"] + last["width"], 1280)
         self.fits("/mouvement-reduit")
@@ -95,6 +97,8 @@ class TestMedina(unittest.TestCase):
         security = "e => getComputedStyle(e).webkitTextSecurity"
         self.assertEqual(field.evaluate(security), "disc")
         expect(p.get_by_text("Champs reconnus · valeurs masquées")).to_be_visible()
+        expect(p.locator(".scan-head")).to_contain_text("Données confirmées" if p.get_by_text("Données confirmées.", exact=True).count() else "Carte lue")
+        expect(p.locator(".specimen-card")).to_contain_text("SPÉCIMEN")      # la carte dessinée est marquée comme fictive
         self.click("Confirmer les données")
         p.get_by_label(re.compile(": selfie")).set_input_files({"name": "selfie.jpg", "mimeType": "image/jpeg", "buffer": self.jpg})
         p.get_by_text("Détail du résultat").click()

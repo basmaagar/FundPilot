@@ -1,6 +1,6 @@
 /* Composants communs. Les couleurs, polices et formes viennent de styles/tokens.css ; les écrans sont dans styles/screens.css. */
 * { box-sizing: border-box; }
-html { font-size: 16px; }
+html { font-size: 16px; color-scheme: only light; }
 body { margin: 0; background: var(--creme); color: var(--texte); font: 400 1rem/1.6 var(--sans); }
 h1, h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--encre); letter-spacing: -.01em; margin: 0; text-wrap: balance; overflow-wrap: break-word; }
 h1 { font-size: 3.2rem; line-height: 1.04; margin-bottom: .8rem; }
