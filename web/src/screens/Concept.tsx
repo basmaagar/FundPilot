@@ -76,7 +76,6 @@ export default function Concept() {
         <h2>De l’idée au récépissé, sans se perdre.</h2>
         <button className="primary" onClick={() => { markVisited(); go('/objectif') }}>Commencer</button>
       </section>
-      <p className="muted fiction">Les exemples sont fictifs. Identités synthétiques uniquement sur la version hébergée.</p>
     </main>
   )
 }

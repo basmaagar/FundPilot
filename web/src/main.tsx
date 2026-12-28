@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './styles/tokens.css'
 import './styles.css'
 import './styles/screens.css'
@@ -31,7 +31,18 @@ function TopBar() {
         <NavLink to="/dossier" className={({ isActive }) => (isActive || sending ? 'active' : '')}>Dossier et envoi</NavLink>
         <NavLink to="/suivi">Suivi</NavLink>
       </nav>
+      <NavLink className="about" to="/concept">Comment ça marche</NavLink>
     </header>
+  )
+}
+
+function Foot() {
+  const concept = useLocation().pathname === '/concept'
+  return (
+    <footer className="foot">
+      {concept && <p>Les exemples sont fictifs. Identités synthétiques uniquement sur la version hébergée.</p>}
+      <Link to="/concept">Comment ça marche</Link>
+    </footer>
   )
 }
 
@@ -84,6 +95,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/concept" element={<Concept />} />
         <Route path="*" element={<Gate><Screens /></Gate>} />
       </Routes>
+      <Foot />
     </BrowserRouter>
   </StrictMode>,
 )

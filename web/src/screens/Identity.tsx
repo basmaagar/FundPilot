@@ -22,6 +22,8 @@ export default function Identity() {
   const next = async () => { if (await run(() => post('/identity/continue'))) go('/dossier') }
   const read = async () => { setReading(true); await send('read'); setReading(false) }
   const save = () => run(async () => setSaved((await post<{ path: string }>('/identity/save')).path))
+  // dit seulement quand c'est vrai : application ouverte sur cet ordinateur, pas de stockage distant, pas d'envoi à Gemini autorisé
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname) && v.store !== 'S3Store' && !v.consent_gemini
   const s = v.settings
   const set = (json: object) => void send('settings', json)
 
@@ -49,6 +51,7 @@ export default function Identity() {
       {s.use_gemini && !v.consent_gemini && <Alert level="warning">Le secours Gemini est activé mais vous ne l’avez pas autorisé plus haut : il ne sera pas utilisé.</Alert>}
 
       <h2>Votre CIN</h2>
+      <p>{local && 'Votre CIN reste chez vous. '}<a className="why" href="/concept#preuve" target="_blank" rel="noreferrer">Pourquoi ce scan ?<span className="sr"> (nouvel onglet)</span></a></p>
       <Scanner v={v} reading={reading} />
       <Tabs label="Comment fournir votre CIN" tabs={[
         { name: 'Caméra en direct', body: <Live {...part} stamp={stamp} /> },

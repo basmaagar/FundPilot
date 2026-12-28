@@ -1,5 +1,5 @@
 /* Page « Le concept ». Sans animation au défilement si le navigateur ne la connaît pas ; mouvement réduit : tout est coupé dans screens.css. */
-.concept { padding-top: 0; padding-bottom: 1rem; animation: none; }
+.concept { padding-top: 0; padding-bottom: 0; animation: none; }
 .full { margin: 0 calc(50% - 50vw); padding: 4.5rem 1.25rem; }
 .full.nuit { background: var(--encre); }
 .wide { max-width: 1120px; margin: 0 auto; }
@@ -51,19 +51,27 @@
 .call { background: var(--rose); text-align: center; }
 .call h2 { font-size: 3.2rem; margin: 0 0 1.6rem; }
 .call button { min-height: 54px; padding: .8rem 2.6rem; font-size: 1.1rem; }
-.fiction { text-align: center; margin: 1.6rem 0 0; }
+
+/* liens permanents : discrets, hors des onglets */
+.about, .foot a { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; color: var(--texte-2); text-underline-offset: 4px; }
+.about { text-decoration: underline dotted; }
+.about:hover, .about.active, .foot a:hover { color: var(--majorelle-texte); }
+.foot { max-width: 1120px; margin: 0 auto; padding: 1rem 1.25rem 1.5rem; text-align: center; font-size: .88rem; color: var(--texte-2); }
+.foot p { margin: 0; }
+.why { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* apparition au défilement, seulement là où animation-timeline existe */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .scene, .words { animation: apparait linear both; animation-timeline: view(); animation-range: entry 5% entry 75%; }
     .concept .finder hr { animation: scan linear both; animation-timeline: view(); animation-range: cover 25% cover 75%; }
-    .deposit .stamp { animation: tampon linear both; animation-timeline: view(); animation-range: entry 80% cover 40%; }
+    .deposit .stamp { animation: tampon linear both; animation-timeline: view(); animation-range: entry 50% entry 100%; }
   }
 }
 @keyframes apparait { from { opacity: 0; transform: translateY(40px); } }
 
 @media (max-width: 900px) {
+  .topbar nav { order: 1; }
   .full { padding: 3rem 1.1rem; }
   .opening .wide, .chapter, .chapter:nth-of-type(odd) { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .opening h1 { font-size: 2.7rem; }

@@ -13,7 +13,7 @@ export default function Send() {
   if (!v) return <Loading error={error} retry={reload} />
   return (
     <Screen step={4} eyebrow="Étape 5 · Envoi" title="Envoyer votre dossier"
-      lede="L’agent remplit le formulaire du portail avec votre identité vérifiée et vos documents. Rien n’est transmis avant votre approbation.">
+      lede="L’agent remplit le formulaire du portail avec votre identité vérifiée et vos documents. Rien ne part sans votre accord.">
       {error && <Alert level="error">{error}</Alert>}
       {!v.counters.length && <Alert>Aucun dossier n’est encore construit. Revenez à l’étape Dossier.</Alert>}
       {v.counters.map((c) => <Desk key={c.id} id={c.id} name={c.name} />)}
