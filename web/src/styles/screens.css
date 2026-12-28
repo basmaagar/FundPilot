@@ -176,4 +176,12 @@ summary .cite { display: block; margin-top: .3rem; font-weight: 400; }
 form.row { align-items: flex-end; }
 form.row .field { margin: 0; }
 .card.lead::before { opacity: .05; }
-[role=tabpanel] + .primary { margin-bottom: 1.4rem; }
+.tabs + .primary { margin-bottom: 1.4rem; }
+
+/* mouvement réduit : rien ne bouge, l'état final est affiché, tous les programmes sont visibles (voir aussi motion.ts, qui ne lance aucun minuteur) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .marquee { width: auto; max-width: 1160px; margin: 0 auto; }
+  .marquee ul { flex-wrap: wrap; gap: .5rem 0; }
+  .marquee li { white-space: normal; padding: 0 1.25rem; }
+}

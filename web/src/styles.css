@@ -141,4 +141,3 @@ h2 .badge { font-size: .8em; }
   .steps li, .steps li:last-child { flex: 1 1 0; flex-direction: column; gap: .3rem; font-size: .82rem; }
   .steps li:not(:last-child)::after { position: absolute; top: 1rem; left: calc(50% + 1.2rem); width: calc(100% - 2.4rem); margin: 0; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
