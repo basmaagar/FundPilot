@@ -98,7 +98,9 @@ python -m unittest delivery.test_delivery delivery.test_note delivery.test_recei
 python -m unittest storage.test_storage submitter.test_submitter
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines
 python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api
-npm --prefix web run build; python -m unittest api.test_e2e      # parcours complets dans un navigateur sans fenêtre
+npm --prefix web run build; npm --prefix web run build:e2e
+python -m web.tests.parcours      # parcours complets dans un navigateur sans fenêtre, sans la page d'entrée « Le concept »
+python -m unittest web.tests.test_concept web.tests.test_telephone      # page d'entrée et page du téléphone
 ```
 
 `storage.test_storage` demande `moto[s3]` pour ses tests S3 ; les autres tests n'ont besoin ni de réseau ni de clé.
