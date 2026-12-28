@@ -351,6 +351,37 @@ class TestPhoneServer(unittest.TestCase):
         self.h.stop()
         self.tmp.cleanup()
 
+    def open_link(self, page, ttl_s=600):
+        """-> (code, type, body) of the link itself, then of /api/slots for the same token."""
+        self.vault.record_consent(self.sid)
+        h = Handoff(self.vault, "127.0.0.1", 0, "127.0.0.1", Path(self.tmp.name) / "v" / ".h.key", page=page).start()
+        self.addCleanup(h.stop)
+        link, got = h.create_link(self.sid, ttl_s), []
+        for url in (link, link.replace("/c/", "/api/slots/")):
+            try:
+                r = urllib.request.urlopen(url)
+            except urllib.error.HTTPError as e:
+                r = e
+            with r:
+                got.append((r.status, r.headers["Content-Type"], r.read()))
+        return got
+
+    def test_a_given_page_is_served_for_a_valid_link(self):
+        page, slots = self.open_link("<h1>Nouvelle page é</h1>")
+        self.assertEqual(page, (200, "text/html; charset=utf-8", "<h1>Nouvelle page é</h1>".encode()))
+        self.assertEqual(slots[:2], (200, "application/json"))
+        self.assertEqual(json.loads(slots[2])["order"], ["front", "back", "selfie"])
+
+    def test_a_given_page_is_served_with_a_403_for_an_expired_link(self):
+        page, slots = self.open_link("<h1>Nouvelle page</h1>", ttl_s=-5)
+        self.assertEqual(page, (403, "text/html; charset=utf-8", b"<h1>Nouvelle page</h1>"))
+        self.assertEqual(slots, (403, "application/json", b'{"error": "link expired"}'))
+
+    def test_without_a_page_nothing_changes(self):
+        from storage.handoff import PAGE
+        self.assertEqual(self.open_link(None)[0], (200, "text/html; charset=utf-8", PAGE.encode()))
+        self.assertEqual(self.open_link(None, ttl_s=-5)[0], (403, "application/json", b'{"error": "link expired"}'))
+
     def test_ping_page_needs_no_token(self):
         page = urllib.request.urlopen(f"http://127.0.0.1:{self.h.port}/ping").read().decode()
         self.assertIn("Connecté", page)

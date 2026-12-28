@@ -193,6 +193,14 @@ class TestIdentity(unittest.TestCase):
             with mock.patch.object(identity, "check_pose", return_value=(True, .3, 0.)):
                 identity.set_pose(ss, i, self.jpg)
 
+    def test_the_phone_page_is_the_built_one_or_the_old_one(self):
+        page = Path(self.tmp.name) / "telephone.html"
+        with mock.patch.object(identity.storage, "get_vault", lambda: self.vault), mock.patch.object(identity.Handoff, "start", lambda h: h), \
+                mock.patch.object(identity, "PHONE_PAGE", page):
+            self.assertIsNone(identity._handoff.__wrapped__().page)          # fichier absent : l'ancienne page
+            page.write_text("<h1>Vérifiée</h1>", encoding="utf-8")
+            self.assertEqual(identity._handoff.__wrapped__().page, "<h1>Vérifiée</h1>")
+
     def test_the_full_path_gives_a_verified_identity(self):
         ss = {}
         self.verify(ss)

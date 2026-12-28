@@ -1,5 +1,5 @@
 """La page du téléphone (dist/telephone.html), servie par le vrai serveur de transfert (storage/handoff.py) : mêmes jetons, mêmes envois.
-Seule la page livrée est remplacée, le temps du test. L'image est un dessin marqué « SPÉCIMEN » ; aucun appel hors de ce serveur.
+L'image est un dessin marqué « SPÉCIMEN » ; aucun appel hors de ce serveur.
 Écrans d'iPhone et de Pixel émulés dans Edge ou Chrome (taille, tactile, agent) : ce n'est pas Safari.
 Avant :  cd web ; npm run build        Lancer, depuis la racine :  python -m unittest web.tests.test_telephone"""
 import os
@@ -65,11 +65,8 @@ class TestTelephone(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
-        p = mock.patch("storage.handoff.PAGE", PAGE.read_text(encoding="utf-8"))
-        p.start()
-        self.addCleanup(p.stop)
         self.vault = Vault(MemoryStore(), 1800, Path(self.tmp.name) / "audit.jsonl")
-        self.h = Handoff(self.vault, "127.0.0.1", 0, "127.0.0.1", self.tmp.name + "/k").start()
+        self.h = Handoff(self.vault, "127.0.0.1", 0, "127.0.0.1", self.tmp.name + "/k", page=PAGE.read_text(encoding="utf-8")).start()
         self.addCleanup(self.h.stop)
         self.sid = new_session_id()
         self.vault.record_consent(self.sid)
@@ -174,6 +171,10 @@ class TestTelephone(unittest.TestCase):
                 self.title("Ce lien a expiré.")
                 expect(p.get_by_role("alert")).to_have_text("Retournez sur votre ordinateur et scannez un nouveau code.")
                 self.sound("7-expire")
+                p.unroute("**/api/slots/**")
+                r = p.goto(self.h.create_link(self.sid, ttl_s=-5))   # déjà expiré quand on scanne
+                self.assertEqual(r.status, 403)
+                self.title("Ce lien a expiré.")
 
     def test_a_link_that_expires_before_the_upload(self):
         old = self.vault.store.presigned_upload

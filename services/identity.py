@@ -36,6 +36,7 @@ FORM_ORDER = [("last_name", "Nom"), ("first_name", "Prénom"), ("birth_date", "D
               ("father_name", "Père"), ("mother_name", "Mère"), ("address", "Adresse")]
 IMAGES = ("uploads", "live", "phone", "cards", "reports", "ocr")                    # images et lecture brute : courte durée
 RESULTS = ("confirmed", "face", "liveness", "poses", "pose_ok")
+PHONE_PAGE = Path(__file__).resolve().parent.parent / "web" / "dist" / "telephone.html"     # construite par « npm run build » ; lue au premier usage
 _lock = threading.RLock()
 
 
@@ -54,7 +55,8 @@ def get_pose_detector():
 def _handoff():
     vault = storage.get_vault()
     root = getattr(vault.store, "root", Path("data"))
-    h = Handoff(vault, port=int(os.environ.get("FUNDPILOT_HANDOFF_PORT", "8765")), secret_path=root / ".handoff.key")
+    h = Handoff(vault, port=int(os.environ.get("FUNDPILOT_HANDOFF_PORT", "8765")), secret_path=root / ".handoff.key",
+                page=PHONE_PAGE.read_text(encoding="utf-8") if PHONE_PAGE.is_file() else None)
     vault.purge_expired()
     return h.start()
 

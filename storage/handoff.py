@@ -131,7 +131,9 @@ def qr_png(url):
 class Handoff:
     """Signs phone links and serves the page. One instance per app (keep it in st.cache_resource)."""
 
-    def __init__(self, vault, host="0.0.0.0", port=8765, public_host=None, secret_path="data/vault/.handoff.key"):
+    def __init__(self, vault, host="0.0.0.0", port=8765, public_host=None, secret_path="data/vault/.handoff.key", page=None):
+        """page: HTML served instead of PAGE. It explains an expired link itself, so it is also sent (with the 403) when the link is refused."""
+        self.page = page
         self.vault, self.host, self.port = vault, host, port
         self.public_host = public_host or lan_ip()
         self.requested_port = port
@@ -206,8 +208,14 @@ class Handoff:
                         return self._send(404, '{"error":"not found"}')
                     kind, token = m.groups()
                     if kind == "c":
-                        outer._verify(token)
-                        return self._send(200, PAGE, "text/html; charset=utf-8")
+                        code = 200
+                        try:
+                            outer._verify(token)
+                        except StoreError:
+                            if outer.page is None:
+                                raise
+                            code = 403
+                        return self._send(code, PAGE if outer.page is None else outer.page, "text/html; charset=utf-8")
                     data = outer.slots_for(token) if kind == "api/slots" else outer.status(token)
                     self._send(200, json.dumps(data))
                 except StoreError as e:
