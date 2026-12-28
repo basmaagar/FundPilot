@@ -1,11 +1,12 @@
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './styles/tokens.css'
 import './styles.css'
 import './styles/screens.css'
 import './styles/concept.css'
 import { post } from './api'
+import { introDue, isFirstVisit } from './intro'
 import { Khatam, Loading } from './ui'
 import Concept from './screens/Concept'
 import Home from './screens/Home'
@@ -46,10 +47,23 @@ function Gate({ children }: { children: ReactNode }) {
   return ready ? children : <Loading error={error} retry={start} />
 }
 
+/** « / » : l'accueil, sauf à la toute première visite. */
+function Entry() {
+  const [asking, setAsking] = useState(introDue)
+  const go = useNavigate()
+  useEffect(() => {
+    if (!asking) return
+    let on = true
+    void isFirstVisit().then((first) => { if (on) { if (first) go('/concept', { replace: true }); else setAsking(false) } })
+    return () => { on = false }
+  }, [asking, go])
+  return asking ? <Loading error="" retry={() => {}} /> : <Home />
+}
+
 function Screens() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<Entry />} />
       <Route path="/programme" element={<Programme />} />
       <Route path="/objectif" element={<Goal />} />
       <Route path="/identite" element={<Identity />} />

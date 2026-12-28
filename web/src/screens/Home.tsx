@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import programmes from 'virtual:programmes'
 import { useView } from '../api'
 import { useReducedMotion } from '../motion'
-import type { Session } from '../types'
+import type { GoalView, Session, TrackerView } from '../types'
 import { Alert } from '../ui'
 
 const HOW = [
@@ -54,10 +54,17 @@ function CardSwap({ still }: { still: boolean }) {
 
 export default function Home() {
   const { view, error, reload } = useView<Session>('/session')
+  const goal = useView<GoalView>('/goal').view
+  const sent = useView<TrackerView>('/tracker').view?.applications.length ?? 0
   const go = useNavigate()
   const reduced = useReducedMotion()
   const [paused, setPaused] = useState(false) // le curseur est sur la bande des programmes
   useEffect(() => { document.title = 'FundPilot - financement des entreprises au Maroc' }, [])
+  // où reprendre : le dossier commencé, sinon les questions en cours, sinon les demandes suivies
+  const resume = view?.route ? { to: view.verified ? '/dossier' : '/identite', title: `Dossier en cours : ${view.route}`,
+      next: view.verified ? 'Votre identité est vérifiée : vous pouvez préparer le dossier.' : 'Prochaine étape : vérifier votre identité pour créer le dossier.' }
+    : view && goal?.goal_label ? { to: '/objectif', title: `Votre objectif : ${goal.goal_label}`, next: goal.stage === 'result' ? 'Les pistes comparées vous attendent.' : 'Vos réponses sont gardées : continuez les questions.' }
+    : view && sent ? { to: '/suivi', title: `${sent} demande${sent > 1 ? 's' : ''} dans votre suivi`, next: 'Retrouvez le récépissé et la prochaine action.' } : null
   const names = (hidden: boolean) => <ul aria-hidden={hidden || undefined}>{programmes.map((p) => <li key={p.id}>{p.name}</li>)}</ul>
   return (
     <main id="contenu" className="home">
@@ -70,13 +77,13 @@ export default function Home() {
         <div className="arch stage"><CardSwap still={reduced || paused} /></div>
       </div>
       {error && <Alert level="error">{error} <button className="link" onClick={reload}>Réessayer</button></Alert>}
-      {view?.route && (
+      {resume && (
         <section className="card resume" aria-label="Dossier en cours">
           <div>
-            <p><strong>Dossier en cours : {view.route}</strong></p>
-            <p className="muted">{view.verified ? 'Votre identité est vérifiée : vous pouvez préparer le dossier.' : 'Prochaine étape : vérifier votre identité pour créer le dossier.'}</p>
+            <p><strong>{resume.title}</strong></p>
+            <p className="muted">{resume.next}</p>
           </div>
-          <button className="primary" onClick={() => go(view.verified ? '/dossier' : '/identite')}>{view.verified ? 'Reprendre' : 'Vérifier mon identité'}</button>
+          <button className="primary" onClick={() => go(resume.to)}>Reprendre où j’en étais</button>
         </section>
       )}
       <div className="grid2">

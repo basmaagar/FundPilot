@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import programmes from 'virtual:programmes'
+import { markVisited } from '../intro'
 import { Finder, Verdict } from '../ui'
 
 const ASKED = ['Quel programme ?', 'Quels documents ?', 'Suis-je admissible ?', 'Combien puis-je obtenir ?', 'Quel guichet ?', 'Et après le dépôt ?']
@@ -73,7 +74,7 @@ export default function Concept() {
       </section>
       <section className="full call">
         <h2>De l’idée au récépissé, sans se perdre.</h2>
-        <button className="primary" onClick={() => go('/objectif')}>Commencer</button>
+        <button className="primary" onClick={() => { markVisited(); go('/objectif') }}>Commencer</button>
       </section>
       <p className="muted fiction">Les exemples sont fictifs. Identités synthétiques uniquement sur la version hébergée.</p>
     </main>
