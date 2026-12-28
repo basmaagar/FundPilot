@@ -36,6 +36,10 @@ Optional: `derived` (field computed from the profile), `needs_check` (sources di
 id, tier (core/extended), name, name_fr, institution, instrument, summary, terms[], funding_min/max_mdh, project_size_min/max_mdh, regions, sectors_included/excluded, applicant_types, eligibility_rules[], benefit_modifiers[{text,if,source}], required_documents{status: official/unverified/unknown, items, source?}, how_to_apply, deadline{type,date,note}, contact{website,phone,address,email,submission_channel}, sources[{source_id,supports}], conflicts[], to_verify[], last_checked,
 **verification{status, checked_on, official_sources[], notes}**: `verified_official` (read on the operator's site or in the legal text), `partly_verified` (programme confirmed, some terms from secondary sources), `unconfirmed_on_operator_page` (terms not confirmed by the operator; the UI shows a warning).
 
+Optional: `response_delay_days` + `response_delay_source` (a source id): calendar days between the applicant's complete filing and the answer
+**to the applicant**, only where that source states it. Used by the application tracker (`services/tracker.py`) for the overdue warning; without it there
+is no warning. Not filled when the only stated delay covers one internal step (Tamwilcom answering the bank: Damane Express, CapAccess, Ilayki Invest).
+
 ## Rules of the KB
 - Every fact traces to a source id with a date and a reliability tier: `official_operator`, `official_legal`, `official_government_portal`, `official_regional`, `official_regional_outdated`, `partner_bank_brochure` (a bank that sells the product, or a brochure made for it; may be undated), `international_institution` (e.g. IFC; secondary for product terms), `press`. Commercial comparison sites are not used.
 - Where sources disagree the conflict is recorded in `conflicts` and the newer official kit wins in `terms`.
