@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, transformWithOxc, type Plugin } from 'vite'
 
 /** `virtual:programmes` : nom et première source de chaque programme, lus dans kb/programs.json (la base du moteur) à la construction.
     Pas d'appel à l'API : /api/programme choisirait un programme par défaut dans la session dès l'accueil. */
@@ -23,10 +23,33 @@ function programmes(): Plugin {
   }
 }
 
+/** `dist/telephone.html` : la page du téléphone en un seul fichier, polices comprises. Le serveur de transfert (storage/handoff.py) ne livre
+    qu'une page, sans autre fichier : rien ne doit rester à aller chercher. */
+function telephone(): Plugin {
+  const at = (p: string) => fileURLToPath(new URL(p, import.meta.url))
+  const read = (p: string) => readFileSync(at(p), 'utf8')
+  const FONTS = ['cormorant-garamond-latin-500-normal', 'hanken-grotesk-latin-400-normal', 'hanken-grotesk-latin-500-normal', 'hanken-grotesk-latin-600-normal']
+  return {
+    name: 'telephone',
+    apply: 'build',
+    async generateBundle() {
+      const tokens = read('./src/styles/tokens.css').replace(/@font-face \{.*?\}\r?\n/gs, (face) => {
+        const name = /fonts\/([\w-]+)\.woff2/.exec(face)![1]
+        if (!FONTS.includes(name)) return ''
+        const data = readFileSync(at(`../static/fonts/${name}.woff2`)).toString('base64')
+        return face.replace(/url\([^)]*\)/, () => `url(data:font/woff2;base64,${data})`)
+      })
+      const script = (await transformWithOxc(read('./src/phone/phone.ts'), 'phone.ts', { target: 'es2020' })).code
+      const style = [tokens, read('./src/styles.css'), read('./src/phone/phone.css')].join('\n')
+      this.emitFile({ type: 'asset', fileName: 'telephone.html', source: read('./src/phone/index.html').replace('/*STYLE*/', () => style).replace('/*SCRIPT*/', () => script) })
+    },
+  }
+}
+
 // Développement : http://127.0.0.1:5173, les appels /api vont à l'API locale (python -m api).
 // Les polices viennent de static/fonts (déjà dans le projet) : rien n'est chargé depuis Internet.
 export default defineConfig({
-  plugins: [programmes()],
+  plugins: [programmes(), telephone()],
   server: { host: '127.0.0.1', port: 5173, strictPort: true, fs: { allow: ['..'] }, proxy: { '/api': 'http://127.0.0.1:8000' } },
   build: { target: 'es2022', assetsInlineLimit: 0 },
 })

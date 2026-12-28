@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#F5EFE4" />
+    <!-- tout est dans ce fichier ; https: ne sert qu'au dépôt signé quand FUNDPILOT_STORE=s3 -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src blob: data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'" />
+    <link rel="icon" href="data:," />
+    <title>FundPilot - photos de la carte</title>
+    <style>/*STYLE*/</style>
+  </head>
+  <body>
+    <header>
+      <p class="mark"><svg class="khatam" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="var(--majorelle)" stroke-width="1.8"><rect x="7" y="7" width="18" height="18" /><rect x="7" y="7" width="18" height="18" transform="rotate(45 16 16)" /></g><circle cx="16" cy="16" r="2.8" fill="var(--safran)" /></svg>FundPilot</p>
+      <p class="badge" id="private" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg><span></span></p>
+    </header>
+    <main id="app"><p class="loading" role="status">Chargement…</p></main>
+    <input id="camera" type="file" accept="image/*" capture="environment" hidden aria-label="Appareil photo" />
+    <input id="gallery" type="file" accept="image/*" hidden aria-label="Galerie" />
+    <noscript>Cette page a besoin de JavaScript.</noscript>
+    <script type="module">/*SCRIPT*/</script>
+  </body>
+</html>
