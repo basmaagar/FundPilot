@@ -25,3 +25,4 @@ rag/index/
 # --- interface React
 web/node_modules/
 web/dist/
+*.sqlite
