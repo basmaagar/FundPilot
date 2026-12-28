@@ -1,0 +1,37 @@
+/* Mise en forme propre à chaque écran. */
+.hero { padding: 1.6rem 0 1.4rem; }
+.hero h1 { font-size: 3.6rem; line-height: 1.04; max-width: 22ch; margin: .2rem 0 1rem; }
+.hero em { color: var(--majorelle); }
+.hero .lede { max-width: 56ch; font-size: 1.12rem; }
+.how { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4rem; margin: .4rem 0 1.4rem; padding: 0; list-style: none; }
+.how li { border-top: 1px solid var(--ligne); padding-top: .7rem; font-size: .92rem; color: var(--texte); }
+.how b { display: block; font: 600 1.25rem var(--serif); color: var(--encre); }
+.how i { display: block; font: italic 500 1.05rem var(--serif); color: var(--majorelle); }
+.card.gold { border-top: 3px solid var(--majorelle); }
+.card.lead { border-color: var(--majorelle); border-top-width: 3px; }
+.door { display: flex; flex-direction: column; align-items: flex-start; min-height: 15rem; }
+.door button { margin-top: auto; }
+.scroll { overflow-x: auto; margin-bottom: 1.2rem; }
+table { width: 100%; border-collapse: collapse; background: var(--papier); border: 1px solid var(--ligne); font-size: .9rem; }
+th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+th { font-weight: 600; color: var(--texte-2); }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.on td { background: var(--lavande); }
+.photos img, .camera video, .live img { width: 100%; max-height: 24rem; object-fit: contain; background: var(--nuit); display: block; }
+.camera video { transform: scaleX(-1); }
+.camera, .live { max-width: 40rem; margin-bottom: 1rem; }
+.photos figure { margin: 0; }
+.photos figcaption { font-size: .86rem; color: var(--texte-2); margin-top: .3rem; }
+.qr { width: 15rem; image-rendering: pixelated; border: 1px solid var(--ligne); }
+.log { list-style: none; padding: 0; margin: 0; max-height: 22rem; overflow: auto; font-size: .88rem; }
+.log li { padding: .3rem 0; border-bottom: 1px solid var(--ligne-2); overflow-wrap: anywhere; }
+.log .bad { color: var(--encre); }
+.pieces { align-items: stretch; margin-bottom: 1rem; }
+.pieces .card { padding: .9rem 1rem; }
+.say { border-left: 2px solid var(--ligne); padding: .1rem 0 .1rem 1rem; margin-bottom: 1rem; white-space: pre-line; }
+.say.user { border-color: var(--majorelle); font-weight: 500; }
+.lang { margin-left: auto; display: flex; gap: .3rem; justify-content: flex-end; }
+.lang button { border: 0; padding: .15rem .35rem; font-size: .72rem; letter-spacing: .16em; color: var(--texte-2); border-radius: 0; border-bottom: 1px solid transparent; }
+.lang [aria-pressed=true] { color: var(--encre); font-weight: 600; border-color: var(--majorelle); }
+.log { margin-bottom: .8rem; }
+@media (max-width: 900px) { .how { grid-template-columns: 1fr; } }

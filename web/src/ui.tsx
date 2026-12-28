@@ -3,14 +3,23 @@ import { toNumber } from './api'
 import type { Card, Group, Level, Rule, Value } from './types'
 
 export const STEPS = ['Choix', 'Piste', 'Identité', 'Dossier', 'Envoi']
-const ROMAN = ['I', 'II', 'III', 'IV', 'V']
+
+/** Logo « khatam » : deux carrés superposés, l'un tourné de 45°, un point au centre. */
+export function Khatam() {
+  return (
+    <svg className="khatam" viewBox="0 0 32 32" aria-hidden="true">
+      <g fill="none" stroke="var(--majorelle)" strokeWidth="1.8"><rect x="7" y="7" width="18" height="18" /><rect x="7" y="7" width="18" height="18" transform="rotate(45 16 16)" /></g>
+      <circle cx="16" cy="16" r="2.8" fill="var(--safran)" />
+    </svg>
+  )
+}
 
 export function Stepper({ step, en }: { step: number; en?: boolean }) {
   const names = en ? ['Choice', 'Route', 'Identity', 'File', 'Submission'] : STEPS
   return (
     <ol className="steps" aria-label={en ? 'Steps' : 'Étapes'}>
       {names.map((n, i) => (
-        <li key={n} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}><i aria-hidden="true">{ROMAN[i]}</i>{n}</li>
+        <li key={n} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}><i aria-hidden="true">{i < step ? '✓' : i + 1}</i>{n}{i < step && <span className="sr">{en ? ' (done)' : ' (faite)'}</span>}</li>
       ))}
     </ol>
   )
@@ -231,6 +240,17 @@ export function ProfileFields({ groups, values, onChange }: { groups: Group[]; v
 
 // ------------------------------------------------------------------ fiche d'un programme
 export const ICON = { eligible: '✓', unknown: '?', ineligible: '✕' } as const
+const STATUS = { eligible: ['Admissible', 'Eligible'], unknown: ['À vérifier', 'To be checked'], ineligible: ['Non admissible', 'Not eligible'] } as const
+
+/** Le statut rendu par le moteur de règles : un signe et un mot, jamais la couleur seule. */
+export function Verdict({ value, en }: { value: keyof typeof STATUS; en?: boolean }) {
+  return <span className={`badge ${value}`}><span aria-hidden="true">{ICON[value]}</span> {STATUS[value][en ? 1 : 0]}</span>
+}
+
+/** Interrupteur : le mot « Oui » ou « Non » suit la position. */
+export function Switch({ on, onChange, disabled, label, children }: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string; children: ReactNode }) {
+  return <button type="button" role="switch" className="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}><i aria-hidden="true" /><span>{children} : {on ? 'oui' : 'non'}</span></button>
+}
 
 function Rules({ title, items }: { title: string; items: Rule[] }) {
   if (!items.length) return null
@@ -244,7 +264,7 @@ function Rules({ title, items }: { title: string; items: Rule[] }) {
 
 export function ProgramCard({ card, open }: { card: Card; open?: boolean }) {
   return (
-    <Expander open={open} title={<><span className={`badge ${card.verdict}`}><span aria-hidden="true">{ICON[card.verdict]}</span> {card.verdict_label}</span> {card.name} <small>· {card.verification.label}</small></>}>
+    <Expander open={open} title={<><Verdict value={card.verdict} /> {card.name} <small>· {card.verification.label}</small></>}>
       <p>{card.summary}</p>
       {card.verification.official ? <p className="muted">{card.verification.notes}</p> : <Alert level="warning">{card.verification.notes}</Alert>}
       <ul>{card.terms.map((t) => <li key={t}><Md text={t} /></li>)}</ul>

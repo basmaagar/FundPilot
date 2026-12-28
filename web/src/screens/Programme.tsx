@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { post, useView } from '../api'
 import type { ProgrammeView, Value } from '../types'
-import { Alert, ICON, Loading, Md, ProfileFields, ProgramCard, Progress, Screen, Select } from '../ui'
+import { Alert, Loading, Md, ProfileFields, ProgramCard, Progress, Screen, Select, Verdict } from '../ui'
 
 export default function Programme() {
   const { view: v, error, act, run, reload } = useView<ProgrammeView>('/programme')
@@ -48,7 +48,7 @@ export default function Programme() {
       ) : <p className="muted">Aucune autre information n’est nécessaire pour évaluer ce programme.</p>}
       {error && <Alert level="error">{error}</Alert>}
       <div aria-live="polite">
-        <h2>Verdict : <span className={`badge ${v.verdict}`} style={{ fontSize: 'inherit' }}><span aria-hidden="true">{ICON[v.verdict]}</span> {v.verdict_label}</span></h2>
+        <h2>Verdict : <Verdict value={v.verdict} /></h2>
       </div>
       <ProgramCard key={v.pick + v.verdict} card={v.card} open={v.verdict === 'eligible'} />
       <p className="muted">Indication issue d’un vérificateur de règles et d’une base aux sources datées, pas une décision officielle.</p>

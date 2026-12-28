@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import './styles/tokens.css'
 import './styles.css'
+import './styles/screens.css'
 import { post } from './api'
-import { Loading } from './ui'
+import { Khatam, Loading } from './ui'
 import Home from './screens/Home'
 import Programme from './screens/Programme'
 import Goal from './screens/Goal'
@@ -18,7 +19,7 @@ function TopBar() {
   return (
     <header className="topbar">
       <a className="skip" href="#contenu">Aller au contenu</a>
-      <NavLink className="mark" to="/">FundPilot</NavLink>
+      <NavLink className="mark" to="/"><Khatam />FundPilot</NavLink>
       <nav aria-label="Navigation principale">
         <NavLink to="/" end>Accueil</NavLink>
         <NavLink to="/programme">Programme</NavLink>
