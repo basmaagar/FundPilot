@@ -14,7 +14,7 @@ from dossier import templates as dtpl
 from kb import documents as kbdocs
 from kb import goal as kgoal
 
-from . import ServiceError
+from . import ServiceError, snippets
 from .identity import verified
 from .texts import PROGS, TAG, clean_values, form_groups, has_dossier, pname, show_value
 
@@ -121,6 +121,18 @@ def pack_files(out, needs, held):
     return {**out["files"], **{"pieces/" + name: data for name, data in dpieces.numbered(needs, held).values()}}
 
 
+# ---------------------------------------------------------------- textes réutilisables
+def reused(desk):
+    """Les sortes de textes de ce dossier reprises d'un texte validé, et pas modifiées depuis."""
+    return {k for k, t in desk.ss.get("reused", {}).get(desk.pid, {}).items() if snippets.tidy(snippets.value(desk.dos.record, k)) == t}
+
+
+def keep_reused(desk, offered):
+    """Après un enregistrement : note les textes proposés que la personne a gardés tels quels."""
+    got = {k: t for k, t in offered.items() if snippets.tidy(snippets.value(desk.dos.record, k)) == t}
+    desk.ss.setdefault("reused", {}).setdefault(desk.pid, {}).update(got)
+
+
 # ---------------------------------------------------------------- actions de l'API
 class Desk:
     """Un programme retenu, ouvert dans la session. `save()` range le dossier dans ss["dossiers"]."""
@@ -179,8 +191,9 @@ def load_plan(desk, name, data, llm):
 
 
 def fill(desk, answers):
-    miss = desk.dos.missing()
+    miss, offered = desk.dos.missing(), snippets.proposals(desk.dos.record)
     errs = save_fiche(desk.dos, {k: str(v)[:4000] for k, v in answers.items() if k in miss}, desk.sugg)
+    keep_reused(desk, offered)
     desk.save()
     return errs
 
@@ -195,12 +208,18 @@ CV_KEYS = ("profile", "experiences", "education", "skills", "languages", "tools"
 
 
 def set_cv(desk, form):
+    offered = snippets.proposals(desk.dos.record)
     save_cv(desk.dos, *(str(form.get(k) or "")[:8000] for k in CV_KEYS))
+    keep_reused(desk, offered)
     desk.ss.setdefault("cv_prop", {}).pop(desk.pid, None)
     desk.save()
 
 
 def propose_cv(desk, llm):
+    kept = snippets.proposals(desk.dos.record).get("cv_profile") or (snippets.value(desk.dos.record, "cv_profile") if "cv_profile" in reused(desk) else "")
+    if kept:                                                # déjà validé : pas d'appel au modèle
+        desk.ss.get("cv_prop", {}).pop(desk.pid, None)
+        return
     desk.ss.setdefault("cv_prop", {})[desk.pid] = cvmod.propose_profile(desk.dos.record, current_cv(desk.dos.record), llm)[0]
 
 
@@ -241,7 +260,11 @@ def build_job(desk, gaps=False):
     if desk.dos.missing() and not gaps:
         raise ServiceError("Il manque des informations : complétez la fiche, ou construisez avec des mentions « À compléter ».")
     dos, prog, profile, annex = dag.Dossier.from_dict(json.loads(json.dumps(desk.dos.to_dict()))), desk.prog, dict(desk.profile), dpieces.for_documents(desk.needs, desk.held)
-    return lambda llm, progress: dag.build_all(dos, prog, identity, profile, llm, progress=progress, pieces=annex)
+    profile_text = snippets.proposals(dos.record).get("cv_profile")
+    if profile_text:                                        # proposé dans le formulaire du CV, même s'il n'a pas été ouvert
+        dos.record["cv"] = {**(dos.record.get("cv") or {}), "profile": profile_text}
+    validated = {f for f, k in snippets.FIELDS.items() if k in reused(desk)}
+    return lambda llm, progress: dag.build_all(dos, prog, identity, profile, llm, progress=progress, pieces=annex, validated=validated)
 
 
 # ---------------------------------------------------------------- vue
@@ -249,7 +272,8 @@ def _cv_view(desk):
     rec = desk.dos.record
     cur = current_cv(rec)
     tips = cvmod.hints(rec.get("cv")) if rec.get("cv") else []
-    return {"profile": desk.ss.get("cv_prop", {}).get(desk.pid) or cur["profile"], "experiences": cvmod.format_experiences(cur["experiences"]),
+    prop, kept = desk.ss.get("cv_prop", {}).get(desk.pid), snippets.proposals(rec).get("cv_profile", "")
+    return {"profile": prop or cur["profile"] or kept, "reused": not prop and (bool(kept) or "cv_profile" in reused(desk)), "experiences": cvmod.format_experiences(cur["experiences"]),
             "education": cvmod.format_education(cur["education"]), "skills": ", ".join(cur["skills"]), "languages": cvmod.format_languages(cur["languages"]),
             "tools": ", ".join(cur["tools"]), "achievements": "\n".join(cur["achievements"]), "tips": tips}
 
@@ -265,11 +289,14 @@ def _out_view(desk):
 
 def desk_view(desk, llm_on):
     miss, st = desk.dos.missing(), dpieces.status(desk.needs, desk.held)
+    offered = snippets.proposals(desk.dos.record)
+    kept = {f: offered[k] for f, k in snippets.FIELDS.items() if k in offered}
     can_suggest = llm_on and any(k in dag.SUGGESTIBLE for k in miss) and dfields.has(desk.dos.record, "project_summary")
     groups = []
     for g in dict.fromkeys(dfields.BY_KEY[k]["group"] for k in miss):
         groups.append({"label": GROUPS_FR.get(g, g), "fields": [
-            {"key": k, "question": dfields.BY_KEY[k]["question"], "kind": dfields.BY_KEY[k]["kind"], "suggestion": desk.sugg.get(k, "")}
+            {"key": k, "question": dfields.BY_KEY[k]["question"], "kind": dfields.BY_KEY[k]["kind"], "suggestion": desk.sugg.get(k) or kept.get(k, ""),
+             "reused": k in kept and not desk.sugg.get(k)}
             for k in miss if dfields.BY_KEY[k]["group"] == g]})
     pieces = []
     for p in desk.needs:
@@ -281,6 +308,7 @@ def desk_view(desk, llm_on):
     return {"id": desk.pid, "name": pname(desk.pid), "published": desk.prog["application_requirements"]["documents_status"] == "published",
             "documents": [{"id": i, "label": lab, "chosen": i in desk.chosen} for i, lab in doc_labels(desk.docs).items()],
             "missing": len(miss), "groups": groups, "can_suggest": can_suggest, "has_suggestions": bool(desk.sugg),
+            "reused": [snippets.KINDS[k] for k in snippets.KINDS if k in reused(desk)],
             "cv": _cv_view(desk) if "cv_promoters" in desk.chosen else None, "balance": [{"key": o["key"], "label": o["label"]} for o in dag.balance_options(desk.dos.record)],
             "pieces": {"items": pieces, "provided": st["provided"], "total": st["total"], "ratio": st["ratio"], "missing_required": len(st["missing_required"])},
             "build": {k: b[k] for k in ("running", "fraction", "text", "error")} if b else None, "out": _out_view(desk)}
@@ -290,9 +318,11 @@ def view(ss, state, llm_on):
     profile = state.get("profile", {})
     ids = programme_ids(profile)
     sel = ss.get("sel_programs", [])
+    desks = [Desk(ss, state, p) for p in sel]
     return {"verified": verified(ss), "route": (ss.get("goal_route") or {}).get("name"), "llm": llm_on, "demo": demo(),
             "available": [{"id": p, "name": pname(p)} for p in PROGS if p in ids], "selected": sel, "known": known_lines(profile),
-            "profile": form_groups(profile), "desks": [desk_view(Desk(ss, state, p), llm_on) for p in sel],
+            "profile": form_groups(profile), "desks": [desk_view(d, llm_on) for d in desks],
+            "snippets": snippets.view([d.dos.record for d in desks]),
             "can_send": any(p in ss.get("dossier_out", {}) for p in sel)}
 
 

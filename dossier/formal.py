@@ -226,8 +226,9 @@ def model_rewrite(items, llm, tries=2):
     return accepted
 
 
-def make_formal(record, llm=None):
-    """-> (formal {key: sentence(s)}, origin {key: 'model'|'rules'}, review [keys still in first person])."""
+def make_formal(record, llm=None, validated=()):
+    """-> (formal {key: sentence(s)}, origin {key: 'model'|'rules'}, review [keys still in first person]).
+    validated: keys whose text the person has already validated; they are never sent to the model."""
     formal, origin, review = {}, {}, []
     raw = {k: record[k] for k in KEEP_AS_TITLE + FORMAL_KEYS if F.has(record, k) and isinstance(record[k], str)}
     for k, v in raw.items():
@@ -235,7 +236,7 @@ def make_formal(record, llm=None):
         origin[k] = "rules"
         if rv:
             review.append(k)
-    todo = {k: clean(v) for k, v in raw.items() if k in FORMAL_KEYS and not (k == "team_description" and clean(v).lower() in ("seul", "seule"))}
+    todo = {k: clean(v) for k, v in raw.items() if k in FORMAL_KEYS and k not in validated and not (k == "team_description" and clean(v).lower() in ("seul", "seule"))}
     for k, text in model_rewrite(todo, llm).items():
         formal[k], origin[k] = cap(text.rstrip(".")) + ".", "model"
         if k in review:

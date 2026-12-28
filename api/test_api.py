@@ -35,7 +35,8 @@ class Base(unittest.TestCase):
         vault = Vault(LocalStore(self.tmp.name + "/v"), 1800, self.tmp.name + "/audit.jsonl")
         h = Handoff(vault, port=0, public_host="127.0.0.1", secret_path=self.tmp.name + "/k")
         self.patches = [mock.patch.object(runtime, "get_delivery", lambda: dlv), mock.patch.object(identity, "get_handoff", lambda: h),
-                        mock.patch.dict("os.environ", {"FUNDPILOT_HISTORY": self.tmp.name + "/h.jsonl"})]
+                        mock.patch.dict("os.environ", {"FUNDPILOT_HISTORY": self.tmp.name + "/h.jsonl", "FUNDPILOT_TRACKER": self.tmp.name + "/suivi.json",
+                                                       "FUNDPILOT_SNIPPETS": self.tmp.name + "/textes.json"})]
         for p in self.patches:
             p.start()
         self.c = self.client()
@@ -262,6 +263,105 @@ class TestScreens(Base):
         self.ready()
         self.assertEqual(len(self.ok(self.c.get("/api/help/compare"))["programmes"]), 13)
         self.assertEqual(self.ok(self.c.post("/api/help/ask", json={"question": "Quels documents pour Intelaka ?"}))["messages"][-1]["role"], "assistant")
+
+
+class TestTracker(Base):
+    build = TestScreens.build
+
+    def item(self, r=None):
+        items = self.ok(r or self.c.get("/api/tracker"))["applications"]
+        self.assertEqual(len(items), 1)
+        return items[0]
+
+    def go(self, action, **data):
+        return self.c.post(f"/api/tracker/intelaka/{action}", json=data)
+
+    def test_from_the_draft_to_the_answer_and_it_survives_a_new_session(self):
+        self.ready()
+        self.assertEqual(self.item()["status"], "draft")
+        self.assertEqual(self.go("answer", outcome="accepted").status_code, 400)                    # rien n'a été envoyé
+        self.build()
+        self.assertEqual(self.item()["status"], "dossier_ready")
+        a = self.item(self.go("sent"))
+        self.assertEqual((a["status"], a["has_delay"], a["overdue"]), ("sent", True, False))
+        self.assertEqual(self.item(self.go("receipt", number="REC-2026/18"))["status"], "receipt_received")
+        self.item(self.go("note", note="Dossier remis au guichet."))
+        self.ok(self.c.post("/api/session/reset"))
+        a = self.item(self.client().get("/api/tracker"))
+        self.assertEqual((a["receipt_number"], a["note"]), ("REC-2026/18", "Dossier remis au guichet."))
+        self.assertEqual(self.item(self.go("answer", outcome="refused"))["outcome"], "refused")
+
+    def test_the_overdue_badge_and_the_follow_up(self):
+        self.ready()
+        a = self.item(self.go("sent", date="2026-01-05"))
+        self.assertEqual((a["expected_response_date"], a["overdue"]), ("2026-01-26", True))
+        self.assertIn("05/01/2026", a["follow_up"])
+
+    def test_the_agent_receipt_arrives_alone_and_a_deleted_record_stays_deleted(self):
+        self.ready()
+        self.build()
+        job = T.FakeJob({"status": "submitted", "reference": "DEMO-2026-AB123456", "verified": True, "problems": []}, alive=False)
+        self.addCleanup(sjob.clean, job.name)
+        self.session().ss["sub_job"] = {"intelaka": job.name}
+        self.ok(self.c.get("/api/portal/intelaka"))
+        a = self.item()
+        self.assertEqual((a["status"], a["receipt_number"]), ("receipt_received", "DEMO-2026-AB123456"))
+        self.assertTrue(a["sent_date"])
+        self.assertEqual(self.ok(self.c.delete("/api/tracker/intelaka"))["applications"], [])
+        self.ok(self.c.get("/api/portal/intelaka"))
+        self.assertEqual(self.ok(self.c.get("/api/tracker"))["applications"], [])
+
+    def test_identifying_data_is_refused_and_never_written(self):
+        self.ready()
+        self.go("sent")
+        for action, data in (("note", {"note": "CIN AB123456"}), ("note", {"note": "dossier de Bennani"}), ("note", {"note": "06 00 00 00 00"}),
+                             ("receipt", {"number": "AB123456"}), ("receipt", {"number": "a@b.ma"})):
+            r = self.go(action, **data)
+            self.assertEqual(r.status_code, 400, data)
+        text = Path(os.environ["FUNDPILOT_TRACKER"]).read_text(encoding="utf-8")
+        for secret in ("AB123456", "BENNANI", "Bennani", "YOUSSEF", "ATLAS", "06 00", "@"):
+            self.assertNotIn(secret, text)
+
+    def test_export_and_delete_all(self):
+        self.ready()
+        r = self.c.get("/api/tracker/export")
+        self.assertIn("attachment", r.headers["content-disposition"])
+        self.assertEqual(r.json()["applications"][0]["programme_id"], "intelaka")
+        self.assertEqual(self.ok(self.c.delete("/api/tracker"))["applications"], [])
+        self.assertFalse(Path(os.environ["FUNDPILOT_TRACKER"]).exists())
+        self.assertEqual(self.go("note", note="x").status_code, 400)
+        self.assertEqual(self.go("rien").status_code, 404)
+
+
+class TestSnippets(Base):
+    TEXT = "Atelier de savons artisanaux vendus aux hôtels de la région."
+
+    def save(self, kind="project_description", **data):
+        return self.c.post(f"/api/snippets/{kind}", json={"text": self.TEXT, **data})
+
+    def test_save_reuse_export_and_delete(self):
+        v = self.ready(project_summary="")
+        self.assertEqual([s["text"] for s in v["snippets"]], ["", "", ""])                          # rien sans un clic
+        self.assertTrue(self.ok(self.save())["saved"])
+        field = next(f for g in self.ok(self.c.get("/api/dossier"))["desks"][0]["groups"] for f in g["fields"] if f["key"] == "project_summary")
+        self.assertEqual((field["suggestion"], field["reused"]), (self.TEXT, True))
+        v = self.ok(self.c.post("/api/dossier/intelaka/fiche", json={"project_summary": self.TEXT}))
+        self.assertEqual(v["desks"][0]["reused"], ["Description du projet"])
+        self.assertEqual(self.c.get("/api/snippets/export").json()["snippets"][0]["text"], self.TEXT)
+        self.ok(self.save("activity_summary"))
+        self.assertEqual([bool(s["text"]) for s in self.ok(self.c.delete("/api/snippets/project_description"))["snippets"]], [False, False, True])
+        self.ok(self.c.delete("/api/snippets"))
+        self.assertFalse(Path(os.environ["FUNDPILOT_SNIPPETS"]).exists())
+
+    def test_a_cin_is_refused_and_a_name_needs_a_confirmation(self):
+        self.ready()
+        self.assertEqual(self.save(text="Projet porté par le titulaire de la CIN AB123456").status_code, 400)
+        self.assertEqual(self.save("rien").status_code, 400)
+        named = "Atelier de savons fondé par Youssef Bennani"
+        r = self.ok(self.save(text=named))
+        self.assertEqual((r["saved"], r["warnings"]), (False, ["un nom de personne"]))
+        self.assertFalse(Path(os.environ["FUNDPILOT_SNIPPETS"]).exists())
+        self.assertTrue(self.ok(self.save(text=named, confirm=True))["saved"])
 
 
 if __name__ == "__main__":
