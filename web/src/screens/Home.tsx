@@ -56,7 +56,7 @@ export default function Home() {
   const { view, error, reload } = useView<Session>('/session')
   const go = useNavigate()
   const reduced = useReducedMotion()
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useState(false) // le curseur est sur la bande des programmes
   useEffect(() => { document.title = 'FundPilot - financement des entreprises au Maroc' }, [])
   const names = (hidden: boolean) => <ul aria-hidden={hidden || undefined}>{programmes.map((p) => <li key={p.id}>{p.name}</li>)}</ul>
   return (
@@ -91,11 +91,8 @@ export default function Home() {
           <button className="primary" onClick={() => go('/objectif')}>Trouver la meilleure piste</button>
         </section>
       </div>
-      <section className="band nuit" aria-labelledby="programmes">
-        <div className="band-head">
-          <h2 id="programmes">Les {programmes.length} programmes que FundPilot connaît</h2>
-          {!reduced && <button className="ghost" aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Reprendre les animations' : 'Arrêter les animations'}</button>}
-        </div>
+      <section className="band nuit" aria-labelledby="programmes" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <h2 id="programmes">Les {programmes.length} programmes que FundPilot connaît</h2>
         <div className={`marquee${paused ? ' paused' : ''}`}>{names(false)}{!reduced && names(true)}</div>
       </section>
       <h2>Comment cela se passe</h2>

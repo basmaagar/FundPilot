@@ -40,9 +40,7 @@ dd { margin: 0; color: var(--encre); font-weight: 600; overflow-wrap: anywhere; 
 .door h2 { margin: 0 0 .6rem; }
 .door button { margin-top: auto; }
 .band { margin: 2.6rem calc(50% - 50vw) 0; padding: 1.8rem 0; overflow: hidden; }
-.band-head { max-width: 1160px; margin: 0 auto 1.1rem; padding: 0 1.25rem; display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; }
-.band h2 { margin: 0; }
-.ghost, .ghost:hover:not(:disabled) { background: transparent; border-color: var(--nuit-texte-2); color: var(--creme); }
+.band h2 { max-width: 1160px; margin: 0 auto 1.1rem; padding: 0 1.25rem; }
 .marquee { display: flex; width: max-content; animation: defile 60s linear infinite; }
 .marquee.paused { animation-play-state: paused; }
 .marquee ul { display: flex; list-style: none; margin: 0; padding: 0; }

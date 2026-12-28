@@ -56,11 +56,16 @@ class TestMedina(unittest.TestCase):
         top = p.locator('.paper[data-at="0"] b')
         first = top.text_content()
         expect(top).not_to_have_text(first, timeout=6000)    # la carte du dessus est passée derrière
-        self.click("Arrêter les animations")
+        place = lambda: p.locator(".marquee").evaluate("e => e.getBoundingClientRect().x")
+        p.locator(".band").hover()                           # le curseur sur la bande arrête tout
         p.wait_for_timeout(700)
-        first = top.text_content()
+        first, x = top.text_content(), place()
         p.wait_for_timeout(4600)
-        self.assertEqual(top.text_content(), first)
+        self.assertEqual((top.text_content(), place()), (first, x))
+        p.get_by_role("heading", level=1).hover()            # il la quitte : tout reprend
+        p.wait_for_timeout(500)
+        self.assertNotEqual(place(), x)
+        expect(top).not_to_have_text(first, timeout=6000)
 
     def test_reduced_motion_stops_everything(self):
         p = self.page
