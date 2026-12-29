@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { toNumber } from './api'
-import type { Card, Group, Kind, Level, Rule, Value } from './types'
+import type { Card, Group, Kind, Level, Place, Rule, Source, Value } from './types'
 
 export const STEPS = ['Choix', 'Piste', 'Identité', 'Dossier', 'Envoi']
 
@@ -268,6 +268,15 @@ export function KindBadges({ types, en }: { types: Kind[]; en?: boolean }) {
   return <>{types.map((t) => <span key={t.value} className="badge type"><KindIcon value={t.value} /> {t.label}</span>)}</>
 }
 
+export function SourceLink({ source }: { source: Source }) {
+  return <><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>, {source.date}</>
+}
+
+/** Où déposer la demande, avec sa source, ou « non précisé ». */
+export function Where({ place, en }: { place: Place; en?: boolean }) {
+  return place ? <>{place.text} <small className="cite">(Source : <SourceLink source={place.source} />)</small></> : <>{en ? 'not stated' : 'non précisé'}</>
+}
+
 /** Filtre par type : seulement les types présents, avec leur nombre. */
 export function KindFilters({ types, value, onChange, en }: { types: (Kind & { count: number })[]; value: string; onChange: (v: string) => void; en?: boolean }) {
   if (!types.length) return null
@@ -351,6 +360,7 @@ export function ProgramCard({ card, open }: { card: Card; open?: boolean }) {
       {card.soft.map((s) => <p key={s} className="muted">{s}</p>)}
       <h4>Documents {card.documents_published ? '(liste officielle)' : '(pas de liste officielle complète : documents rapportés et usuels, à confirmer auprès de l’organisme)'}</h4>
       <ul>{card.documents.map((d) => <li key={d.label}>{d.label} [{d.tag}]</li>)}</ul>
+      <p><strong>Où déposer :</strong> <Where place={card.ou_deposer} /></p>
       <p className="muted">Candidater : {card.how_to_apply}</p>
       <p className="muted">{card.website}{card.phone && ` | ${card.phone}`} | Échéance : {card.deadline}</p>
       <p className="muted">Sources : {card.sources.map((s, i) => <span key={s.url + i}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> ({s.reliability}, {s.date})</span>)} | dernière vérification {card.last_checked}</p>

@@ -94,6 +94,8 @@ def program_card(res, prog, sources, profile):
         st.markdown("**Documents** " + ("(liste officielle)" if status == "published" else "(pas de liste officielle complète : documents rapportés et usuels, à confirmer auprès de l'organisme)"))
         st.markdown("\n".join(f"- {d.get('label_fr') or d['label']} [{TAG[d['confidence']]}]" for d in docs))
         c, dl = prog["contact"], prog["deadline"]
+        place = fin.ou_deposer(prog, sources)
+        st.markdown("**Où déposer :** " + (f"{place['text']} ([{place['source']['title']}]({place['source']['url']}), {place['source']['date']})" if place else "non précisé"))
         st.caption(f"Candidater : {P(prog['how_to_apply'])}")
         st.caption(f"{c['website']}" + (f"  |  {c['phone']}" if c.get("phone") else "") + f"  |  Échéance : {DEADLINE.get(dl['type'], dl['type'])}" + (f" ({dl['date']})" if dl["date"] else "") + f" - {P(dl['note'])}")
         st.caption("Sources : " + " · ".join(f"[{sources[x['source_id']]['title']}]({sources[x['source_id']]['url']}) "

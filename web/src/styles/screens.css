@@ -66,6 +66,10 @@ summary .cite { display: block; margin-top: .3rem; font-weight: 400; }
 .prefer { border: 1px solid var(--ligne); padding: 1rem 1.2rem; margin: 0 0 1.4rem; min-width: 0; }
 .prefer legend { font-weight: 600; padding: 0 .4rem; }
 .prefer p { margin: .4rem 0 0; }
+.voies { margin: 2rem 0 1.4rem; }
+.voies h2 { margin-top: 0; }
+.voies h3 { font-size: 1.3rem; margin: 1.1rem 0 .3rem; }
+.voies .cite { overflow-wrap: anywhere; }
 .routes { list-style: none; margin: 0 0 1.4rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .routes li { display: flex; flex-direction: column; border: 1px solid; padding: 1.3rem; min-width: 0; }
 .routes li.on { outline: 2px solid var(--encre); outline-offset: -2px; }

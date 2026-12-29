@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import programmes, { type Programme } from 'virtual:programmes'
 import { post, toNumber, useView } from '../api'
 import type { GoalResult, GoalView, Mail, Preference, Question } from '../types'
-import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, Select, Tabs, Text, Verdict, type Shown } from '../ui'
+import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, Select, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
 
 type L = (fr: string, en: string) => string
 type Send = (action: string, data?: Record<string, unknown>) => Promise<boolean>
@@ -251,6 +251,7 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
       {d && (
         <>
           <h2 ref={detail} tabIndex={-1}>{L('Piste ouverte : ', 'Open route: ')}{d.name}</h2>
+          {d.ou_deposer.map((x) => <p key={x.name}><strong>{L('Où déposer', 'Where to apply')}{d.ou_deposer.length > 1 && ` (${x.name})`} :</strong> <Where place={x.place} en={en} /></p>)}
           <Select label={L('Ouvrir une piste', 'Open a route')} value={String(r.pick)} options={r.routes.map((x, i) => ({ value: String(i), label: x.name }))} onChange={(x) => send('pick', { value: Number(x) })} />
           <Tabs label={d.name} tabs={[
             { name: L('Pourquoi', 'Why'), body: <>{list(d.reasons)}<p className="muted">{L('Coût : ', 'Cost: ')}{d.cost}</p><p className="muted">{L('Délai : ', 'Time: ')}{d.time}</p></> },
@@ -264,6 +265,17 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
           <button className="primary" disabled={busy} onClick={next}>{L('Continuer : vérifier mon identité', 'Continue: verify my identity')}</button>
         </>
       )}
+      <section className="card voies" aria-labelledby="voies">
+        <h2 id="voies">{L('Autres voies', 'Other routes')}</h2>
+        <p className="muted">{L('Pour information : ce ne sont pas des programmes de la base, et FundPilot ne promet rien et ne recommande aucune plateforme.', 'For information: these are not programmes of the knowledge base. FundPilot promises nothing and recommends no platform.')}</p>
+        {r.autres_voies.map((x) => (
+          <div key={x.id}>
+            <h3>{x.title}</h3>
+            <p>{x.text}</p>
+            <p className="cite">Source : {x.sources.map((s, i) => <span key={s.url}>{i > 0 && ' · '}<SourceLink source={s} /></span>)}</p>
+          </div>
+        ))}
+      </section>
       <p className="muted">{L(`Les chiffres viennent de la base de connaissances datée de FundPilot et sont des plafonds (« jusqu’à »), pas des offres. Les programmes ne sont combinés que là où une source le permet ; pour tout autre couple, demandez à l’organisme avant de compter sur les deux. Dernière vérification des délais et cumuls : ${r.checked_on}.`,
         `Figures come from FundPilot's dated knowledge base and are ceilings ('up to'), not offers. Programmes are combined only where a source says they can be; for any other pair, ask the operator before counting on both. Processing times and combinations last checked: ${r.checked_on}.`)}</p>
     </>

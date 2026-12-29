@@ -6,12 +6,15 @@ export interface Rule { text: string; check: string; needs: string[] }
 export type Verdict = 'eligible' | 'unknown' | 'ineligible'
 export interface Session { route: string | null; verified: boolean }
 
+export interface Source { title: string; url: string; date: string }
+/** Où déposer la demande ; null = non précisé. */
+export type Place = { text: string; source: Source } | null
 export interface Kind { value: string; label: string }
 
 export interface Card {
   types: Kind[]; type_note: string
   /** Durée publiée, en mots ; null = non précisée. `credit` : une durée a un sens pour ce type. */
-  duree: string | null; credit: boolean
+  duree: string | null; credit: boolean; ou_deposer: Place
   id: string; name: string; verdict: Verdict; verdict_label: string; verification: { label: string; official: boolean; notes: string }
   summary: string; terms: string[]; benefits: string[]; unmet: Rule[]; unknown: Rule[]; met: Rule[]; soft: string[]
   documents_published: boolean; documents: { label: string; tag: string }[]; how_to_apply: string; website: string; phone: string; deadline: string
@@ -29,13 +32,14 @@ export interface Question {
 export interface Mail { enabled: boolean; subject: string; body: string; status: string | null; detail: string }
 export interface GoalResult {
   sort: Option[]; crit: string; pick: number; excluded: { name: string; reason: string; types: Kind[] }[]; checked_on: string
+  autres_voies: { id: string; title: string; text: string; sources: Source[] }[]
   /** Les types présents sur l’écran, avec leur nombre : jamais de type absent. */
   types: (Kind & { count: number })[]
   routes: { name: string; amount: string; cost: string; docs: number; days: number | null; eligible: boolean; types: Kind[]; duree: string | null; credit: boolean }[]
   duree: Preference
   besoin: Preference & { matched: boolean; others: number; open: boolean }
   lead: { name: string; eligible: boolean; amount: string | null; share: number; need: string; how: string; reasons: string[] } | null
-  detail: { name: string; reasons: string[]; cost: string; time: string; documents: { label: string; tag: string }[]; mail: Mail } | null
+  detail: { name: string; ou_deposer: { name: string; place: Place }[]; reasons: string[]; cost: string; time: string; documents: { label: string; tag: string }[]; mail: Mail } | null
 }
 /** Ce que la personne cherche : change l’ordre et ce qui est montré d’abord, jamais un verdict. */
 export interface Preference { value: string | null; options: Option[] }

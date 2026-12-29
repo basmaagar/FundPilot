@@ -42,7 +42,7 @@ def main():
         add(p, "eligibility", rules + ("\nBenefits that change with the profile:\n" + mods if mods else ""))
         add(p, "documents", documents_text(p))
         c, dl = p["contact"], p["deadline"]
-        add(p, "how_to_apply", f'{p["how_to_apply"]}\nDeadline: {dl["type"]}' + (f' ({dl["date"]})' if dl["date"] else "") + f'. {dl["note"]}\nWebsite: {c["website"]}. Phone: {c["phone"] or "not found"}.' + (f' Address: {c["address"]}.' if c.get("address") else "") + f' Submission: {c["submission_channel"]}' + (f' Email: {c["email"]}.' if c.get("email") else ""))
+        add(p, "how_to_apply", p["how_to_apply"] + (f'\nWhere to file: {p["ou_deposer"]["en"]}.' if p["ou_deposer"] else "") + f'\nDeadline: {dl["type"]}' + (f' ({dl["date"]})' if dl["date"] else "") + f'. {dl["note"]}\nWebsite: {c["website"]}. Phone: {c["phone"] or "not found"}.' + (f' Address: {c["address"]}.' if c.get("address") else "") + f' Submission: {c["submission_channel"]}' + (f' Email: {c["email"]}.' if c.get("email") else ""))
         v = p["verification"]
         cav = [f'Verification status: {v["status"].replace("_", " ")}. {v["notes"]}'] + [f"Source conflict: {x}" for x in p["conflicts"]] + [f"To verify: {x}" for x in p["to_verify"]]
         add(p, "caveats", "\n".join(cav))

@@ -435,6 +435,42 @@
    "date": "2026-12-29",
    "reliability": "official_operator",
    "note": "Read on the check date, with its product sheet."
+  },
+  {
+   "id": "marocpme_pact_scale_up",
+   "title": "PACT'SCALE UP",
+   "publisher": "Maroc PME (operator, official site)",
+   "url": "https://marocpme.gov.ma/pactscaleup/",
+   "date": "2026-12-29",
+   "reliability": "official_operator",
+   "note": "Read on the check date."
+  },
+  {
+   "id": "loi_15_18",
+   "title": "Loi n° 15-18 relative au financement collaboratif (Bulletin officiel n° 7014, 19 août 2021)",
+   "publisher": "Bank Al-Maghrib (texte publié au Bulletin officiel)",
+   "url": "https://www.bkam.ma/content/download/796587/8813659/version/1/file/1+-+LOI%2BN%C2%B015-18%2Brelative%2Bau%2Bfinancement%2Bcollaboratif.pdf",
+   "date": "2026-12-29",
+   "reliability": "official_legal",
+   "note": "Read on the check date: articles 1, 8 and 15."
+  },
+  {
+   "id": "ammc_crowdfunding",
+   "title": "Financement collaboratif : textes, guides et liste des sociétés agréées",
+   "publisher": "AMMC (Autorité marocaine du marché des capitaux)",
+   "url": "https://www.ammc.ma/fr/crowdfunding",
+   "date": "2026-12-29",
+   "reliability": "official_government_portal",
+   "note": "Read on the check date: the page links to the list of approved companies."
+  },
+  {
+   "id": "ammc_opcc",
+   "title": "Organismes de placement collectif en capital (OPCC)",
+   "publisher": "AMMC (Autorité marocaine du marché des capitaux)",
+   "url": "https://www.ammc.ma/fr/espace-epargnants/opcr-organismes-de-placement-en-capital-risque",
+   "date": "2026-12-29",
+   "reliability": "official_government_portal",
+   "note": "Read on the check date."
   }
  ],
  "programs": [
@@ -833,7 +869,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Institution financière partenaire de votre choix, qui transmet la demande à Tamwilcom",
+    "en": "Partner financial institution of your choice, which sends the request to Tamwilcom",
+    "source": "tamwilcom_intelak",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "damane_express",
@@ -1201,7 +1243,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Banque, société de crédit-bail ou association conventionnée",
+    "en": "Bank, leasing company or accredited association",
+    "source": "tamwilcom_damane_express",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "ilayki_invest",
@@ -1535,7 +1583,8 @@
    "duree_min_mois": null,
    "duree_max_mois": 84,
    "duree_source": "cri_kit_2026_08",
-   "duree_checked_on": "2026-12-29"
+   "duree_checked_on": "2026-12-29",
+   "ou_deposer": null
   },
   {
    "id": "indh_entrepreneurship",
@@ -1785,7 +1834,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Division de l'action sociale de votre préfecture ou province",
+    "en": "Social action division of your prefecture or province",
+    "source": "cri_kit_2026_08",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "tech_start",
@@ -2112,7 +2167,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Structure d'accompagnement labellisée par Tamwilcom",
+    "en": "Support structure accredited by Tamwilcom",
+    "source": "tamwilcom_tech_start",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "charte_tpme",
@@ -2628,7 +2689,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Centre régional d'investissement (CRI) de la région du projet, par voie électronique",
+    "en": "Regional Investment Centre (CRI) of the project's region, electronically",
+    "source": "decree_2_25_342",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "tech_boost",
@@ -2688,7 +2755,7 @@
     "items": [],
     "note": "No official list found in the sources. Ask the operator or the partner bank."
    },
-   "how_to_apply": "Not described in the 2026 kit; check tamwilcom.ma.",
+   "how_to_apply": "Requests are examined exclusively by accredited structures, which select and support the projects.",
    "deadline": {
     "type": "unknown",
     "date": null,
@@ -2713,6 +2780,10 @@
     {
      "source_id": "attijari_tamwilcom_programmes",
      "supports": "older programme names and honour-loan caps"
+    },
+    {
+     "source_id": "tamwilcom_tech_boost",
+     "supports": "type, repayment period and application route"
     }
    ],
    "conflicts": [
@@ -2885,7 +2956,13 @@
    "duree_min_mois": null,
    "duree_max_mois": 60,
    "duree_source": "tamwilcom_tech_boost",
-   "duree_checked_on": "2026-12-29"
+   "duree_checked_on": "2026-12-29",
+   "ou_deposer": {
+    "fr": "Structure labellisée, qui sélectionne et accompagne les projets",
+    "en": "Accredited structure, which selects and supports the projects",
+    "source": "tamwilcom_tech_boost",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "mdm_invest",
@@ -3234,7 +3311,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Banque de l'entreprise, exclusivement",
+    "en": "The company's bank, exclusively",
+    "source": "tamwilcom_mdm_invest",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "pact_maroc_pme",
@@ -3338,6 +3421,10 @@
     {
      "source_id": "maroc_ma_pacte_tpme",
      "supports": "PACTE TPME plan launch (2026)"
+    },
+    {
+     "source_id": "marocpme_pact_scale_up",
+     "supports": "online application, Scale Up rate and cap"
     }
    ],
    "conflicts": [
@@ -3481,7 +3568,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Maroc PME, candidature en ligne (page lue pour PACT' Scale Up seulement)",
+    "en": "Maroc PME, online application (page read for PACT' Scale Up only)",
+    "source": "marocpme_pact_scale_up",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "tahfiz_anapec",
@@ -3748,7 +3841,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Agence de l'ANAPEC",
+    "en": "ANAPEC agency",
+    "source": "cri_kit_2026_08",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "funding_min_mdh": 3,
@@ -3861,6 +3960,10 @@
     {
      "source_id": "tamwilcom_cofinancement",
      "supports": "CapAccess is listed among the operator's co-financing products"
+    },
+    {
+     "source_id": "tamwilcom_capaccess",
+     "supports": "type, maximum length and application route"
     }
    ],
    "to_verify": [
@@ -4099,7 +4202,13 @@
    "duree_min_mois": null,
    "duree_max_mois": 144,
    "duree_source": "tamwilcom_capaccess",
-   "duree_checked_on": "2026-12-29"
+   "duree_checked_on": "2026-12-29",
+   "ou_deposer": {
+    "fr": "Banque de l'entreprise",
+    "en": "The company's bank",
+    "source": "tamwilcom_capaccess",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "funding_min_mdh": null,
@@ -4191,6 +4300,10 @@
     {
      "source_id": "tamwilcom_cofinancement",
      "supports": "Start-TPE is listed among the operator's co-financing products"
+    },
+    {
+     "source_id": "tamwilcom_start_tpe",
+     "supports": "type, maximum length and application route"
     }
    ],
    "to_verify": [
@@ -4455,7 +4568,13 @@
    "duree_min_mois": null,
    "duree_max_mois": 60,
    "duree_source": "tamwilcom_start_tpe",
-   "duree_checked_on": "2026-12-29"
+   "duree_checked_on": "2026-12-29",
+   "ou_deposer": {
+    "fr": "Banque qui a mis en place le crédit",
+    "en": "The bank that set up the credit",
+    "source": "tamwilcom_start_tpe",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "funding_min_mdh": null,
@@ -4725,7 +4844,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Banque, ou centre d'affaires de Tamwilcom",
+    "en": "Bank, or Tamwilcom business centre",
+    "source": "cri_kit_2026_08",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "istitmar_tpe",
@@ -5031,7 +5156,13 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Portail des candidatures de Maroc PME, en ligne (compte nécessaire)",
+    "en": "Maroc PME applications portal, online (account required)",
+    "source": "marocpme_istitmar_tpe",
+    "checked_on": "2026-12-29"
+   }
   },
   {
    "id": "istitmar_pme",
@@ -5339,7 +5470,58 @@
    "duree_min_mois": null,
    "duree_max_mois": null,
    "duree_source": null,
-   "duree_checked_on": null
+   "duree_checked_on": null,
+   "ou_deposer": {
+    "fr": "Portail des candidatures de Maroc PME, en ligne (compte nécessaire)",
+    "en": "Maroc PME applications portal, online (account required)",
+    "source": "marocpme_istitmar_pme",
+    "checked_on": "2026-12-29"
+   }
+  }
+ ],
+ "autres_voies": [
+  {
+   "id": "participatif",
+   "title": {
+    "fr": "Financement participatif",
+    "en": "Crowdfunding"
+   },
+   "text": {
+    "fr": "La loi n° 15-18 encadre la collecte de fonds auprès du public par une plateforme, sous forme d'investissement, de prêt ou de don. Seules les sociétés agréées y sont autorisées : l'agrément est donné par Bank Al-Maghrib pour le prêt et le don, par l'AMMC pour l'investissement. Vérifiez que la plateforme figure sur la liste publiée par ces autorités.",
+    "en": "Law no. 15-18 governs raising funds from the public through a platform, as investment, loan or donation. Only approved companies may do so: approval is given by Bank Al-Maghrib for loans and donations, by the AMMC for investment. Check that the platform is on the list these authorities publish."
+   },
+   "sources": [
+    "loi_15_18",
+    "ammc_crowdfunding"
+   ]
+  },
+  {
+   "id": "investisseurs",
+   "title": {
+    "fr": "Investisseurs au capital",
+    "en": "Equity investors"
+   },
+   "text": {
+    "fr": "Un organisme de placement collectif en capital (OPCC) est un fonds d'investissement qui finance des PME, principalement marocaines et non cotées, notamment en achetant des titres de leur capital. Il est géré par une société de gestion.",
+    "en": "A collective investment undertaking in capital (OPCC) is an investment fund that finances SMEs, mainly Moroccan and unlisted, in particular by buying shares in their capital. It is run by a management company."
+   },
+   "sources": [
+    "ammc_opcc"
+   ]
+  },
+  {
+   "id": "apport",
+   "title": {
+    "fr": "Apport personnel",
+    "en": "Own contribution"
+   },
+   "text": {
+    "fr": "Certains programmes demandent une part de fonds propres : pour Istitmar PME, par exemple, au moins 20 % du plan de financement.",
+    "en": "Some programmes require a share of own funds: for Istitmar PME, for example, at least 20% of the financing plan."
+   },
+   "sources": [
+    "marocpme_istitmar_pme"
+   ]
   }
  ]
 }

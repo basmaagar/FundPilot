@@ -172,5 +172,41 @@ class TestDuree(unittest.TestCase):
             session(duree="eternelle")
 
 
+class TestOuDeposer(unittest.TestCase):
+    def test_every_place_is_sourced_or_empty(self):
+        src = {s["id"]: s for s in KB["sources"]}
+        empty = [p["id"] for p in KB["programs"] if p["ou_deposer"] is None]
+        self.assertEqual(empty, ["ilayki_invest"])
+        for p in KB["programs"]:
+            w = fin.ou_deposer(p, src)
+            if w:
+                self.assertTrue(src[p["ou_deposer"]["source"]]["reliability"].startswith("official"), p["id"])
+                self.assertTrue(w["text"] and w["source"]["url"].startswith("http"), p["id"])
+
+    def test_the_open_route_says_where_for_each_programme(self):
+        ss = session("expansion")
+        r = result(ss)
+        for i, x in enumerate(r["routes"]):
+            goal.act(ss, "pick", {"value": i})
+            places = result(ss)["detail"]["ou_deposer"]
+            self.assertEqual(" + ".join(p["name"] for p in places), x["name"])
+
+    def test_the_other_ways_are_sourced_and_promise_nothing(self):
+        for lang in ("fr", "en"):
+            ways = fin.autres_voies(KB, lang)
+            self.assertEqual([w["id"] for w in ways], ["participatif", "investisseurs", "apport"])
+            for w in ways:
+                self.assertTrue(w["sources"])
+                self.assertNotRegex(w["text"].lower(), r"garanti|guarantee|recommand|recommend|meilleur|best")
+        self.assertIn("15-18", fin.autres_voies(KB)[0]["text"])
+        self.assertIn("agréées", fin.autres_voies(KB)[0]["text"])
+
+    def test_they_are_shown_even_when_no_programme_fits(self):
+        r = result(session())
+        self.assertEqual(len(r["autres_voies"]), 3)
+        with mock.patch.object(goal, "_result", lambda ss: ({"eligible": [], "to_confirm": [], "excluded": [], "matched": True, "others": 0}, [])):
+            self.assertEqual(len(result(session())["autres_voies"]), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

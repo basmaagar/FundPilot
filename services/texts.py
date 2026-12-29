@@ -97,7 +97,7 @@ def program_card(res, profile):
                      for n in res["soft_notes"]],
             "documents_published": prog["application_requirements"]["documents_status"] == "published",
             "documents": [{"label": d.get("label_fr") or d["label"], "tag": TAG[d["confidence"]]} for d in kbdocs.resolve(prog, profile)],
-            "how_to_apply": P(prog["how_to_apply"]), "website": c["website"], "phone": c.get("phone") or "",
+            "ou_deposer": fin.ou_deposer(prog, SOURCES), "how_to_apply": P(prog["how_to_apply"]), "website": c["website"], "phone": c.get("phone") or "",
             "deadline": DEADLINE.get(dl["type"], dl["type"]) + (f" ({dl['date']})" if dl["date"] else "") + f" - {P(dl['note'])}",
             "sources": [{"title": SOURCES[x["source_id"]]["title"], "url": SOURCES[x["source_id"]]["url"], "date": SOURCES[x["source_id"]]["date"],
                          "reliability": RELIAB.get(SOURCES[x["source_id"]]["reliability"], "?")} for x in prog["sources"]],

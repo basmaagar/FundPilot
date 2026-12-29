@@ -28,6 +28,8 @@ Optional: `derived` (field computed from the profile), `needs_check` (sources di
 | is_industry | derived | from `sector` (`INDUSTRY_YES`, `INDUSTRY_TO_CONFIRM` in `eligibility.py`): `industry` = yes; agri_food, textile_leather, crafts, energy_green, other = to confirm; the rest = no |
 | type_principal, type_secondaire | programme | `kb/financement.py` `TYPES`: pret, garantie, subvention (premium included), pret_honneur, fonds_propres, concours, appui_non_financier; null when the source does not settle it (then `type_note`). Always with `type_source` (official) and `type_checked_on` |
 | duree_min_mois, duree_max_mois | programme | credit length in months, null when no official page publishes it; with `duree_source` and `duree_checked_on`. Used only to sort (`DUREES` in `kb/financement.py`: short <= 12, medium 13-84, long > 84, FundPilot's own markers) |
+| ou_deposer | programme | {fr, en, source, checked_on}: who receives the application; null ("non précisé") when the sources disagree or say nothing |
+| autres_voies | top level | routes that are not programmes (crowdfunding, equity investors, own contribution): short text, official sources only |
 | is_company | derived | true for sarl, sa, none_yet (company existing or being created); every other legal status = to confirm, never eligible by default |
 | legal_status | enum | none_yet, auto_entrepreneur, personne_physique, sarl, sa, cooperative, association, other |
 | purpose | enum | working_capital, equipment, expansion, creation, consulting_support |

@@ -73,6 +73,22 @@ def duration_text(duration, lang="fr"):
     return None if lo is None else ("from " if en else "à partir de ") + m(lo)
 
 
+def ou_deposer(program, sources, lang="fr"):
+    """Où déposer la demande, avec sa source ; None = non précisé."""
+    w = program.get("ou_deposer")
+    if not w:
+        return None
+    s = sources[w["source"]]
+    return {"text": w[lang], "source": {"title": s["title"], "url": s["url"], "date": w["checked_on"]}}
+
+
+def autres_voies(kb, lang="fr"):
+    """Les autres voies que les programmes : information sourcée, sans promesse ni plateforme recommandée."""
+    sources = {s["id"]: s for s in kb["sources"]}
+    return [{"id": v["id"], "title": v["title"][lang], "text": v["text"][lang], "sources": [{k: sources[i][k] for k in ("title", "url", "date")} for i in v["sources"]]}
+            for v in kb.get("autres_voies", [])]
+
+
 def label(code, lang="fr"):
     return TYPES[code][0 if lang == "fr" else 1]
 

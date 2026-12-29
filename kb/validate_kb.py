@@ -69,6 +69,11 @@ def main():
         elif lo is not None and hi is not None and lo > hi: errs.append(f"{pid}: duree_min_mois is above duree_max_mois")
         if (lo, hi) != (None, None) and (not (SRC.get(p.get("duree_source")) or {"reliability": ""})["reliability"].startswith("official") or not ISO.match(p.get("duree_checked_on") or "")):
             errs.append(f"{pid}: a duration needs an official duree_source and its duree_checked_on date")
+        if "ou_deposer" not in p: errs.append(f"{pid}: missing ou_deposer (null when no source says where to apply)")
+        elif p["ou_deposer"] is not None:
+            w = p["ou_deposer"]
+            if not (w.get("fr") and w.get("en")) or not ISO.match(w.get("checked_on") or "") or not (SRC.get(w.get("source")) or {"reliability": ""})["reliability"].startswith("official"):
+                errs.append(f"{pid}: ou_deposer needs fr, en, checked_on and an official source")
         c = p["contact"]
         if c.get("email"):
             src = next((x for x in kb["sources"] if x["id"] == c.get("email_source")), None)
@@ -100,6 +105,10 @@ def main():
         for f_ in ar.get("extra_fields", []):
             if f_ not in FIELDS: errs.append(f"{pid}: extra_fields has unknown field {f_}")
         if not isinstance(ar.get("ask_operator"), list): errs.append(f"{pid}: ask_operator must be a list")
+    for v in kb.get("autres_voies", []):
+        if not all(v[k].get(x) for k in ("title", "text") for x in ("fr", "en")) or not v.get("sources"): errs.append(f"autres_voies.{v.get('id')}: needs titles, texts and sources")
+        for s in v.get("sources", []):
+            if not (SRC.get(s) or {"reliability": ""})["reliability"].startswith("official"): errs.append(f"autres_voies.{v['id']}: {s} is not a known official source")
     print(f'{len(kb["programs"])} programs, {len(sids)} sources, {len(errs)} problems')
     for e in errs: print(" -", e)
     sys.exit(1 if errs else 0)
