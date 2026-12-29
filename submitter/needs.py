@@ -10,6 +10,7 @@ submit button, so the person can complete it and start again."""
 import re
 
 from .facts import date_forms, digits, plain
+from .secrets_interdits import REFUS, libelle_secret
 
 BANKS = ["Banque Atlas Démo", "Banque du Souss Démo", "Caisse du Rif Démo", "Crédit Maghreb Démo"]
 CITIES = ["Casablanca", "Rabat", "Salé", "Kénitra", "Marrakech", "Fès", "Meknès", "Tanger", "Tétouan", "Agadir", "Oujda"]
@@ -129,6 +130,8 @@ def missing(program, facts, profile=None, answers=None):
 
 def validate(key, value):
     """-> error text or ''."""
+    if str(key).startswith("extra:") and libelle_secret(key[6:]):
+        return REFUS
     spec = CATALOGUE.get(key)
     if spec is None:
         return ""
@@ -145,6 +148,8 @@ def apply(facts, answers, consent=False):
     for k, v in (answers or {}).items():
         if v is None or str(v).strip() == "":
             continue
+        if k.startswith("extra:") and libelle_secret(k[6:]):
+            continue                                     # a password never becomes a fact, wherever it comes from
         if k.startswith("extra:"):                       # a field of a portal the catalogue does not know: the fact carries the field's own words
             n += 1
             facts.add(f"portail.extra_{n}", f"Réponse de l'utilisateur à « {k[6:]} »", str(v).strip())

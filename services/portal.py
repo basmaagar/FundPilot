@@ -187,7 +187,7 @@ def complete(c, values, files, consent):
                 bad.append(f"{lab} : cette pièce n'est pas dans la liste de FundPilot ; joignez-la depuis la page Pièces justificatives.")
             continue
         v, k = str(values.get(lab) or "").strip()[:2000], SN.key_for_label(lab, c.pid)
-        err = SN.validate(k, v) if not k.startswith("extra:") else ("" if v else "Réponse vide.")
+        err = SN.validate(k, v) or ("Réponse vide." if k.startswith("extra:") and not v else "")
         if err:
             bad.append(f"{lab} : {err}")
         else:

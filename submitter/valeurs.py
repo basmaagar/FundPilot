@@ -4,6 +4,7 @@ trompeur, ou un modèle détourné, ne peut pas la faire écrire ailleurs."""
 import re
 
 from .facts import date_forms, digits, plain
+from .secrets_interdits import champ_secret
 
 SENSIBLES = ("identite.", "contact.", "portail.identifiant", "portail.code_acces", "portail.mre_carte", "portail.numero_ae", "entreprise.ice", "entreprise.rc")
 
@@ -39,6 +40,8 @@ def pour_champ(facts, snap, c, source, reponses=None):
     """Zone de texte ou liste. -> (valeur ou option, [faits]). Lève Refus."""
     if c.get("kind") not in ("textbox", "select"):
         raise Refus("ce repère n'est ni une zone de texte ni une liste")
+    if champ_secret(snap, c):
+        raise Refus("mot de passe ou code personnel")
     cle = _connexion(snap, c) or (reponses or {}).get(c.get("label"))
     if not cle:
         act = _regle(facts, c)

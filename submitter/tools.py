@@ -14,6 +14,7 @@ import re
 from agents.garde import detecter
 from audit import ErreurJournal
 
+from . import secrets_interdits as secrets
 from . import valeurs
 from .actions import ACTIONS, valider
 from .browser import DomaineBloque, PortalError
@@ -28,7 +29,7 @@ ACCORD = "Votre accord pour les déclarations sur l'honneur"
 DEMANDE_ACCORD = "Je dois cocher les déclarations (attestation sur l'honneur, conditions générales) en votre nom. Confirmez-vous ?"
 ROBOT = "Vérification « Je ne suis pas un robot » : seule une personne peut la résoudre."
 FINS = {"submitted": "", "cannot_continue": "L'agent n'a pas pu aller plus loin avec ce formulaire.", "needs_info": "Des informations obligatoires manquent."}
-REFUS = {"robot check refused", "not grounded", "no consent", "information missing", "action_hors_liste", "format_invalide", "unknown tool"}
+REFUS = {"secret field", "robot check refused", "not grounded", "no consent", "information missing", "action_hors_liste", "format_invalide", "unknown tool"}
 
 NOMS = {"tool": "outil", "file": "fichier", "kind": "genre", "submit": "envoi"}          # the event as the page knows it -> the audit log
 
@@ -67,7 +68,13 @@ class Toolbox:
     def _page(self):
         self.snap = self.portal.snapshot()
         self.relever()
+        if not self.finished and self._page_secrete():
+            self._log("read_page", False, error="secret field")
+            self.finished = {"outcome": "cannot_continue", "summary": secrets.MESSAGE}      # le dépôt s'arrête ici : rien n'est demandé ni saisi
         return self.portal.render(self.snap)
+
+    def _page_secrete(self):
+        return any(secrets.champ_secret(self.snap, c) for c in (self.snap or {}).get("controls", []))
 
     def noter(self, type_, cible="", resultat="", acteur=None, **detail):
         """One line of the audit log (audit/). `detail`: codes and counts written by the program, never a value nor a text of the page.
@@ -248,6 +255,9 @@ class Toolbox:
         if c.get("id") == "robot-code":
             self._log("fill", False, ref=ref, error="robot check refused")
             return {"ok": False, "error": "Only the person may solve the verification. Call hand_to_human."}
+        if secrets.champ_secret(self.snap, c):
+            self._log("fill", False, ref=ref, error="secret field")
+            return {"ok": False, "error": "Passwords and personal codes are never typed. Call finish with cannot_continue."}
         if c.get("kind") not in (None, "textbox"):
             return {"ok": False, "error": f"{ref} is a {c.get('kind')}, not a text box."}
         ok, why = self.facts.grounded(value, source)
@@ -330,6 +340,9 @@ class Toolbox:
 
     # ---------------------------------------------------------------- the person
     def t_ask_user(self, question, kind="text", options=None, document=None):
+        if secrets.libelle_secret(question) or self._page_secrete():
+            self._log("ask_user", False, kind=kind, error="secret field")
+            return {"ok": False, "error": "A password or a personal code is never asked for. Call finish with cannot_continue."}
         fkey = (document or question) if kind == "file" else None
         if fkey and self.failed_files.get(fkey, 0) >= MAX_FILE_ASKS:        # asked enough: stop, and say which document is missing
             self._log("ask_user", False, kind=kind, error="gave up", document=document)
@@ -371,6 +384,9 @@ class Toolbox:
 
     def t_report_missing(self, label, kind="text", options=None, hint=None, page=None):
         """A required control no fact can fill. The run goes on with the rest, then stops BEFORE the submit button."""
+        if secrets.libelle_secret(label) or self._page_secrete():                   # never listed as something the person could give to FundPilot
+            self._log("report_missing", False, kind=kind, error="secret field")
+            return {"ok": False, "error": "A password or a personal code is never asked for. Call finish with cannot_continue."}
         if not any(m["label"] == label for m in self.missing):
             self.missing.append({"label": label, "kind": kind, "options": [o for o in (options or []) if o and not str(o).strip().startswith(("—", "-"))],
                                  "hint": hint or "", "page": page or (self.snap or {}).get("h1", "")})

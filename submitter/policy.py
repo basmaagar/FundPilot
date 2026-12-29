@@ -438,7 +438,8 @@ class GeminiPolicy:
         facts = "\n".join(f"- {f['key']}: {f['description']}" for f in self.facts.listing())
         docs = "\n".join(f"- {d['document']}: {d['title']} ({'available' if d['available'] else 'NOT available'})" for d in self.facts.doc_listing())
         return (f"Funding wanted: {self.program_text}\n\nFacts the program can type (you never see their values):\n{facts}\n\nDocuments:\n{docs}\n\n"
-                "Portal login: facts 'portail.identifiant' and 'portail.code_acces'.\n" +
+                "No account is needed. Only if the page is titled 'Connexion au guichet' (old demo site): facts 'portail.identifiant' and 'portail.code_acces'.\n"
+                "Never ask for, or type, a password or a personal code: if the page wants one, call finish with cannot_continue.\n" +
                 ("The user HAS agreed that you tick the declarations in their name.\n" if getattr(self.facts, "consent", False) else "The user has NOT agreed to the declarations.\n") +
                 "\nThe first page description follows.")
 

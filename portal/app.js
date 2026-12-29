@@ -1,12 +1,11 @@
 /* Guichet Demo: the user interface. DEMONSTRATION ONLY: nothing is stored on a server or sent anywhere.
    Options in the address: ?variant=N (seeded changes of labels and field order), ?pdf_only=1, ?captcha=off,
-   ?timeout=SECONDS (session timeout), ?today=YYYY-MM-DD (fixed date for tests). */
+   ?today=YYYY-MM-DD (fixed date for tests). No account, no login: the portal never asks for a password or a code. */
 (function () {
   'use strict';
   const G = window.GD;
   const app = document.getElementById('app');
   const KEY = 'gd_state', OPTKEY = 'gd_opt', RKEY = 'gd_receipt';
-  const DEMO_EMAIL = 'demo@guichet-demo.example', DEMO_CODE = '000000';
   const MAX_BYTES = 5 * 1024 * 1024;
 
   const parse = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
@@ -22,17 +21,15 @@
     variant: numOr(Q.get('variant'), saved.variant || 0),
     pdfOnly: Q.has('pdf_only') ? Q.get('pdf_only') === '1' : !!saved.pdfOnly,
     captchaOff: Q.has('captcha') ? Q.get('captcha') === 'off' : !!saved.captchaOff,
-    timeout: numOr(Q.get('timeout'), saved.timeout || 1200),
     today: Q.get('today') || saved.today || null,
     testHooks: Q.get('test_hooks') === '1',      // exposes the robot code to automated tests only
   };
   store.set(OPTKEY, JSON.stringify(OPT));
 
-  const S = Object.assign({ auth: false, expired: false, programme: null, data: {}, files: {}, done: {}, decl: { attest: false, cond: false, robot: false } },
+  const S = Object.assign({ programme: null, data: {}, files: {}, done: {}, decl: { attest: false, cond: false, robot: false } },
     parse(store.get(KEY)) || {});
   const FILES = {};                     // File objects stay in memory only (they cannot be restored after a reload)
   const save = () => store.set(KEY, JSON.stringify(S));
-  let lastActivity = Date.now();
 
   function today() {
     if (OPT.today && /^\d{4}-\d{2}-\d{2}$/.test(OPT.today)) { const [y, m, d] = OPT.today.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); }
@@ -61,7 +58,7 @@
   const STEPS = [['programme', 'Programme'], ['1', 'Identité'], ['2', 'Entreprise'], ['3', 'Projet'], ['4', 'Déclarations'], ['documents', 'Documents'], ['recapitulatif', 'Récapitulatif']];
   function shell(route, title, body) {
     document.title = `${title} · Guichet Démo Financement`;
-    const nav = S.auth && route !== 'login' && route !== 'recu' ? h('nav', { 'aria-label': 'Étapes de la demande', class: 'steps' },
+    const nav = route !== 'recu' ? h('nav', { 'aria-label': 'Étapes de la demande', class: 'steps' },
       h('ol', {}, STEPS.map(([r, t]) => h('li', { class: (r === route ? 'current ' : '') + (isDone(r) ? 'done' : ''), 'aria-current': r === route ? 'step' : null },
         h('a', { href: '#/' + (/^\d$/.test(r) ? 'etape/' + r : r) }, t))))) : null;
     const out = h('div', { class: 'wrap' },
@@ -74,19 +71,15 @@
   function isDone(r) { return /^\d$/.test(r) ? !!S.done[r] : r === 'programme' ? !!S.programme : !!S.done[r]; }
   function renderHeader() {
     const hd = document.getElementById('hdr');
-    hd.replaceChildren(h('div', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, 'GD'), h('span', {}, 'Guichet Démo Financement')),
-      S.auth ? h('button', { type: 'button', class: 'link', onclick: logout }, 'Se déconnecter') : null);
+    hd.replaceChildren(h('div', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, 'GD'), h('span', {}, 'Guichet Démo Financement')));
   }
-  function logout() { S.auth = false; S.expired = false; save(); renderHeader(); go('login'); }
 
   // ---------------------------------------------------------------- routing
   function go(r) { if (location.hash === '#/' + r) route(); else location.hash = '#/' + r; }
   function route() {
     renderHeader();
     const m = /^#\/([^/]*)(?:\/(\d))?/.exec(location.hash) || [];
-    let r = m[1] || (S.auth ? 'programme' : 'login'), n = m[2] ? +m[2] : 0;
-    if (r !== 'login' && !S.auth) { r = 'login'; }
-    if (r === 'login') return viewLogin();
+    const r = m[1] || 'programme', n = m[2] ? +m[2] : 0;
     if (r === 'recu') return viewReceipt();
     if (r === 'programme') return viewProgramme();
     if (!S.programme) return go('programme');
@@ -94,27 +87,6 @@
     if (r === 'documents') { if (!S.done[4]) return go('etape/4'); return viewDocuments(); }
     if (r === 'recapitulatif') { if (!S.done.documents) return go('documents'); return viewRecap(); }
     return go('programme');
-  }
-
-  // ---------------------------------------------------------------- login
-  function viewLogin() {
-    const err = h('p', { class: 'error', role: 'alert', id: 'login-err' });
-    const email = h('input', { id: 'login-email', name: 'email', type: 'email', autocomplete: 'username', required: true });
-    const code = h('input', { id: 'login-code', name: 'code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', required: true });
-    const form = h('form', { class: 'card', novalidate: true, onsubmit: (e) => {
-      e.preventDefault();
-      if (email.value.trim().toLowerCase() === DEMO_EMAIL && code.value.trim() === DEMO_CODE) { S.auth = true; S.expired = false; lastActivity = Date.now(); save(); go(S.programme ? 'programme' : 'programme'); }
-      else err.textContent = 'Identifiants incorrects. Vérifiez l\'adresse e-mail et le code.';
-    } },
-      h('div', { class: 'field' }, h('label', { for: 'login-email' }, 'Adresse e-mail'), email),
-      h('div', { class: 'field' }, h('label', { for: 'login-code' }, 'Code d\'accès'), code),
-      err, h('button', { type: 'submit', class: 'primary' }, 'Se connecter'));
-    shell('login', 'Connexion', [
-      h('h1', {}, 'Connexion au guichet'),
-      S.expired ? h('p', { class: 'notice warn', role: 'alert' }, 'Votre session a expiré par sécurité. Reconnectez-vous : votre brouillon est conservé.') : null,
-      h('p', {}, 'Déposez une demande de financement en ligne : choix du programme, formulaire en quatre étapes, pièces justificatives, récapitulatif.'),
-      h('aside', { class: 'notice' }, h('strong', {}, 'Compte de démonstration. '), `Adresse : ${DEMO_EMAIL}  ·  code : ${DEMO_CODE}`),
-      form]);
   }
 
   // ---------------------------------------------------------------- programme
@@ -353,12 +325,6 @@
     S.programme = null; S.data = {}; S.files = {}; S.done = {}; S.decl = { attest: false, cond: false, robot: false };
     Object.keys(FILES).forEach((k) => delete FILES[k]); store.del(RKEY); save(); go('programme');
   }
-
-  // ---------------------------------------------------------------- session timeout
-  ['click', 'keydown', 'input', 'change'].forEach((ev) => document.addEventListener(ev, () => { lastActivity = Date.now(); }, true));
-  setInterval(() => {
-    if (S.auth && (Date.now() - lastActivity) / 1000 > OPT.timeout) { S.auth = false; S.expired = true; save(); go('login'); route(); }
-  }, 1000);
 
   window.addEventListener('hashchange', route);
   window.guichetDemo = { options: OPT, lastReceipt: () => parse(store.get(RKEY)), state: () => JSON.parse(JSON.stringify(S)) };

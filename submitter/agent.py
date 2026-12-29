@@ -114,7 +114,7 @@ def _loop(policy, portal, tb, facts, on_event, max_errors):
     basculer = getattr(policy, "basculer", lambda raison: False)
     tb.compteur.verifier()                               # stopped by a limit before, and nobody decided to go on
     obs = tb.call("read_page", {})
-    while True:
+    while not tb.finished:                               # the first page may already stop the run (a password field)
         tb.compteur.etape()
         if tb.injections:                                # the page, a file name or the model carries an order: the rules alone go on
             basculer("injection suspectée")

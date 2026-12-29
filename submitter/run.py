@@ -67,6 +67,7 @@ def run_submission(url, identity, profile, record, files, *, policy="rules", pro
                    human=None, login=("demo@guichet-demo.example", "000000"), max_steps=None, key=None, on_event=None, answers=None, consent=False, on_portal=None):
     facts = build_facts(identity, profile, record, files)
     interactive = ask is not None
+    # compte fictif de l'ancien site de démonstration ; à supprimer quand le site sans connexion est en ligne (secrets_interdits.py)
     facts.add("portail.identifiant", "Adresse e-mail du compte du portail", login[0])
     facts.add("portail.code_acces", "Code d'accès du compte du portail", login[1])
     N.apply(facts, answers, consent)

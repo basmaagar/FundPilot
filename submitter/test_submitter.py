@@ -258,10 +258,7 @@ class TestGuardrails(Base):
         with Portal(f"{self.srv.base}?today={TODAY}&test_hooks=1", approve=lambda s: True) as portal:
             tb = Toolbox(portal, facts)
             tb.call("read_page", {})
-            for c in ("portail.identifiant", "portail.code_acces"):
-                pass
-            portal.page.evaluate("1")           # the login page has no robot field: build the situation by hand
-            portal.page.goto(f"{self.srv.base}?today={TODAY}&test_hooks=1#/login")
+            # the first page has no robot field: build the situation by hand
             tb.snap = {"controls": [{"ref": "r1", "kind": "textbox", "label": "x", "id": "robot-code"}]}
             out = tb.call("fill", {"ref": "r1", "value": "ABCDE", "source": ["identite.nom"]})
             self.assertFalse(out["ok"])
@@ -283,13 +280,16 @@ class TestGuardrails(Base):
         from submitter.tools import Toolbox
         facts = facts_for()
         with Portal(f"{self.srv.base}?today={TODAY}") as portal:
+            portal.page.check("input[name=programme] >> nth=0")
+            portal.page.click("button[type=submit]")
+            portal.page.wait_for_selector('[data-field="email"] input')
             tb = Toolbox(portal, facts)
             tb.call("read_page", {})
             ref = next(c["ref"] for c in tb.snap["controls"] if c["kind"] == "textbox")
             out = tb.call("fill", {"ref": ref, "value": "pirate@example.com", "source": ["contact.email"]})
             self.assertFalse(out["ok"])
             self.assertIn("Refused", out["error"])
-            self.assertEqual(portal.snapshot()["controls"][0]["value"], "")
+            self.assertEqual(next(c for c in portal.snapshot()["controls"] if c["ref"] == ref)["value"], "")
 
 
 class TestJob(Base):

@@ -30,6 +30,7 @@ SAISIES_JS = r"""
       c.nature = t === 'radio' ? 'choix' : 'case'; c.valeur = t === 'radio' ? c.libelle : 'cochée';
       if (t === 'radio') c.libelle = titre || e.name || c.libelle;
     } else if (t === 'select') { c.nature = 'choix'; const o = e.value ? Array.from(e.selectedOptions).map((x) => x.text) : []; c.valeur = o.join(', '); }
+    if (t === 'password' && c.valeur) c.valeur = '(masqué)';                   // un mot de passe tapé par la personne n'est jamais relevé
     if (c.valeur.trim()) out.push(c);
   });
   return { page: T(document.querySelector('h1')), saisies: out };

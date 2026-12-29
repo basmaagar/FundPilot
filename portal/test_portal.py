@@ -124,12 +124,6 @@ class Base(unittest.TestCase):
     def open(self, qs=""):
         self.page.goto(f"{self.srv.url}?today={TODAY}&{qs}")
 
-    def login(self):
-        p = self.page
-        p.fill("#login-email", "demo@guichet-demo.example")
-        p.fill("#login-code", "000000")
-        p.click("button[type=submit]")
-
     def choose(self, prog="intelaka"):
         self.page.check(f"#prog-{prog}")
         self.page.click("button[type=submit]")
@@ -139,7 +133,6 @@ class Base(unittest.TestCase):
 
     def to_step(self, n, qs="captcha=off", prog="intelaka"):
         self.open(qs)
-        self.login()
         self.choose(prog)
         for i, data in enumerate((STEP1, STEP2, STEP3), 1):
             if i == n:
@@ -150,7 +143,6 @@ class Base(unittest.TestCase):
 
     def to_documents(self, qs="captcha=off", prog="intelaka"):
         self.open(qs)
-        self.login()
         self.choose(prog)
         for data in (STEP1, STEP2, STEP3):
             fill(self.page, data)
@@ -199,7 +191,6 @@ class TestFlow(Base):
 
     def test_program_b_needs_the_bank_letter(self):
         self.open("captcha=off")
-        self.login()
         self.choose("damane_express")
         s3 = dict(STEP3, banque_accord=STEP3["banque"])
         s3.pop("banque")
@@ -262,7 +253,6 @@ def step3_for(pid):
 class TestAllProgrammes(Base):
     def run_programme(self, pid, qs="captcha=off"):
         self.open(qs)
-        self.login()
         self.choose(pid)
         for data in (STEP1, STEP2, step3_for(pid)):
             fill(self.page, data)
@@ -300,7 +290,6 @@ class TestAllProgrammes(Base):
 
     def test_programme_page_lists_every_programme(self):
         self.open("captcha=off")
-        self.login()
         self.page.wait_for_selector("input[name=programme]")
         self.assertEqual(self.page.locator("input[name=programme]").count(), len(KB_IDS))
         self.assertEqual(self.page.locator("input[name=programme]:disabled").count(), 0)
@@ -314,7 +303,6 @@ class TestAllProgrammes(Base):
 
     def to_step3(self, pid):
         self.open("captcha=off")
-        self.login()
         self.choose(pid)
         for data in (STEP1, STEP2):
             fill(self.page, data)
@@ -436,7 +424,6 @@ class TestTraps(Base):
 
     def test_cannot_skip_steps(self):
         self.open("captcha=off")
-        self.login()
         self.choose()
         self.page.goto(self.page.url.split("#")[0] + "#/documents")
         self.page.wait_for_selector("h1")
@@ -478,21 +465,22 @@ class TestTraps(Base):
         self.page.click(".challenge button")
         self.assertTrue(any("incorrect" in t for t in self.err_text()))
 
-    def test_session_expires_and_draft_is_kept(self):
-        self.to_step(2, qs="captcha=off&timeout=2")
-        self.page.wait_for_timeout(4500)
-        self.assertIn("Connexion", self.page.inner_text("h1"))
-        self.assertIn("expiré", self.page.inner_text("main"))
-        self.login()
-        self.page.goto(self.page.url.split("#")[0] + "#/etape/1")
-        self.assertEqual(self.page.locator('[data-field="nom"] input').input_value(), "BENNANI")
+    def test_there_is_no_login_and_no_secret_field(self):
+        self.open("captcha=off")
+        for where in ("", "#/login", "#/connexion"):            # une ancienne adresse mène au choix du programme
+            self.page.goto(self.page.url.split("#")[0] + where)
+            self.page.wait_for_selector("input[name=programme]")
+        self.assertIn("Choisissez un programme", self.page.inner_text("h1"))
+        source = "".join((HERE / f).read_text(encoding="utf-8") for f in ("app.js", "fields.js", "index.html"))
+        for word in ("type: 'password'", 'type="password"', "login-", "DEMO_CODE", "Mot de passe", "Code d\\'accès"):
+            self.assertNotIn(word, source)
 
-    def test_wrong_login(self):
-        self.open()
-        self.page.fill("#login-email", "x@y.z")
-        self.page.fill("#login-code", "111111")
-        self.page.click("button[type=submit]")
-        self.assertIn("incorrects", self.page.inner_text("#login-err"))
+    def test_the_email_is_only_a_contact_field(self):
+        self.open("captcha=off")
+        self.assertEqual(self.page.locator("input[type=email]").count(), 0)
+        self.choose()
+        self.page.wait_for_selector('[data-field="email"]')
+        self.assertEqual(self.page.locator('[data-field="email"] input').get_attribute("autocomplete"), "email")
 
 
 class TestVariants(Base):

@@ -146,7 +146,7 @@ def missing_form(pid, d, res, prog, out, chosen, record):
             bad = []
             for lab, v in vals.items():
                 k = SN.key_for_label(lab, pid)
-                err = SN.validate(k, v) if not k.startswith("extra:") else ("" if str(v).strip() else "Réponse vide.")
+                err = SN.validate(k, v) or ("Réponse vide." if k.startswith("extra:") and not str(v).strip() else "")
                 if err:
                     bad.append(f"{lab} : {err}")
                 else:

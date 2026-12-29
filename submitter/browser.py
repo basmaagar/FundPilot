@@ -59,6 +59,9 @@ SNAP_JS = r"""
     if (kind === 'radio') { const g = e.closest('[role=radiogroup]'); const gl = g ? T(document.getElementById(g.getAttribute('aria-labelledby'))) : ''; c.label = (gl ? gl + ' → ' : '') + c.label; c.checked = e.checked; }
     if (kind === 'checkbox') c.checked = e.checked;
     if (kind === 'textbox' || kind === 'select') c.value = e.value;
+    if (tag === 'input' && (e.type === 'password' || /password|one-time-code|cc-csc/.test(e.autocomplete || ''))) {   // jamais lu : on dit seulement qu'il est rempli
+      c.secret = true; c.masque = e.type === 'password'; c.value = e.value ? '(masqué)' : '';
+    }
     if (kind === 'select') c.options = Array.from(e.options).map((o) => o.text);
     if (kind === 'link') c.href = e.getAttribute('href');
     if (e.disabled) c.disabled = true;
