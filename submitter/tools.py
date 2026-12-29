@@ -12,6 +12,7 @@ actions.py, then the values, documents and texts computed by valeurs.py. Every e
 import re
 
 from agents.garde import detecter
+from audit import ErreurJournal
 
 from . import valeurs
 from .actions import ACTIONS, valider
@@ -29,11 +30,21 @@ ROBOT = "Vérification « Je ne suis pas un robot » : seule une personne peut l
 FINS = {"submitted": "", "cannot_continue": "L'agent n'a pas pu aller plus loin avec ce formulaire.", "needs_info": "Des informations obligatoires manquent."}
 REFUS = {"robot check refused", "not grounded", "no consent", "information missing", "action_hors_liste", "format_invalide", "unknown tool"}
 
+NOMS = {"tool": "outil", "file": "fichier", "kind": "genre", "submit": "envoi"}          # the event as the page knows it -> the audit log
+
+
+def _nom_sur(nom, document):
+    """A file name FundPilot made goes to the log; one the person chose may carry a name, and does not."""
+    from dossier.templates import FILENAMES
+    base = str(nom).rsplit(".", 1)[0]
+    return nom if base in FILENAMES.values() or base == document or re.match(r"P\d{2}_", base) else "(fichier fourni)"
+
+
 MAX_FILE_ASKS = 3          # a document the person did not give (no answer, or a file that cannot be read) is asked for this many times
 
 
 class Toolbox:
-    def __init__(self, portal, facts, ask=None, human=None, program=None, plafonds=None):
+    def __init__(self, portal, facts, ask=None, human=None, program=None, plafonds=None, journal=None):
         self.portal, self.facts = portal, facts
         self.ask = ask or (lambda q, kind, options, document: None)
         self.human = human or (lambda reason: portal.wait_for_human_robot_check())
@@ -43,11 +54,11 @@ class Toolbox:
         self.failed_files = {}          # document -> how many times the person was asked for it without giving a readable file
         self.finished = None
         self.blocked_attempts = 0
-        self.program, self.acteur = program, "code"
+        self.program, self.acteur, self.journal = program, "code", journal
         self.compteur = Compteur(plafonds, self.noter)
         self.envoi_demande = False
         self.sans_question = ask is None
-        self.trace = []                 # every action, refusal and suspicion, without any value: what the audit log receives
+        self.trace = []                 # every action, refusal and suspicion, without any value: what the audit log received
         self.injections = 0
         self.reponses = {}              # control label -> fact key of the answer the person gave for it (questions proposed by the model)
         self.missing = []               # what the run could not ground (label, kind, options, hint): reported, never asked in the middle of the run
@@ -59,8 +70,16 @@ class Toolbox:
         return self.portal.render(self.snap)
 
     def noter(self, type_, cible="", resultat="", acteur=None, **detail):
-        """One line of the audit trail. `detail`: codes and counts written by the program, never a value nor a text of the page."""
+        """One line of the audit log (audit/). `detail`: codes and counts written by the program, never a value nor a text of the page.
+        When the log cannot be written ErreurJournal goes up and stops the run: no action without a trace."""
+        if self.journal:
+            self.journal.ajouter(type_, acteur or self.acteur, cible, resultat, **detail)
         self.trace.append({"type": type_, "acteur": acteur or self.acteur, "cible": cible, "resultat": resultat, "detail": detail})
+
+    def _agir(self, outil, c, faire, *args):
+        """Act on the page. The intention is written down first, the outcome by _log: a crash in between still leaves a trace."""
+        self.noter("action_agent", c.get("label") or "", "engage", outil=outil)
+        return faire(*args)
 
     def suspecter(self, ou, motifs, acteur="code"):
         self.injections += 1
@@ -85,7 +104,7 @@ class Toolbox:
         self.events.append(e)
         refus = not ok and (refus or kw.get("error") in REFUS)
         self.noter("action_refusee" if refus else "action_agent", kw.get("label") or "", "refusee" if refus else "ok" if ok else "echec",
-                   **{("outil" if k == "tool" else k): v for k, v in e.items() if k not in ("label", "chars", "ok") and v is not None})
+                   **{NOMS.get(k, k): (_nom_sur(v, e.get("document")) if k == "file" else v) for k, v in e.items() if k not in ("label", "chars", "ok") and v is not None})
 
     # ---------------------------------------------------------------- dispatcher
     def call(self, name, args, acteur="code"):
@@ -94,7 +113,10 @@ class Toolbox:
             cle, modele = self._cle(name, args), acteur == "modele"
             if name != "ask_user":                          # the person may leave questions unanswered; files have their own limit
                 self.compteur.tentative(cle, modele)
+            avant = len(self.events)
             out = self._modele(name, args) if modele else self._call(name, args)
+            if not out.get("ok") and len(self.events) == avant:              # refused before any step was counted: still written down
+                self.noter("action_refusee", cle[2], "refusee", outil=name if name in ACTIONS else "inconnue")
             if not out.get("ok"):
                 self.compteur.echec(cle, modele)
             return out
@@ -196,7 +218,7 @@ class Toolbox:
         except TypeError as e:
             self._log(name, False, error="bad arguments")
             return {"ok": False, "error": f"Bad arguments for {name}: {e}"}
-        except PlafondAtteint:
+        except (PlafondAtteint, ErreurJournal):
             raise
         except Exception as e:                          # a browser hiccup must not crash the run
             self._log(name, False, error=type(e).__name__)
@@ -232,7 +254,7 @@ class Toolbox:
         if not ok:
             self._log("fill", False, ref=ref, label=c.get("label"), source=source, error="not grounded")
             return {"ok": False, "error": "Refused: " + why}
-        self.portal.fill(ref, value)
+        self._agir("fill", c, self.portal.fill, ref, value)
         self._log("fill", True, ref=ref, label=c.get("label"), source=source, chars=len(str(value)))
         return {"ok": True}
 
@@ -241,7 +263,7 @@ class Toolbox:
         srcs = [source] if isinstance(source, str) else list(source or [])
         if not srcs or any(s not in self.facts.items for s in srcs):
             return {"ok": False, "error": "Give the fact(s) this choice is based on (source). Use list_facts, or ask_user."}
-        self.portal.select(ref, option)
+        self._agir("select", c, self.portal.select, ref, option)
         self._log("select", True, ref=ref, label=c.get("label"), source=srcs)
         return {"ok": True, "page": self._page()}
 
@@ -249,7 +271,7 @@ class Toolbox:
         c = self._control(ref)
         label = c.get("label", "")
         if c.get("id") == "robot":
-            self.portal.click_robot()
+            self._agir("set_checked", c, self.portal.click_robot)
             self._log("set_checked", True, ref=ref, label=label)
             return {"ok": True, "page": self._page(), "note": "If a verification image appeared, call hand_to_human."}
         if DECLARATION.search(label) and checked and not self.facts.consent:
@@ -259,7 +281,7 @@ class Toolbox:
             srcs = [source] if isinstance(source, str) else list(source or [])
             if not srcs or any(s not in self.facts.items for s in srcs):
                 return {"ok": False, "error": "Give the fact this choice is based on (source)."}
-        self.portal.set_checked(ref, checked)
+        self._agir("set_checked", c, self.portal.set_checked, ref, checked)
         self._log("set_checked", True, ref=ref, label=label, source=source)
         return {"ok": True}
 
@@ -280,7 +302,7 @@ class Toolbox:
             ext = name.rsplit(".", 1)[-1] if "." in name else ""
             name = upload_name if "." in upload_name else f"{upload_name}.{ext}"
         self.compteur.fichier()
-        self.portal.upload(ref, name, data)
+        self._agir("upload", self._control(ref), self.portal.upload, ref, name, data)
         label = self._control(ref).get("label")
         page = self._page()
         status = next((c.get("status", "") for c in self.snap["controls"] if c["ref"] == ref), "")
@@ -296,8 +318,10 @@ class Toolbox:
         if final and self.missing:
             self._log("click", False, ref=ref, label=c.get("label"), error="information missing")
             return {"ok": False, "error": "Something required is still missing (" + ", ".join(m["label"] for m in self.missing[:5]) + "). Do not submit: call finish with outcome needs_info."}
-        self.portal.click(ref)                              # raises when the person does not approve the final submit
-        self.envoi_demande = self.envoi_demande or final
+        self._agir("click", c, self.portal.click, ref)      # raises when the person does not approve the final submit
+        if final:
+            self.envoi_demande = True
+            self.noter("envoi", getattr(self.portal, "hote", ""), "demande", "code")
         self._log("click", True, ref=ref, label=c.get("label"), submit=final)
         return {"ok": True, "page": self._page()}
 
@@ -321,6 +345,7 @@ class Toolbox:
             yes = ans is True or str(ans).strip().lower() in ("oui", "yes", "y", "ok", "true")
             if yes and re.search(r"d[ée]clar|atteste|condition", question, re.I):
                 self.facts.consent = True
+            self.noter("consentement", "declarations", "accorde" if yes else "refuse", "utilisateur")
             self._log("ask_user", True, kind=kind, answer="yes" if yes else "no")
             return {"ok": True, "answer": "yes" if yes else "no"}
         if kind == "file":

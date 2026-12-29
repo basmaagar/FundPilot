@@ -29,11 +29,12 @@ from typing import Any, TypedDict
 from kb import documents as kbdocs
 from kb import eligibility as elig
 from rag import answer as rag_answer
+from rag import gemini
 
 from . import schema, tools
 from .garde import REGLE_SYSTEME, bloc
 from .lg import END, START, StateGraph, interrupt
-from .llm import LLM
+from .llm import LLM, tracer
 from .pack import build_pack
 from .ranking import rank
 
@@ -282,15 +283,24 @@ def build_graph(deps: Deps):
             return T("The knowledge search is not available in this session.", "La recherche dans la base de connaissances n'est pas disponible dans cette session."), {}
         profile, results = state["profile"], state.get("results") or evaluate(profile)
         history = state.get("history", [])
-        rw = rag_answer.rewrite_query(text, history, profile, kb, key=deps.key, use_llm=llm.available)
+        modele = llm.available and bool(gemini.api_key(deps.key))
+        reecrire = lambda m: rag_answer.rewrite_query(text, history, profile, kb, key=deps.key, use_llm=m)
+        rw = tracer(gemini.FAST_MODEL, lambda: reecrire(True), lambda: reecrire(False), len(text)) if modele else reecrire(llm.available)
         ids = rw["program_ids"]
-        hits, _ = deps.retriever.search_ex(rw["search_query"], k=6, filters={"program_id": ids} if ids else {}, key=deps.key)
+
+        def chercher(**kw):                                      # the question itself goes to the embedding model when the index was built with it
+            cherche = lambda **c: deps.retriever.search_ex(rw["search_query"], k=6, key=deps.key, **kw, **c)[0]
+            if "gemini" in getattr(deps.retriever, "dense", {}) and gemini.api_key(deps.key):
+                return tracer(gemini.EMBED_MODEL, cherche, lambda: cherche(provider="local"), len(rw["search_query"]))
+            return cherche()
+        hits = chercher(filters={"program_id": ids} if ids else {})
         if ids and not hits:
-            hits, _ = deps.retriever.search_ex(rw["search_query"], k=6, key=deps.key)
+            hits = chercher()
             ids = []
         wants = any(w in schema.norm(text) for w in rag_answer.ELIG_WORDS)
         facts = rag_answer.eligibility_facts(results, ids or None) if profile and (wants or ids) else ""
-        ans = rag_answer.answer_question(text, rw, hits, facts, key=deps.key, use_llm=llm.available)
+        repondre = lambda m: rag_answer.answer_question(text, rw, hits, facts, key=deps.key, use_llm=m)
+        ans = tracer(gemini.MODEL, lambda: repondre(True), lambda: repondre(False), len(text) + sum(len(str(h)) for h in hits)) if modele else repondre(llm.available)
         entry = {"question": text, "query": rw["query"], "program_ids": ids, "answer": ans["answer"]}
         out = ans["answer"] + (T("\n\nSources: ", "\n\nSources : ") + ", ".join(ans["used"]) if ans["used"] else "")
         if ans["warnings"]:

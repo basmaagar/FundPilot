@@ -7,7 +7,9 @@ import sys
 import threading
 import traceback
 
-from .agent import run_agent
+from audit import ErreurJournal, Journal, maintenance
+
+from .agent import SANS_JOURNAL, run_agent
 from .browser import DomaineBloque, Portal
 from . import needs as N
 from .facts import build_facts
@@ -67,14 +69,21 @@ def main(given, out):
         return ok
 
     def on_event(e):
-        st["events"].append({k: e.get(k) for k in ("i", "tool", "ok", "label", "error", "source", "document", "file", "chars", "kind", "submit")})
-        save()
+        save()                                               # the step itself is in the audit log, where the page reads it (job.state)
 
     files = {doc: (name, base64.b64decode(data)) for doc, (name, data) in job.pop("files").items()}
     facts = build_facts(job["identity"], job["profile"], job["record"], files)
     facts.add("portail.identifiant", "Adresse e-mail du compte du portail", "demo@guichet-demo.example")
     facts.add("portail.code_acces", "Code d'accès du compte du portail", "000000")
     N.apply(facts, job.get("answers"), job.get("consent"))
+    try:
+        journal = Journal(job.get("depot"), job.get("session"), valeurs=facts.sensibles)
+        maintenance.purger()                                 # the end of the retention period: whole submissions, see audit/README.md
+        journal.ajouter("consentement", "utilisateur", "lancement", "accorde")
+        journal.ajouter("consentement", "utilisateur", "declarations", "accorde" if facts.consent else "refuse")
+    except ErreurJournal as e:
+        st["result"], st["alive"] = {"status": "error", "summary": SANS_JOURNAL.format(e)}, False
+        return save()
     interactive = bool(job.get("interactive"))
     pol = None
     if job["policy"] in ("gemini", "auto"):
@@ -94,18 +103,32 @@ def main(given, out):
         pol = FailoverPolicy(pol, rule_policy(facts, job["program"], interactive), on_switch=switched)
     st["policy"] = "gemini" if isinstance(getattr(pol, "primary", pol), GeminiPolicy) else "rules"
     save()
+
+    def noter_erreur(e, blocages=()):
+        try:
+            for hote, motif, quoi in blocages:
+                journal.ajouter("domaine_bloque", "code", hote, "bloque", motif=motif, quoi=quoi)
+            journal.ajouter("erreur", "code", "agent", "arret", erreur=type(e).__name__)
+        except ErreurJournal:
+            pass                                             # the run is over already: nothing more is done without a trace
+    porte = None
     try:
-        with Portal(job["url"], headed=os.environ.get("FUNDPILOT_HEADLESS") != "1", approve=approve) as portal:
-            res = run_agent(pol, portal, facts, ask=ask if interactive else None, human=human, on_event=on_event, program=job["program"])
+        porte = Portal(job["url"], headed=os.environ.get("FUNDPILOT_HEADLESS") != "1", approve=approve)
+        with porte as portal:
+            res = run_agent(pol, portal, facts, ask=ask if interactive else None, human=human, on_event=on_event, program=job["program"], journal=journal)
         res.pop("events", None)
         res.pop("trace", None)
         res["model_calls"] = getattr(pol, "calls", 0)
         if res["plafond"]:
             res["status"] = "stopped"                        # the word the page knows; the summary says which limit
+        if res["status"] == "journal_indisponible":
+            res["status"] = "error"
         st["result"] = res
     except DomaineBloque as e:
+        noter_erreur(e, porte.blocages)
         st["result"] = {"status": "refused", "summary": f"Rien n'a été envoyé : {e}. Les adresses permises se règlent avec FUNDPILOT_HOTES_AUTORISES."}
     except Exception as e:
+        noter_erreur(e)
         st["result"] = {"status": "error", "summary": f"{type(e).__name__}: {e}"}
         traceback.print_exc()
     st["pending"], st["alive"] = None, False

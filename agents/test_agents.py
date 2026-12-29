@@ -6,6 +6,9 @@ import unittest
 from unittest import mock
 from datetime import date
 
+for _k in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
+    os.environ[_k] = ""                                     # never a real key in a test
+
 from agents import schema, tools
 from agents.graph import Deps
 from agents.llm import LLM

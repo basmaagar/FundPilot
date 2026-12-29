@@ -1,11 +1,11 @@
 """Run the submission agent as a separate process that the page can follow and answer.
 
 Why a process: the agent drives a visible browser window and waits for the person (approval, the robot check), while the page keeps
-answering. The two talk through the process's own pipes, one JSON line per message, so that nothing is ever written on disk (the job
-holds the identity, the answers and the supporting documents):
+answering. The two talk through the process's own pipes, one JSON line per message, so that no personal data is ever written on disk (the
+job holds the identity, the answers and the supporting documents). The steps are read from the audit log (audit/), which holds none of it:
 
     stdin   first line: what to do (identity, profile, project answers, documents); then one line per answer to a pending question
-    stdout  the state after each step: the steps so far, the question it is waiting on (if any), the result when done
+    stdout  the state after each step: the question it is waiting on (if any), the result when done
     stderr  the technical log, of which only the end is kept, in memory
 
 start() returns the job's name as a Path (nothing exists there); clean() stops the process and forgets everything. If the page's
@@ -19,13 +19,17 @@ import sys
 import threading
 from pathlib import Path
 
+from audit import ErreurJournal, lecture, nouvel_id
+
 ROOT = Path(__file__).resolve().parent.parent
 LOG_BYTES = 6000
 _JOBS = {}
+_SESSION = nouvel_id("session")                       # a random pseudonym for this run of the application, linked to nobody
 
 
 class _Job:
-    def __init__(self, proc):
+    def __init__(self, proc, depot):
+        self.depot = depot
         self.proc, self.log, self.write = proc, b"", threading.Lock()
         self.state = {"events": [], "pending": None, "result": None, "alive": True}
         self.read = [threading.Thread(target=f, daemon=True) for f in (self._states, self._errors)]
@@ -60,8 +64,8 @@ def start(url, program, policy, identity, profile, record, files, *, key=None, a
     if key:
         env["GEMINI_API_KEY"] = key
     p = subprocess.Popen([sys.executable, "-m", "submitter.worker"], cwd=str(ROOT), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    job = _JOBS[str(d)] = _Job(p)
-    message = {"url": url, "program": program, "policy": policy, "identity": identity, "profile": profile, "record": record,
+    job = _JOBS[str(d)] = _Job(p, nouvel_id("depot"))
+    message = {"depot": job.depot, "session": _SESSION, "url": url, "program": program, "policy": policy, "identity": identity, "profile": profile, "record": record,
                "files": {doc: [name, base64.b64encode(data).decode()] for doc, (name, data) in files.items()},
                "answers": answers or {}, "consent": bool(consent), "interactive": bool(interactive)}
 
@@ -77,7 +81,13 @@ def start(url, program, policy, identity, profile, record, files, *, key=None, a
 def state(d):
     job = _JOBS.get(str(d))
     if job:
-        return job.state
+        depot, st = getattr(job, "depot", None), job.state
+        if not depot:
+            return st
+        try:
+            return {**st, "events": lecture.etapes(depot)}
+        except ErreurJournal:                                # the agent stops by itself when it cannot write; here there is only nothing to show
+            return {**st, "events": []}
     try:                                                     # a folder left by an earlier version is still read, never written
         return json.loads((Path(d) / "state.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):

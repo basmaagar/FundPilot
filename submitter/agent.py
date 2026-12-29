@@ -2,6 +2,9 @@
 guardrails; the result goes back to the policy. It ends at the receipt, on `finish`, at the step limit, or after too many failures in a row."""
 import re
 
+from audit import ErreurJournal, Journal
+from audit.lecture import plafond_en_cours
+
 from .facts import digits, plain
 from .plafonds import PlafondAtteint, Plafonds, message
 from .tools import Toolbox
@@ -30,25 +33,44 @@ def verify_receipt(facts, receipt):
     return probs
 
 
+SANS_JOURNAL = "L'agent s'est arrêté : {}. Sans trace possible, il n'agit pas. Vérifiez l'espace disque et FUNDPILOT_AUDIT_DB, puis relancez-le."
 REFUS_MODELE = 3          # after this many proposals refused in a row, the model is set aside and the rules go on
 
 
-def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=None, max_errors=8, on_event=None, program=None, plafonds=None):
-    """`plafonds`: the spending limits (plafonds.py, environment by default); `max_steps` can only lower the number of steps."""
-    tb = Toolbox(portal, facts, ask=ask, human=human, program=program, plafonds=plafonds or Plafonds.depuis_env(max_steps))
+def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=None, max_errors=8, on_event=None, program=None, plafonds=None, journal=None, reprise=False):
+    """`journal`: the audit log of this submission (a new one by default): nothing is done without it. `reprise`: the person decided to go on after a limit
+    stopped the same submission; without that decision the run does not start. `plafonds`: the spending limits (plafonds.py, environment by default); `max_steps` can only lower the number of steps."""
+    ferme = journal is None
+    try:
+        journal = journal or Journal(valeurs=facts.sensibles)
+        arret = None if reprise else plafond_en_cours(journal.id_depot, journal.chemin)
+        tb = Toolbox(portal, facts, ask=ask, human=human, program=program, plafonds=plafonds or Plafonds.depuis_env(max_steps), journal=journal)
+        if reprise:
+            tb.noter("consentement", "reprise", "accorde", "utilisateur")
+    except ErreurJournal as e:
+        return {"status": "journal_indisponible", "reference": None, "steps": 0, "asked": 0, "errors": 0, "problems": [], "verified": False, "blocked_requests": list(portal.blocked),
+                "missing": [], "events": [], "trace": [], "injections": 0, "etat": {}, "plafond": None, "summary": SANS_JOURNAL.format(e)}
+    if arret:
+        tb.compteur.atteint = PlafondAtteint(arret["cible"], arret["detail"].get("plafond", 0))
     portal.connus |= {str(facts.get(k)).lower() for k in ("portail.identifiant", "contact.email") if facts.get(k)}
     if hasattr(policy, "bind"):
         policy.bind(tb)
-    status, plafond, approuver = "stopped", None, portal.approve
+    status, plafond, panne, approuver = "stopped", None, None, portal.approve
 
     def approuver_hors_temps(resume):
         with tb.compteur.pause():
-            return approuver(resume)
+            oui = approuver(resume)
+        tb.noter("consentement", "envoi_final", "accorde" if oui else "refuse", "utilisateur")
+        if oui:
+            tb.noter("envoi", getattr(portal, "hote", ""), "engage", "code")
+        return oui
     portal.approve = approuver_hors_temps
     try:
         status = _loop(policy, portal, tb, facts, on_event, max_errors)
     except PlafondAtteint as e:
         plafond, status = e, "step_limit" if e.nom == "etapes" else "plafond_atteint"
+    except ErreurJournal as e:
+        panne, status = e, "journal_indisponible"
     except Exception as e:
         if "closed" not in str(e).lower():
             raise
@@ -61,23 +83,32 @@ def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=None, ma
         receipt = None
     if receipt:
         status = "submitted"
-    elif status == "not_approved" or plafond:
+    elif status == "not_approved" or plafond or panne:
         pass
     elif tb.finished and tb.finished["outcome"] == "cannot_continue":
         status = "cannot_continue"
     elif tb.finished and tb.finished["outcome"] == "needs_info" or (tb.missing and status != "not_approved"):
         status = "needs_info"
     problems = verify_receipt(facts, receipt) if receipt else []
+    try:
+        if receipt:
+            tb.noter("envoi", getattr(portal, "hote", ""), "recu", "code", verifie=not problems)
+    except ErreurJournal:
+        pass                                                # it is sent and there is nothing left to do: the receipt must still reach the person
+    finally:
+        if ferme:
+            journal.fermer()
     return {"status": status, "reference": (receipt or {}).get("reference"), "steps": len(tb.events), "asked": tb.asked,
             "errors": sum(1 for e in tb.events if not e["ok"]), "problems": problems, "verified": bool(receipt) and not problems,
             "blocked_requests": list(portal.blocked), "missing": list(tb.missing), "events": tb.events, "trace": tb.trace, "injections": tb.injections, "etat": tb.compteur.etat(),
             "plafond": plafond.nom if plafond and not receipt else None,
-            "summary": message(plafond, tb.envoi_demande) if plafond and not receipt else (tb.finished or {}).get("summary")}
+            "summary": (tb.finished or {}).get("summary") if receipt or not (plafond or panne) else message(plafond, tb.envoi_demande) if plafond else SANS_JOURNAL.format(panne)}
 
 
 def _loop(policy, portal, tb, facts, on_event, max_errors):
     status, errors, refus = "stopped", 0, 0
     basculer = getattr(policy, "basculer", lambda raison: False)
+    tb.compteur.verifier()                               # stopped by a limit before, and nobody decided to go on
     obs = tb.call("read_page", {})
     while True:
         tb.compteur.etape()

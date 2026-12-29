@@ -30,6 +30,11 @@ USER_DOCS = ("cin_copy", "bank_letter", "rc_extract", "quotes_proforma", "lease_
              "financial_statements", "bank_statements")
 
 
+# what says who the person is, or what they wrote. Left out: codes and choices from fixed lists (status, city, bank), which are also words of the form's labels
+PRIVES = ("identite.nom", "identite.prenom", "identite.cin", "identite.date_naissance", "identite.adresse", "contact.", "entreprise.nom", "entreprise.ice", "entreprise.rc",
+          "projet.intitule", "projet.description", "projet.probleme_besoin", "projet.offre", "portail.mre_carte", "portail.numero_ae", "user.")
+
+
 def plain(s):
     s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9/ ]+", " ", s)).strip()
@@ -102,6 +107,15 @@ class Facts:
         key = f"user.{self._n}"
         self.items[key] = (desc, text)
         return key
+
+    def sensibles(self):
+        """The values that must never reach the audit log (audit/masque.py takes them out of any text). Read at each write: an answer given during the run counts."""
+        out = []
+        for k, (_, v) in list(self.items.items()):
+            if k.startswith(PRIVES):
+                d = date_forms(v)
+                out += [str(v), *([d[1]] if d and d[0] == "day" else [])]
+        return out
 
     def listing(self):
         """What the agent sees when it asks for the list of facts (values are not shown: it must look each one up)."""

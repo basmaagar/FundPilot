@@ -172,6 +172,10 @@ class Portal:
         self.page.goto(self.url)
         self.page.wait_for_selector("h1")
 
+    @property
+    def hote(self):
+        return hote_affichable(self.url)
+
     # ---------------------------------------------------------------- the lock
     def _bloquer(self, url, motif, quoi):
         hote = hote_affichable(url)

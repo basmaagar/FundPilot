@@ -13,6 +13,11 @@ import threading
 import unittest
 from pathlib import Path
 
+for _k in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY", "FUNDPILOT_N8N_WEBHOOK_URL", "FUNDPILOT_N8N_RECEIPT_URL", "FUNDPILOT_N8N_SECRET", "FUNDPILOT_SMTP_HOST"):
+    os.environ[_k] = ""                                     # never a real key nor a real n8n in a test
+_AUDIT = tempfile.TemporaryDirectory(prefix="audit_test_", ignore_cleanup_errors=True)
+os.environ["FUNDPILOT_AUDIT_DB"] = _AUDIT.name + "/journal.sqlite"      # never the real audit log of data/
+
 from dossier import sample as S
 from submitter.agent import run_agent, verify_receipt
 from submitter.browser import Portal

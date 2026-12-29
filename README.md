@@ -71,6 +71,7 @@ FundPilot/
 ├── dossier/               génération des documents Word en français
 ├── delivery/              e-mails via n8n (+ repli SMTP), accusés de réception
 ├── submitter/             agent de dépôt (navigateur, politique de sécurité)
+├── audit/                 journal d'audit local (SQLite, ajout seul, sans donnée personnelle)
 ├── storage/               coffre d'identité (local ou S3), consentement, passage au téléphone
 ├── services/              actions des écrans en Python pur, communes à Streamlit et à l'API
 ├── api/                   API locale (FastAPI) et sessions en mémoire
@@ -96,6 +97,7 @@ python -m unittest agents.test_agents agents.test_french
 python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_pieces dossier.test_cv rag.test_rag rag.test_keys
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
 python -m unittest storage.test_storage submitter.test_submitter
+python -m unittest submitter.test_injection submitter.test_domaine submitter.test_plafonds audit.test_audit submitter.test_journal
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines
 python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api
 npm --prefix web run build; npm --prefix web run build:e2e

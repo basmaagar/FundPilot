@@ -10,6 +10,7 @@ import re
 import time
 
 from agents.garde import REGLE_SYSTEME, bloc, detecter
+from audit import ErreurJournal
 
 from . import needs as N
 from .actions import MODEL_SPECS, MODEL_UNATTENDED
@@ -575,6 +576,8 @@ class FailoverPolicy:
         if self.cur is self.primary:
             try:
                 return self.primary.next(obs)
+            except ErreurJournal:
+                raise                                    # no trace, no action: the rules may not act either
             except Exception as e:                       # GeminiError, timeout, connection lost, suspicious answer
                 self.basculer(str(e)[:200])
                 obs = None

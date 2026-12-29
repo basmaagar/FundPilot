@@ -26,3 +26,8 @@ rag/index/
 web/node_modules/
 web/dist/
 *.sqlite
+
+# --- journal d'audit local (audit/) : base SQLite et fichiers du mode WAL
+data/audit/
+*.sqlite-wal
+*.sqlite-shm
