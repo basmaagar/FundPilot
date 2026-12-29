@@ -59,6 +59,7 @@ class TestPistes(unittest.TestCase):
         filters.first.click()
         expect(cards).to_have_count(total)
         self.assertEqual(p.locator(".badge.type:not(:has(svg))").filter(has_not_text="non précisé").count(), 0)      # un dessin et un mot
+        p.evaluate("() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => 0))).then(() => 0)")      # les couleurs finales, pas celles d'une transition
         self.assertEqual([b for b in p.evaluate(LUM) if float(b[2]) < 4.5], [])
         self.fits("/objectif-types")
         self.assertEqual((self.problems, self.outside), ([], []))
