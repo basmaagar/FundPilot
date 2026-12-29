@@ -99,6 +99,7 @@ export default function Identity() {
         <>
           <h2>Résultat</h2>
           <Alert level={v.verified ? 'success' : 'warning'}><strong>{v.verified ? 'IDENTITÉ VÉRIFIÉE' : 'IDENTITÉ NON VÉRIFIÉE'}</strong></Alert>
+          {v.verified && <p className="muted">Vos photos et la lecture de la carte ont été supprimées ; seules les données que vous avez confirmées restent, en mémoire.</p>}
           <Expander title="Détail du résultat"><pre>{JSON.stringify(masked(v.decision), null, 2)}</pre></Expander>
           {!v.verified && <p className="muted">L’identité doit être vérifiée pour créer le dossier : reprenez la photo du visage ou le test de présence ci-dessus.</p>}
           <div className="row">

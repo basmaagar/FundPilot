@@ -162,8 +162,10 @@ with tab_up:
 def take_phone_photos():
     """Copies the received photos to memory and deletes them from the storage right away."""
     got = vault.received(sid)
-    ss.phone = {slot: BytesUpload(vault.get_image_bytes(sid, slot)) for slot in got}
-    vault.purge_session(sid, reason="processed")
+    try:
+        ss.phone = {slot: BytesUpload(vault.get_image_bytes(sid, slot)) for slot in got}
+    finally:
+        vault.purge_session(sid, reason="processed")
     handoff.revoke(sid)                                # the link has been used
     for k in ("cards", "reports", "ocr", "confirmed", "face", "liveness", "phone_link"):
         ss.pop(k, None)
@@ -302,7 +304,7 @@ if "ocr" in ss:
             st.error(str(e))
 
 # ---- 3. face match
-if "confirmed" in ss and ss.cards.get("front") is not None:
+if "confirmed" in ss and (ss.get("cards") or {}).get("front") is not None:
     st.header("Comparaison du visage")
     selfie = (st.camera_input("Prendre un selfie") or st.file_uploader("...ou téléverser un selfie", type=["jpg", "jpeg", "png"])
               or (ss.get("phone") or {}).get("selfie"))
@@ -342,6 +344,8 @@ if ss.get("face", {}).get("match"):
     if len(results) == len(ss.poses):
         ss.liveness = all(results)
         persist.save(ss)
+        if idsvc.verified(ss):
+            idsvc.end_verification(ss)                 # photos et lecture brute supprimées tout de suite ; le résultat reste
     if st.button("Nouvelles poses au hasard"):
         for k in ("poses", "liveness"):
             ss.pop(k, None)

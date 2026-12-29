@@ -3,6 +3,7 @@
 Les images restent dans la mémoire du serveur, au plus la durée du coffre (vault.max_age_s), et partent dès que l'on passe au dossier."""
 import base64
 import json
+import logging
 import os
 import random
 import threading
@@ -38,6 +39,7 @@ IMAGES = ("uploads", "live", "phone", "cards", "reports", "ocr")                
 RESULTS = ("confirmed", "face", "liveness", "poses", "pose_ok")
 PHONE_PAGE = Path(__file__).resolve().parent.parent / "web" / "dist" / "telephone.html"     # construite par « npm run build » ; lue au premier usage
 _lock = threading.RLock()
+log = logging.getLogger("fundpilot.identity")
 
 
 # ---------------------------------------------------------------- objets lourds, une fois par serveur
@@ -188,6 +190,14 @@ def forget_private(ss):
         vault = get_handoff().vault
         if vault.received(ss["sid"]):
             vault.purge_session(ss["sid"], reason="refresh")
+
+
+def end_verification(ss):
+    """L'identité est vérifiée : les photos et la lecture brute ne servent plus, elles partent tout de suite. Le résultat confirmé reste."""
+    try:
+        forget_private(ss)
+    except Exception as e:                                  # le stockage du téléphone (S3) ne répond pas : la durée maximale s'appliquera
+        log.warning("photos du téléphone pas encore supprimées : %s", type(e).__name__)
 
 
 def purge_images(ss, max_age_s=None):
@@ -405,6 +415,8 @@ def set_pose(ss, i, photo):
         "ok": got[0], "text": f"{name} : {'OK' if got[0] else 'mauvaise pose'} (lacet {got[1]:+.2f}, tangage {got[2]:+.2f})"}
     if len(ss["pose_ok"]) == len(ss["poses"]):
         ss["liveness"] = all(p["ok"] for p in ss["pose_ok"].values())
+        if verified(ss):
+            end_verification(ss)
 
 
 # ---------------------------------------------------------------- vue

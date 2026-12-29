@@ -20,6 +20,7 @@ Assistant de financement pour les entreprises au Maroc : il **trouve le programm
 - **Chaque appel à un modèle a un repli déterministe** : sans clé d'API, tout fonctionne.
 - **Un texte du modèle est contrôlé avant d'entrer dans un dossier** (`dossier/controles.py`) : ni CIN, ni téléphone, ni e-mail étranger au dossier, aucun nombre qui ne soit calculé ou écrit par vous, aucune promesse d'obtention. Refusé, il est remplacé par le texte standard et le refus est noté dans `audit/`, sans la valeur.
 - **Vous relisez exactement ce qui part** : avant l'envoi, l'écran liste chaque champ et chaque pièce relevés dans le portail lui-même (`submitter/releve.py`), valeurs masquées tant que vous ne les affichez pas. Votre accord ne vaut que pour cette liste : si elle change, il est redemandé.
+- **Les photos d'identité ne durent que le temps de la vérification** : supprimées dès qu'elle réussit, au rechargement de la page, à la fermeture, et au plus tard après `FUNDPILOT_RETENTION_MIN` (30 min) si elle échoue. L'application ne les écrit jamais sur le disque. Les outils en ligne de commande, eux, écrivent dans `data/` (`raw`, `warped`, `live`, `selfies`, `debug`, `ocr_debug`, `layout_debug`...) : videz ces dossiers vous-même.
 - **« Arrêter » reste affiché pendant tout le dépôt**, sur tous les écrans : l'agent et son navigateur sont fermés aussitôt, l'arrêt est noté dans `audit/`, vos réponses et vos pièces sont gardées pour relancer.
 - **Les données restent locales.** Les images d'identité, les pièces justificatives et les réponses au portail restent dans la mémoire du serveur, jamais sur disque ni dans le navigateur ; recharger la page les efface. Pour que les photos de CIN ne quittent jamais votre machine, ne mettez pas `FUNDPILOT_STORE=s3` dans `.env` : ce réglage facultatif les envoie chez AWS. Les traces masquent les valeurs des champs.
 - **Deux petits fichiers restent d'une session à l'autre**, dans `data/` : `suivi.json` (où en est chaque demande : statut, dates, numéro de récépissé, note ; toute donnée d'identité reconnue est refusée) et `textes.json` (les textes que vous choisissez d'enregistrer pour les réutiliser). Les deux s'exportent et s'effacent depuis l'interface React.
@@ -105,7 +106,7 @@ python -m unittest storage.test_storage storage.test_lien storage.test_images su
 python -m unittest submitter.test_injection submitter.test_domaine submitter.test_plafonds audit.test_audit submitter.test_journal submitter.test_controle
 python -m unittest tools.test_securite
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines identity.test_sans_reseau
-python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api api.test_barrieres api.test_envois api.test_controle
+python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api api.test_barrieres api.test_envois api.test_controle api.test_duree
 npm --prefix web run build; npm --prefix web run build:e2e
 python -m web.tests.parcours      # parcours complets dans un navigateur sans fenêtre, sans la page d'entrée « Le concept »
 python -m unittest web.tests.test_concept web.tests.test_telephone      # page d'entrée et page du téléphone
