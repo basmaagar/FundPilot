@@ -144,7 +144,7 @@ async function picked(input: HTMLInputElement) {
   if (!file) return
   const blob = await shrink(file)
   forget()
-  if (!(await accepted(blob))) return fault('format')
+  if (!(await accepted(blob)) || (elsewhere && blob === file)) return fault('format') // vers S3, rien ne retirerait la position d'une photo d'origine
   if (blob.size > MAX) return fault('heavy')
   if (input === gallery) fromGallery = true
   photo = blob

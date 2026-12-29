@@ -98,10 +98,10 @@ python -m unittest kb.test_eligibility kb.test_documents kb.test_goal kb.test_go
 python -m unittest agents.test_agents agents.test_french
 python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_pieces dossier.test_cv rag.test_rag rag.test_keys
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
-python -m unittest storage.test_storage storage.test_lien submitter.test_submitter
+python -m unittest storage.test_storage storage.test_lien storage.test_images submitter.test_submitter
 python -m unittest submitter.test_injection submitter.test_domaine submitter.test_plafonds audit.test_audit submitter.test_journal
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines identity.test_sans_reseau
-python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api api.test_barrieres
+python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api api.test_barrieres api.test_envois
 npm --prefix web run build; npm --prefix web run build:e2e
 python -m web.tests.parcours      # parcours complets dans un navigateur sans fenêtre, sans la page d'entrée « Le concept »
 python -m unittest web.tests.test_concept web.tests.test_telephone      # page d'entrée et page du téléphone

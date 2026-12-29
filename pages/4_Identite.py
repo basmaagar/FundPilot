@@ -240,12 +240,16 @@ if "front" in live and "back" in live:                  # live capture wins over
 
 if up_front and up_back and st.button("Lire la carte", type="primary"):
     with st.spinner("Détection et lecture de la carte..."):
-        ss.cards, ss.reports, result, err = idsvc.read_card(up_front.getvalue(), up_back.getvalue(), cropped, engine)
         ss.pop("ocr", None)
-        if result:
-            ss.ocr = result
-        if err:                                         # moteur absent, plantage du moteur...
-            st.error(err)
+        try:
+            photos = [idsvc.clean_image(f.getvalue()) for f in (up_front, up_back)]
+            ss.cards, ss.reports, result, err = idsvc.read_card(*photos, cropped, engine)
+            if result:
+                ss.ocr = result
+            if err:                                     # moteur absent, plantage du moteur...
+                st.error(err)
+        except ServiceError as e:
+            st.error(str(e))
 
 if "cards" in ss:
     cols = st.columns(2)
@@ -304,7 +308,10 @@ if "confirmed" in ss and ss.cards.get("front") is not None:
               or (ss.get("phone") or {}).get("selfie"))
     if selfie:
         get_backend(backend_name)
-        face, err = idsvc.compare_face(ss.cards["front"], selfie.getvalue(), backend_name)
+        try:
+            face, err = idsvc.compare_face(ss.cards["front"], idsvc.clean_image(selfie.getvalue()), backend_name)
+        except ServiceError as e:
+            face, err = None, str(e)
         if err:
             st.error(err)
         else:

@@ -2,10 +2,14 @@
 what is still missing, and how the files are named in the pack that is sent.
 
 Nothing here blocks anything: a missing piece is shown, listed in the report and in the annex index, and the dossier can still be built and sent."""
+import io
 import re
 import unicodedata
+import zipfile
 
 from kb import documents as kbdocs
+from storage.base import StoreError
+from storage.images import nettoyer
 
 from . import templates
 
@@ -45,6 +49,32 @@ def check(name, data):
     if not any(data.startswith(m) for m in MAGIC[ext]):
         return False, "Le contenu ne correspond pas à l'extension du fichier.", ext
     return True, "", "jpg" if ext == "jpeg" else ext
+
+
+def clean_name(name, limit=80):
+    """The name to show: no folder (either slash), no control or direction character, no reserved one, never hidden, not endless."""
+    s = unicodedata.normalize("NFC", str(name or "")).replace("\\", "/").rsplit("/", 1)[-1]
+    s = "".join(c for c in s if unicodedata.category(c)[0] != "C" and c not in '<>:"|?*').rstrip(" .").lstrip(" ")
+    stem, dot, ext = s.rpartition(".")
+    if not dot:
+        return s[:limit] or "fichier"
+    return (stem.strip(" .")[:limit - len(ext) - 1] or "fichier") + "." + ext if len(ext) < 10 else s[:limit]
+
+
+def receive(name, data, docx=False):
+    """What every uploaded piece goes through before it is kept: -> (ok, message, clean name, clean bytes). Images lose their metadata.
+    docx: a Word file is accepted too (answer to a question of the deposit agent)."""
+    name = clean_name(name)
+    if docx and name.lower().endswith(".docx"):
+        ok = len(data) <= MAX_BYTES and zipfile.is_zipfile(io.BytesIO(data))
+        return ok, "" if ok else "Ce fichier n'est pas un document Word valide de 10 Mo au plus.", name, data
+    ok, why, ext = check(name, data)
+    if ok and ext != "pdf":
+        try:
+            data = nettoyer(data, MAX_BYTES)[0]
+        except StoreError as e:
+            ok, why = False, "L'image est trop grande : 60 millions de pixels au plus." if "too large" in str(e) else "L'image est illisible ou abîmée."
+    return ok, why, name, data
 
 
 def slug(text, limit=40):

@@ -19,8 +19,9 @@ from identity import card_detect, face_match, live_capture
 from identity import ocr_extract as ocr
 from identity import pose_challenge as pose
 from storage import net
-from storage.base import MAX_IMAGE_BYTES, image_type
+from storage.base import MAX_IMAGE_BYTES, StoreError
 from storage.handoff import Handoff, qr_png
+from storage.images import nettoyer
 
 from . import ServiceError
 
@@ -236,16 +237,20 @@ def forget(ss):
 def set_photo(ss, side, data):
     if side not in SIDE:
         raise ServiceError("Face inconnue.")
-    _check_image(data)
+    data = clean_image(data)
     _new_images(ss)
     ss.setdefault("uploads", {})[side] = data
 
 
-def _check_image(data):
+def clean_image(data):
+    """La photo sans ses métadonnées (EXIF, position), ou une erreur claire : seule cette version est gardée, même en mémoire."""
     if not data or len(data) > MAX_IMAGE_BYTES:
         raise ServiceError(f"La photo est vide ou dépasse {MAX_IMAGE_BYTES // (1024 * 1024)} Mo.")
-    if image_type(data) is None or decode(data) is None:
-        raise ServiceError("Ce fichier n'est pas une image JPEG, PNG ou WebP lisible.")
+    try:
+        return nettoyer(data)[0]
+    except StoreError as e:
+        raise ServiceError("Cette image est trop grande : 60 millions de pixels au plus." if "too large" in str(e)
+                           else "Ce fichier n'est pas une image JPEG, PNG ou WebP lisible.") from None
 
 
 def clear_photos(ss):
@@ -325,8 +330,10 @@ def take_phone(ss):
     got = vault.received(sid)
     if not {"front", "back"} <= set(got):
         raise ServiceError("Il manque encore une face de la carte.")
-    photos = {slot: vault.get_image_bytes(sid, slot) for slot in got}
-    vault.purge_session(sid, reason="processed")
+    try:
+        photos = {slot: clean_image(vault.get_image_bytes(sid, slot)) for slot in got}      # par S3, elles n'ont pas été contrôlées à l'arrivée
+    finally:
+        vault.purge_session(sid, reason="processed")
     get_handoff().revoke(sid)                               # le lien a servi
     _new_images(ss)
     _pop(ss, "phone_link")
@@ -374,7 +381,7 @@ def set_face(ss, selfie=None):
     card = (ss.get("cards") or {}).get("front")
     if "confirmed" not in ss or card is None:
         raise ServiceError("Lisez la carte et confirmez les données d'abord.")
-    _check_image(selfie)
+    selfie = clean_image(selfie)
     face, err = compare_face(card, selfie, settings(ss)["backend"])
     if err:
         raise ServiceError(err)
@@ -391,7 +398,7 @@ def new_poses(ss):
 def set_pose(ss, i, photo):
     if not (ss.get("face") or {}).get("match") or i not in range(len(ss.get("poses") or [])):
         raise ServiceError("Comparez d'abord votre visage.")
-    _check_image(photo)
+    photo = clean_image(photo)
     got = check_pose(ss["poses"][i], photo)
     name = POSE[ss["poses"][i]]
     ss.setdefault("pose_ok", {})[i] = {"ok": False, "text": "Aucun visage trouvé."} if got is None else {

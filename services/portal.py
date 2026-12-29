@@ -152,7 +152,7 @@ def complete(c, values, files, consent):
             if lab not in files:
                 continue
             (name, data), piece = files[lab], piece_for(lab)
-            ok, why, _ = dpieces.check(name, data)
+            ok, why, name, data = dpieces.receive(name, data)
             if not ok:
                 bad.append(f"{lab} : {why}")
             elif piece in known:

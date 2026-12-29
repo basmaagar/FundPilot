@@ -75,6 +75,7 @@ async function send(slot, up, file){
   let blob = null;
   try{
     blob = await shrink(file);
+    if (blob === file && Object.keys(up.fields).length) throw new Error('not an image');   // to S3, nothing would remove the metadata of an original photo
     for (let attempt=1; attempt<=3; attempt++){
       b.msg.textContent = attempt===1 ? 'Envoi en cours...' : 'Nouvel envoi ('+attempt+'/3)...';
       try{

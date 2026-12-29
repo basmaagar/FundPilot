@@ -13,7 +13,8 @@ import secrets
 import time
 from pathlib import Path
 
-from .base import MAX_IMAGE_BYTES, NotFound, Store, StoreError, check_key, image_type
+from .base import MAX_IMAGE_BYTES, NotFound, Store, StoreError, check_key
+from .images import nettoyer
 
 
 class LocalStore(Store):
@@ -123,10 +124,6 @@ class LocalStore(Store):
     def accept_upload(self, token, data):
         """Called by the handoff server with the raw body of a phone upload."""
         key, max_bytes = self.verify_token(token)
-        if not data or len(data) > max_bytes:
-            raise StoreError("empty or too large")
-        mime = image_type(data)
-        if mime is None:
-            raise StoreError("not an image")
+        data, mime = nettoyer(data, max_bytes)
         self.put(key, data, mime)
         return key

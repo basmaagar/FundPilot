@@ -234,7 +234,7 @@ def balance(desk, key):
 def add_piece(desk, piece, name, data):
     if piece not in [n["id"] for n in desk.needs]:
         raise ServiceError("Cette pièce n'est pas demandée par ce programme.")
-    ok, why, _ = dpieces.check(name, data)
+    ok, why, name, data = dpieces.receive(name, data)
     if not ok:
         raise ServiceError(why)
     desk.held[piece] = (name, data)

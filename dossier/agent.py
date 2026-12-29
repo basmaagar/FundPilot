@@ -21,7 +21,7 @@ from . import finance, programs, prose, templates
 from .docx_writer import Docx
 from .finance import fmt, numbers_in
 
-MAX_UPLOAD = 10 * 1024 * 1024
+MAX_UPLOAD, MAX_PAGES = 10 * 1024 * 1024, 300
 DOC_SECTIONS = {"business_plan": ["resume", "projet", "marche", "strategie", "organisation", "risques"],
                 "feasibility_study": ["marche", "organisation", "risques"]}
 
@@ -42,6 +42,8 @@ def read_upload(name, data):
         raise UploadError("Fichier trop volumineux (10 Mo maximum).")
     ext = (name or "").lower().rsplit(".", 1)[-1]
     if ext in ("txt", "md"):
+        if b"\0" in data or data[:4] in (b"%PDF", b"PK\x03\x04", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1"):
+            raise UploadError("Ce fichier n'est pas du texte : son contenu ne correspond pas à son extension.")
         return data.decode("utf-8", errors="replace")
     if ext == "docx":
         return _docx_text(data)
@@ -50,8 +52,10 @@ def read_upload(name, data):
             from pypdf import PdfReader
         except ImportError:
             raise UploadError("Pour lire un PDF, installez pypdf (pip install pypdf), ou envoyez un fichier Word ou texte.")
+        if b"%PDF" not in data[:1024]:
+            raise UploadError("Ce fichier n'est pas un PDF : son contenu ne correspond pas à son extension.")
         try:
-            return "\n".join((p.extract_text() or "") for p in PdfReader(BytesIO(data)).pages)
+            return "\n".join((p.extract_text() or "") for p, _ in zip(PdfReader(BytesIO(data)).pages, range(MAX_PAGES)))
         except Exception:
             raise UploadError("Impossible de lire ce PDF (protégé ou scanné ?). Essayez un fichier Word.")
     raise UploadError("Format non pris en charge : utilisez .docx, .pdf, .txt ou .md.")

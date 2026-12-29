@@ -14,7 +14,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .base import MAX_IMAGE_BYTES, SLOTS, StoreError, image_type, session_key
+from .base import SLOTS, StoreError, session_key
+from .images import nettoyer
 
 CONSENT_VERSION = "2026-12-29-fr"
 CONSENT_TEXT = (
@@ -71,11 +72,7 @@ class Vault:
     def put_image(self, session_id, slot, data):
         if not self.has_consent(session_id):
             raise ConsentError("no consent recorded for this session")
-        if not data or len(data) > MAX_IMAGE_BYTES:
-            raise StoreError("empty or too large")
-        mime = image_type(data)
-        if mime is None:
-            raise StoreError("not an image")
+        data, mime = nettoyer(data)                         # real type, reasonable size, no metadata
         self.store.put(session_key(session_id, slot), data, mime)
         self.audit("stored", session_id, slot=slot, bytes=len(data))
 

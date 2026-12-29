@@ -154,11 +154,11 @@ def missing_form(pid, d, res, prog, out, chosen, record):
             for lab, (doc, up) in files.items():
                 if up is None:
                     continue
-                ok_, why = dpieces.check(up.name, up.getvalue())
+                ok_, why, name_, data_ = dpieces.receive(up.name, up.getvalue())
                 if not ok_:
                     bad.append(f"{lab} : {why}")
                 elif doc:
-                    held[doc] = (up.name, up.getvalue())
+                    held[doc] = (name_, data_)
                 else:
                     bad.append(f"{lab} : cette pièce n'est pas dans la liste de FundPilot ; joignez-la depuis la page Pièces justificatives.")
             if consent:
@@ -216,10 +216,13 @@ def portal_live(pid):
         elif k == "file":
             up = st.file_uploader("Un fichier PDF ou Word", type=["pdf", "docx"], key=f"fu_{pid}")
             if up is not None and st.button("Envoyer ce fichier", key=f"fs_{pid}"):
-                dest = Path(d) / ("upload_" + "".join(ch for ch in up.name if ch.isalnum() or ch in "._-"))
-                dest.write_bytes(up.getvalue())
-                sjob.answer(d, str(dest))
-                st.rerun()
+                ok_, why_, name_, data_ = dpieces.receive(up.name, up.getvalue(), docx=True)
+                if ok_:
+                    dest = Path(d) / ("upload_" + "".join(ch for ch in name_ if ch.isalnum() or ch in "._-"))
+                    dest.write_bytes(data_)
+                    sjob.answer(d, str(dest))
+                    st.rerun()
+                st.error(why_)
         else:
             txt = st.text_input("Votre réponse", key=f"t_{pid}")
             if st.button("Envoyer", key=f"ts_{pid}") and txt.strip():
@@ -539,9 +542,9 @@ if not SEND:
                             up_ = st.file_uploader("Déposer le fichier (PDF, PNG ou JPEG)", type=list(dpieces.ACCEPTED), key=f"pup_{vk}_{pv.get(vk, 0)}",
                                                    label_visibility="collapsed")
                             if up_ is not None:
-                                ok_, why_, _ = dpieces.check(up_.name, up_.getvalue())
+                                ok_, why_, name_, data_ = dpieces.receive(up_.name, up_.getvalue())
                                 if ok_:
-                                    held[p_["id"]] = (up_.name, up_.getvalue())
+                                    held[p_["id"]] = (name_, data_)
                                     pv[vk] = pv.get(vk, 0) + 1
                                     st.rerun()
                                 else:
