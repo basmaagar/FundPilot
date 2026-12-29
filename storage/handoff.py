@@ -4,7 +4,11 @@ vault). The desktop app sees the images arrive in the vault and continues.
 
 Plain HTTP on the local network is enough: the page uses the phone's own camera app through
 <input type="file" capture>, which needs no HTTPS (unlike getUserMedia). Run the server only on a
-network you trust; links expire after `ttl_s` and work for one session only.
+network you trust.
+
+This is the only server of FundPilot that listens on the network (0.0.0.0), and only while a link is alive. A link is random, signed,
+short (`ttl_s`) and for one use: the first phone that opens it keeps it, any other one is refused, and it dies as soon as the computer has
+taken the photos, a new link is made or the consent is withdrawn. Wrong tokens and uploads are counted and capped; Host and Origin are checked.
 """
 import base64
 import hashlib
@@ -20,6 +24,14 @@ from io import BytesIO
 from pathlib import Path
 
 from .base import MAX_IMAGE_BYTES, SLOTS, StoreError, session_key
+
+MAX_WRONG, WRONG_WINDOW_S = 20, 600          # refused tokens per address before it is ignored, and for how long
+GRACE_S = 120                                # the server goes on listening that long after the last link, to answer "expired"
+MAX_UPLOADS = 15                             # per link: three photos, with a few retakes and retries
+
+
+class TooMany(StoreError):
+    pass
 
 PAGE = r"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>FundPilot - photos</title>
@@ -142,14 +154,16 @@ class Handoff:
         if not path.exists():
             path.write_bytes(secrets.token_bytes(32))
         self._secret = path.read_bytes()
-        self._server = None
+        self._server, self._asleep = None, False
+        self._links, self._wrong, self._last, self._lock = {}, {}, 0, threading.RLock()
 
     # ---- links
     def _sign(self, payload):
         body = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
         return body + "." + hmac.new(self._secret, body.encode(), hashlib.sha256).hexdigest()[:32]
 
-    def _verify(self, token):
+    def _verify(self, token, client=None):
+        """The session of a live link. `client`: who asks (address, browser); the first one to come keeps the link."""
         try:
             body, sig = token.rsplit(".", 1)
             if not hmac.compare_digest(sig, hmac.new(self._secret, body.encode(), hashlib.sha256).hexdigest()[:32]):
@@ -160,7 +174,61 @@ class Handoff:
         if p["e"] < time.time():
             raise StoreError("link expired")
         session_key(p["s"])
+        with self._lock:
+            link = self._links.get(p.get("n"))
+            if link is None or link["sid"] != p["s"]:          # used, replaced, or made before a restart of the app
+                raise StoreError("link expired")
+            self._bind(link, client)
         return p["s"]
+
+    @staticmethod
+    def _bind(link, client):
+        if client is None:
+            return
+        if link["client"] is None:
+            link["client"] = client
+        elif link["client"] != client:
+            raise StoreError("link expired (already used by another phone)")
+
+    def _upload_link(self, sid, client):
+        """A signed upload address is worth nothing without the live link it came from; each try is counted."""
+        with self._lock:
+            link = next((l for l in self._links.values() if l["sid"] == sid and l["exp"] >= time.time()), None)
+            if link is None:
+                raise StoreError("upload link expired")
+            self._bind(link, client)
+            link["uploads"] += 1
+            if link["uploads"] > MAX_UPLOADS:
+                raise TooMany("too many uploads, link expired")
+
+    def revoke(self, session_id):
+        """The photos were taken, or the consent withdrawn: the links of this session are worth nothing any more."""
+        with self._lock:
+            for n in [n for n, l in self._links.items() if l["sid"] == session_id]:
+                del self._links[n]
+                self._last = time.time()
+
+    def stop_if_idle(self):
+        """Stops listening on the network once no link has been alive for GRACE_S."""
+        with self._lock:
+            now = time.time()
+            for n in [n for n, l in self._links.items() if l["exp"] < now]:
+                del self._links[n]
+            if self._links or not self._server or now < self._last + GRACE_S:
+                return False
+            self._asleep = True                                 # the next link wakes it up, on the same port
+            self.stop()
+        return True
+
+    def _blocked(self, ip):
+        with self._lock:
+            now = time.time()
+            self._wrong = {k: v for k, v in self._wrong.items() if now - v[1] < WRONG_WINDOW_S}
+            return self._wrong.get(ip, (0, 0))[0] >= MAX_WRONG
+
+    def _note_wrong(self, ip):
+        with self._lock:
+            self._wrong[ip] = (self._wrong.get(ip, (0, 0))[0] + 1, time.time())
 
     def create_link(self, session_id, ttl_s=600):
         """URL for the QR code. Needs the session's consent (nothing is uploaded without it)."""
@@ -168,17 +236,28 @@ class Handoff:
             from .vault import ConsentError
             raise ConsentError("record the consent before creating a phone link")
         self.vault.audit("handoff_link", session_id, ttl_s=ttl_s)
-        return f"{self.base_url()}/c/{self._sign({'s': session_id, 'e': int(time.time()) + ttl_s})}"
+        nonce, exp = secrets.token_urlsafe(16), int(time.time()) + ttl_s
+        with self._lock:
+            self.revoke(session_id)                             # one live link per session
+            self._links[nonce] = {"sid": session_id, "exp": exp, "client": None, "uploads": 0}
+            self._last = max(exp, time.time())
+            if self._asleep:
+                self.start()
+        if self._server:
+            t = threading.Timer(max(ttl_s, 0) + GRACE_S + 1, self.stop_if_idle)
+            t.daemon = True
+            t.start()
+        return f"{self.base_url()}/c/{self._sign({'s': session_id, 'e': exp, 'n': nonce})}"
 
-    def slots_for(self, token, ttl_s=600):
-        sid = self._verify(token)
+    def slots_for(self, token, ttl_s=600, client=None):
+        sid = self._verify(token, client)
         if not self.vault.has_consent(sid):
             raise StoreError("no consent")
         ups = {s: self.vault.store.presigned_upload(session_key(sid, s), ttl_s=ttl_s) for s in SLOTS}
         return {"order": list(SLOTS), "slots": ups}
 
-    def status(self, token):
-        return {"received": self.vault.received(self._verify(token))}
+    def status(self, token, client=None):
+        return {"received": self.vault.received(self._verify(token, client))}
 
     # ---- server
     def _handler(self):
@@ -199,7 +278,23 @@ class Handoff:
                 self.end_headers()
                 self.wfile.write(data)
 
+            def _client(self):
+                return self.client_address[0], self.headers.get("User-Agent", "")
+
+            def _gate(self):
+                """Host: this computer's own address (no DNS rebinding). Origin: this page, or none. True if the request may go on."""
+                host = self.headers.get("Host", "")
+                if host.rsplit(":", 1)[0] not in {self.connection.getsockname()[0], outer.public_host, "127.0.0.1", "localhost"} or \
+                        self.headers.get("Origin", "http://" + host) != "http://" + host:
+                    self._send(403, '{"error":"refused"}')
+                elif outer._blocked(self.client_address[0]):
+                    self._send(429, '{"error":"too many tries, link expired"}')
+                else:
+                    return True
+
             def do_GET(self):
+                if not self._gate():
+                    return
                 try:
                     if self.path.split("?")[0] == "/ping":
                         return self._send(200, PING, "text/html; charset=utf-8")
@@ -210,30 +305,41 @@ class Handoff:
                     if kind == "c":
                         code = 200
                         try:
-                            outer._verify(token)
+                            outer._verify(token, self._client())
                         except StoreError:
                             if outer.page is None:
                                 raise
+                            outer._note_wrong(self.client_address[0])
                             code = 403
                         return self._send(code, PAGE if outer.page is None else outer.page, "text/html; charset=utf-8")
-                    data = outer.slots_for(token) if kind == "api/slots" else outer.status(token)
+                    data = outer.slots_for(token, client=self._client()) if kind == "api/slots" else outer.status(token, self._client())
                     self._send(200, json.dumps(data))
                 except StoreError as e:
+                    outer._note_wrong(self.client_address[0])
                     self._send(403, json.dumps({"error": str(e)}))
 
             def do_POST(self):
                 m = re.fullmatch(r"/upload/([\w.\-]+)", self.path.split("?")[0])
                 if not m or not hasattr(outer.vault.store, "accept_upload"):
                     return self._send(404, '{"error":"not found"}')
+                length = self.headers.get("Content-Length", "0")
+                n = int(length) if length.isdigit() else 0
+                data = self.rfile.read(n) if 0 < n <= MAX_IMAGE_BYTES else b""      # read first: the phone would not see an answer sent before the end of its upload
+                if not self._gate():
+                    return
                 try:
-                    n = int(self.headers.get("Content-Length", "0"))
-                    if n <= 0 or n > MAX_IMAGE_BYTES:
+                    if not data:
                         raise StoreError("empty or too large")
-                    key = outer.vault.store.accept_upload(m.group(1), self.rfile.read(n))
-                    sid = key.split("/")[1]
+                    sid = outer.vault.store.verify_token(m.group(1))[0].split("/")[1]
+                    outer._upload_link(sid, self._client())
+                    key = outer.vault.store.accept_upload(m.group(1), data)
                     outer.vault.audit("stored", sid, slot=key.rsplit("/", 1)[1], bytes=n, via="phone")
                     self._send(200, '{"ok":true}')
+                except TooMany as e:
+                    self._send(429, json.dumps({"error": str(e)}))
                 except StoreError as e:
+                    if "token" in str(e):
+                        outer._note_wrong(self.client_address[0])
                     self._send(403, json.dumps({"error": str(e)}))
 
         return H
@@ -241,8 +347,8 @@ class Handoff:
     def start(self, tries=10):
         """Starts the server. If the port is taken (a second copy of the app, another program), the next ports are tried."""
         if self._server is None:
-            last = None
-            for p in range(self.requested_port, self.requested_port + tries) if self.requested_port else [0]:
+            last, self._asleep = None, False
+            for p in range(self.requested_port, self.requested_port + tries) if self.requested_port else [self.port or 0]:
                 try:
                     self._server = ThreadingHTTPServer((self.host, p), self._handler())
                     break

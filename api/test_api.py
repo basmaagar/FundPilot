@@ -25,6 +25,22 @@ from submitter import job as sjob
 W = {"X-FundPilot": "1"}
 
 
+class Page(TestClient):
+    """Comme l'interface (web/src/api.ts) : demande le jeton de la session avant le premier appel qui l'exige, une seule fois de plus s'il a changé."""
+    jeton = None
+
+    def request(self, method, url, **k):
+        path = str(url).split("?")[0]
+        if method == "GET" and not web.STREAMS.fullmatch(path):
+            return super().request(method, url, **k)
+        for last in (False, True):
+            self.jeton = self.jeton or super().request("GET", "/api/session/token").json()["token"]
+            r = super().request(method, url, **{**k, "headers": {**(k.get("headers") or {}), "X-FundPilot-Token": self.jeton}})
+            if last or r.status_code != 403 or r.json().get("code") != "jeton":
+                return r
+            self.jeton = None
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -42,7 +58,7 @@ class Base(unittest.TestCase):
         self.c = self.client()
 
     def client(self):
-        return TestClient(web.app, base_url="http://127.0.0.1", headers=W)
+        return Page(web.app, base_url="http://127.0.0.1", headers=W)
 
     def tearDown(self):
         web.store.close()

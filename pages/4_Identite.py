@@ -46,7 +46,7 @@ def get_handoff():
     root = getattr(vault.store, "root", Path("data"))
     h = Handoff(vault, port=port, secret_path=root / ".handoff.key")      # the local vault hands out relative upload links: they work on any address
     vault.purge_expired()                              # safety net at start-up
-    return h.start()
+    return h                                           # listens on the network only once a link is asked for
 
 
 class BytesUpload:
@@ -164,6 +164,7 @@ def take_phone_photos():
     got = vault.received(sid)
     ss.phone = {slot: BytesUpload(vault.get_image_bytes(sid, slot)) for slot in got}
     vault.purge_session(sid, reason="processed")
+    handoff.revoke(sid)                                # the link has been used
     for k in ("cards", "reports", "ocr", "confirmed", "face", "liveness", "phone_link"):
         ss.pop(k, None)
 
@@ -204,6 +205,7 @@ with tab_phone:
                 handoff.public_host = ip
                 ss.pop("phone_link", None)
         if st.button("Afficher le QR code"):
+            handoff.start()
             ss.phone_link = handoff.create_link(sid)
         if ss.get("phone_link"):
             url = ss.phone_link
@@ -214,7 +216,7 @@ with tab_phone:
                 st.warning("L'image QR nécessite le paquet « qrcode » (pip install qrcode). Saisissez plutôt l'adresse ci-dessous dans le navigateur du téléphone.")
             st.code(url)
             st.caption("Scannez avec l'appareil photo du téléphone. Le téléphone doit être sur le même Wi-Fi (pas en données mobiles, pas sur un réseau invité). "
-                       "Le lien dure 10 minutes et ne vaut que pour cette session.")
+                       "Le lien dure 10 minutes, ne sert qu'une fois, pour un seul téléphone, et ne vaut que pour cette session.")
             if _frag:
                 _frag(run_every=2)(phone_panel)()
             else:
@@ -222,7 +224,7 @@ with tab_phone:
                 st.button("Vérifier l'arrivée des photos")
         with st.expander("Le téléphone n'arrive pas à ouvrir le lien ?"):
             ping = f"{handoff.base_url()}/ping"
-            st.markdown("1. Scannez ce code de test. Si le téléphone affiche une coche verte, le réseau est bon et seul le vrai lien pose problème.")
+            st.markdown("1. Affichez le QR code, puis scannez ce code de test. Si le téléphone affiche une coche verte, le réseau est bon et seul le vrai lien pose problème.")
             pp = qr_png(ping)
             if pp:
                 st.image(pp, width=160)

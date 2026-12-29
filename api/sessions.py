@@ -11,6 +11,7 @@ TTL_S = 12 * 3600
 class Session:
     def __init__(self):
         self.ss, self.lock, self.seen = {}, threading.Lock(), time.time()     # Lock : pris et rendu par des fils différents
+        self.token = secrets.token_urlsafe(32)           # exigé pour écrire ; donné à la page seulement, jamais dans un cookie
         self.thread = secrets.token_urlsafe(16)          # fil de l'assistant ; distinct du cookie, qui ne sort jamais d'ici
 
 
@@ -28,6 +29,12 @@ class Store:
             s.seen = time.time()
             return sid, s
 
+    def knows(self, sid, token):
+        """Le jeton est-il celui de cette session ? Ne crée rien et ne prolonge rien."""
+        with self._lock:
+            s = self._all.get(sid or "")
+        return s is not None and secrets.compare_digest(s.token.encode(), (token or "").encode())
+
     def drop(self, sid):
         with self._lock:
             s = self._all.pop(sid, None)
@@ -44,6 +51,7 @@ class Store:
             self.drop(k)
         if any(s.ss.get("sid") for s in live):
             identity.get_handoff().vault.purge_expired()     # photos du téléphone jamais reprises
+            identity.get_handoff().stop_if_idle()            # plus aucun lien : on n'écoute plus le réseau
         for s in live:
             if s.lock.acquire(blocking=False):
                 try:

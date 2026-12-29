@@ -52,10 +52,12 @@ npm --prefix web run build; .venv\Scripts\python.exe -m api
 Développement (l'API dans une seconde fenêtre, l'interface avec rechargement à chaud sur http://127.0.0.1:5173) :
 
 ```powershell
-Start-Process .venv\Scripts\python.exe "-m","api"; npm --prefix web run dev
+$env:FUNDPILOT_UI_ORIGIN="http://127.0.0.1:5173"; Start-Process .venv\Scripts\python.exe "-m","api"; npm --prefix web run dev
 ```
 
 Le port de l'API se change avec `FUNDPILOT_API_PORT` (en développement, le relais de Vite attend 8000). Les clés restent dans `.env`, côté serveur. Les sessions vivent en mémoire : arrêter l'API efface tout.
+
+L'API n'écoute que 127.0.0.1. Elle refuse tout autre en-tête `Host`, toute autre origine que l'interface (`FUNDPILOT_UI_ORIGIN` n'autorise que Vite, en développement), n'accorde aucun partage CORS, et exige un jeton aléatoire par session pour écrire et pour suivre l'agent ou la caméra. Seule la page du téléphone écoute le réseau local (0.0.0.0, port 8765), et seulement tant qu'un lien est valable : 10 minutes, un seul téléphone, essais limités ; elle cesse d'écouter deux minutes après le dernier lien.
 L'interface Streamlit reste disponible en secours : `streamlit run app.py`. Écrans, API, écarts et défauts connus : [docs/REACT_MIGRATION.md](docs/REACT_MIGRATION.md).
 
 ## Structure du dépôt
@@ -96,10 +98,10 @@ python -m unittest kb.test_eligibility kb.test_documents kb.test_goal kb.test_go
 python -m unittest agents.test_agents agents.test_french
 python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_pieces dossier.test_cv rag.test_rag rag.test_keys
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
-python -m unittest storage.test_storage submitter.test_submitter
+python -m unittest storage.test_storage storage.test_lien submitter.test_submitter
 python -m unittest submitter.test_injection submitter.test_domaine submitter.test_plafonds audit.test_audit submitter.test_journal
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines identity.test_sans_reseau
-python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api
+python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api api.test_barrieres
 npm --prefix web run build; npm --prefix web run build:e2e
 python -m web.tests.parcours      # parcours complets dans un navigateur sans fenêtre, sans la page d'entrée « Le concept »
 python -m unittest web.tests.test_concept web.tests.test_telephone      # page d'entrée et page du téléphone

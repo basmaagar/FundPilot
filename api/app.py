@@ -1,10 +1,13 @@
 """FastAPI : un point d'entrée par action d'écran. Chaque écriture renvoie la vue à jour ; aucune règle métier n'est ici.
 
-Protection d'une application locale : hôte 127.0.0.1 / localhost seulement (pas de « DNS rebinding »), cookie SameSite=Strict, en-tête
-X-FundPilot exigé pour écrire (une autre page web ne peut pas l'envoyer), corps limité à 25 Mo, journaux sans aucune valeur saisie."""
+Protection d'une application locale : hôte 127.0.0.1 / localhost seulement (pas de « DNS rebinding »), origine de l'interface seulement, aucun
+partage CORS, cookie SameSite=Strict, en-tête X-FundPilot et jeton de session exigés pour écrire et pour suivre l'agent ou la caméra, corps
+limité à 25 Mo, journaux sans aucune valeur saisie."""
 import asyncio
 import logging
 import mimetypes
+import os
+import re
 import threading
 import traceback
 from contextlib import asynccontextmanager
@@ -29,6 +32,8 @@ DIST = ROOT / "web" / "dist"
 COOKIE, MAX_BODY = "fp_sid", 25 * 1024 * 1024
 CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; "
        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+HOSTS = ("127.0.0.1", "localhost")
+STREAMS = re.compile(r"/api/(portal(/[^/]+)?|identity/live/frame)/?")      # relevés en continu : l'agent de dépôt et la caméra
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": CSP}
 log = logging.getLogger("fundpilot.api")
 store = Store()
@@ -42,8 +47,22 @@ class TooLarge(Exception):
     pass
 
 
+def _ui_origin():
+    """L'origine de l'interface en développement (Vite), seulement si FUNDPILOT_UI_ORIGIN la donne, et locale. Sinon : celle de l'API même."""
+    o = os.environ.get("FUNDPILOT_UI_ORIGIN", "").strip().rstrip("/")
+    return o if re.fullmatch(r"http://(127\.0\.0\.1|localhost):\d{1,5}", o) else None
+
+
+def _foreign(head):
+    """La requête vient-elle d'une autre page que l'interface ? Le navigateur écrit lui-même ces deux en-têtes : une page ne peut pas mentir."""
+    origin = head.get("origin")
+    if origin is not None and origin not in {"http://" + head.get("host", ""), _ui_origin()}:
+        return True
+    return head.get("sec-fetch-site", "none") not in ("same-origin", "none")
+
+
 class Guard:
-    """Taille du corps, en-tête d'écriture, en-têtes de sécurité, et erreurs imprévues journalisées sans leur message (il peut contenir une saisie)."""
+    """Hôte, origine, jeton de session, taille du corps, en-tête d'écriture, en-têtes de sécurité, et erreurs imprévues journalisées sans leur message (il peut contenir une saisie)."""
 
     def __init__(self, app):
         self.app = app
@@ -53,8 +72,8 @@ class Guard:
             return await self.app(scope, receive, send)
         head, size, started = {k.decode().lower(): v.decode("latin-1") for k, v in scope["headers"]}, 0, False
 
-        async def refuse(status, text):
-            await JSONResponse({"error": text}, status, headers=HEADERS)(scope, receive, reply)
+        async def refuse(status, text, **more):
+            await JSONResponse({"error": text, **more}, status, headers=HEADERS)(scope, receive, reply)
 
         async def limited():
             nonlocal size
@@ -73,8 +92,16 @@ class Guard:
                     m["headers"].append((b"cache-control", b"no-store"))
             await send(m)
 
-        if scope["method"] not in ("GET", "HEAD") and head.get("x-fundpilot") != "1":
+        writes, path = scope["method"] not in ("GET", "HEAD"), scope["path"]
+        if head.get("host", "").rsplit(":", 1)[0] not in HOSTS:
+            return await refuse(400, "Requête refusée.")
+        # une page extérieure peut ouvrir l'interface par un lien, jamais appeler l'API ni écrire
+        if (head.get("origin") is not None or path.startswith("/api") or writes) and _foreign(head):
             return await refuse(403, "Requête refusée.")
+        if writes and head.get("x-fundpilot") != "1":
+            return await refuse(403, "Requête refusée.")
+        if (writes or STREAMS.fullmatch(path)) and not store.knows(Request(scope).cookies.get(COOKIE), head.get("x-fundpilot-token")):
+            return await refuse(403, "La session a changé. Réessayez.", code="jeton")
         length = head.get("content-length", "0")
         if not length.isdigit() or int(length) > MAX_BODY:
             return await refuse(413, "Le fichier dépasse 25 Mo.")
@@ -108,7 +135,7 @@ async def lifespan(_):
 
 
 app = FastAPI(title="FundPilot", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(HOSTS))
 app.add_middleware(Guard)                                   # ajouté en dernier : le plus à l'extérieur
 
 
@@ -154,6 +181,12 @@ def session_view(ss):
 @api.get("/session")
 def get_session(s: S):
     return session_view(s.ss)
+
+
+@api.get("/session/token")
+def session_token(s: S):
+    """Le jeton de la page : elle le garde en mémoire et le renvoie dans X-FundPilot-Token. Une autre origine ne peut pas lire cette réponse."""
+    return {"token": s.token}
 
 
 @api.post("/session/open")

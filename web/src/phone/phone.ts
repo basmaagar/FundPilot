@@ -171,7 +171,7 @@ async function post(to: Target, blob: Blob, progress: (ratio: number) => void) {
     x.setRequestHeader('Content-Type', 'image/jpeg')
     x.timeout = 60000
     x.upload.onprogress = (e) => { if (e.lengthComputable) progress(e.loaded / e.total) }
-    x.onload = () => (x.status === 200 ? ok() : no(x.status === 403 ? new Refused(x.responseText) : new Error()))
+    x.onload = () => (x.status === 200 ? ok() : no(x.status === 403 || x.status === 429 ? new Refused(x.responseText) : new Error()))
     x.onerror = x.ontimeout = () => no(new Error())
     x.send(blob)
   })
@@ -209,7 +209,7 @@ function next() {
 async function start() {
   try {
     const r = await fetch('/api/slots/' + token, { cache: 'no-store' })
-    if (!r.ok) return fault(r.status === 403 || r.status === 404 ? 'expired' : 'offline')
+    if (!r.ok) return fault([403, 404, 429].includes(r.status) ? 'expired' : 'offline')
     targets = (await r.json()).slots
     const s = await fetch('/api/status/' + token, { cache: 'no-store' })
     if (s.ok) for (const x of (await s.json()).received as Slot[]) sent.add(x)

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { call, post, upload, useView } from '../api'
+import { call, frame, post, upload, useView } from '../api'
 import type { IdentityView, Side } from '../types'
 import { Alert, Camera, Check, Expander, FilePick, Finder, Loading, Screen, Select, Tabs, Text } from '../ui'
 
@@ -156,12 +156,19 @@ function Scanner({ v, reading }: { v: IdentityView; reading: boolean }) {
 
 function Live({ v, busy, send, stamp }: Part & { stamp: number }) {
   const [cam, setCam] = useState('0')
-  const [tick, setTick] = useState(0)
+  const [shot, setShot] = useState('')
   const { running, side, captured, error } = v.live
   useEffect(() => {
     if (!running) return
-    const t = window.setInterval(() => setTick((n) => n + 1), 200)
-    return () => clearInterval(t)
+    let on = true, t = 0, url = ''
+    const loop = async () => {
+      const b = await frame()
+      if (!on) return
+      if (b) { const old = url; url = URL.createObjectURL(b); setShot(url); URL.revokeObjectURL(old) }
+      t = window.setTimeout(loop, 200)
+    }
+    void loop()
+    return () => { on = false; clearTimeout(t); setShot(''); URL.revokeObjectURL(url) }
   }, [running])
   const start = (s: Side) => send('live', { side: s, source: cam.trim() })
   return (
@@ -170,7 +177,7 @@ function Live({ v, busy, send, stamp }: Part & { stamp: number }) {
       {running && side && (
         <div className="live">
           <p role="status">Placez le {SIDE[side].toLowerCase()} de la carte dans le cadre : la photo se prend toute seule.</p>
-          {tick > 0 && <img src={`/api/identity/live/frame?${tick}`} alt="Aperçu de la caméra de l’ordinateur" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} onLoad={(e) => { e.currentTarget.style.visibility = 'visible' }} />}
+          {shot && <img src={shot} alt="Aperçu de la caméra de l’ordinateur" />}
         </div>
       )}
       {error && <Alert level="error">{error}</Alert>}
@@ -212,14 +219,14 @@ function Phone({ v, busy, send }: Part) {
         <div style={{ marginTop: '1rem' }}>
           {p.qr ? <img className="qr" src={p.qr} alt="QR code du lien pour le téléphone" /> : <Alert level="warning">L’image QR nécessite le paquet « qrcode » (pip install qrcode). Saisissez plutôt l’adresse ci-dessous dans le navigateur du téléphone.</Alert>}
           <pre>{p.link}</pre>
-          <p className="muted">Scannez avec l’appareil photo du téléphone. Le téléphone doit être sur le même Wi-Fi (pas en données mobiles, pas sur un réseau invité). Le lien dure 10 minutes et ne vaut que pour cette session.</p>
+          <p className="muted">Scannez avec l’appareil photo du téléphone. Le téléphone doit être sur le même Wi-Fi (pas en données mobiles, pas sur un réseau invité). Le lien dure 10 minutes, ne sert qu’une fois, pour un seul téléphone, et ne vaut que pour cette session. L’ordinateur n’écoute le réseau que pendant ce temps.</p>
           <p role="status">Reçu depuis le téléphone : {p.received.length ? p.received.join(', ') : 'rien pour l’instant'}</p>
           {p.card_ready && <Alert>La carte est arrivée. En attente du selfie (facultatif). <button disabled={busy} onClick={() => send('phone-take')}>Continuer sans le selfie</button></Alert>}
         </div>
       )}
       <div style={{ marginTop: '1rem' }}>
         <Expander title="Le téléphone n’arrive pas à ouvrir le lien ?">
-          <p>1. Scannez ce code de test. Si le téléphone affiche une coche verte, le réseau est bon et seul le vrai lien pose problème.</p>
+          <p>1. {p.link ? 'Scannez ce code de test.' : 'Affichez d’abord le QR code, puis scannez ce code de test.'} Si le téléphone affiche une coche verte, le réseau est bon et seul le vrai lien pose problème.</p>
           {p.ping_qr && <img className="qr" style={{ width: '10rem' }} src={p.ping_qr} alt="QR code de test" />}
           <pre>{p.ping}</pre>
           <p>2. Si rien ne s’ouvre : le téléphone et l’ordinateur ne sont pas sur le même réseau, ou Windows bloque le port. Lancez ceci une fois dans PowerShell ouvert en administrateur, et gardez le Wi-Fi en réseau <em>privé</em> :</p>

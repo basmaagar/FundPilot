@@ -57,7 +57,7 @@ def _handoff():
     h = Handoff(vault, port=int(os.environ.get("FUNDPILOT_HANDOFF_PORT", "8765")), secret_path=root / ".handoff.key",
                 page=PHONE_PAGE.read_text(encoding="utf-8") if PHONE_PAGE.is_file() else None)
     vault.purge_expired()
-    return h.start()
+    return h                                                # n'écoute pas encore le réseau : seulement quand un lien est demandé
 
 
 def get_handoff():
@@ -175,6 +175,8 @@ def _new_images(ss):
 
 def drop_images(ss):
     stop_live(ss)
+    if ss.get("phone_link"):
+        get_handoff().revoke(ss["sid"])
     _pop(ss, *IMAGES, "phone_link", "img_t")
 
 
@@ -313,6 +315,7 @@ def phone_link(ss, host=None):
             raise ServiceError("Adresse inconnue.")
         h.public_host = host
     _pop(ss, "phone")
+    h.start()                                               # l'écoute sur le réseau local commence ici, et s'arrête avec le dernier lien
     ss["phone_link"] = h.create_link(ss["sid"])
 
 
@@ -324,6 +327,7 @@ def take_phone(ss):
         raise ServiceError("Il manque encore une face de la carte.")
     photos = {slot: vault.get_image_bytes(sid, slot) for slot in got}
     vault.purge_session(sid, reason="processed")
+    get_handoff().revoke(sid)                               # le lien a servi
     _new_images(ss)
     _pop(ss, "phone_link")
     ss["phone"] = photos

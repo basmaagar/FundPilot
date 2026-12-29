@@ -15,7 +15,8 @@ for _k in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY", "FUNDPILOT_N8N
     os.environ[_k] = ""                                     # jamais de vraie clé ni de vrai n8n dans un test
 os.environ["FUNDPILOT_CV_PDF"] = "0"
 _KEPT = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-os.environ.update(FUNDPILOT_TRACKER=_KEPT.name + "/suivi.json", FUNDPILOT_SNIPPETS=_KEPT.name + "/textes.json")      # jamais le vrai suivi de data/
+os.environ.update(FUNDPILOT_TRACKER=_KEPT.name + "/suivi.json", FUNDPILOT_SNIPPETS=_KEPT.name + "/textes.json",
+                  FUNDPILOT_AUDIT_DB=_KEPT.name + "/journal.sqlite")      # jamais le vrai suivi ni le vrai journal de data/
 
 from delivery import Delivery  # noqa: E402
 from dossier import sample  # noqa: E402
@@ -165,7 +166,9 @@ class TestIdentity(unittest.TestCase):
         from storage.local import LocalStore
         from storage.vault import Vault
         self.vault = Vault(LocalStore(self.tmp.name + "/v"), 1800, self.tmp.name + "/audit.jsonl")
-        h = Handoff(self.vault, port=0, public_host="127.0.0.1", secret_path=self.tmp.name + "/k")
+        h = Handoff(self.vault, "127.0.0.1", port=0, public_host="127.0.0.1", secret_path=self.tmp.name + "/k")
+        self.addCleanup(h.stop)
+        self.h = h
         self.p = mock.patch.object(identity, "get_handoff", lambda: h)
         self.p.start()
         self.jpg = identity.encode(np.full((60, 90, 3), 200, np.uint8))

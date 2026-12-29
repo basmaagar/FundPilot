@@ -2,20 +2,44 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 export class ApiError extends Error {}
 
-/** Un appel à l'API locale. L'erreur porte le texte français du serveur. */
-export async function call<T>(path: string, opt: { method?: string; json?: unknown; form?: FormData } = {}): Promise<T> {
+interface Call { method?: string; json?: unknown; form?: FormData }
+
+// Jeton de la session : gardé en mémoire seulement, le temps de la page. Demandé au premier appel qui en a besoin.
+let token: Promise<string> | null = null
+const getToken = () => (token ??= fetch('/api/session/token').then(async (r) => { if (!r.ok) throw new Error(); return ((await r.json()) as { token: string }).token }).catch((e) => { token = null; throw e }))
+/** L'API le demande pour écrire, et pour suivre l'agent de dépôt et la caméra. */
+const guarded = (method: string, path: string) => method !== 'GET' || /^\/(portal|identity\/live)/.test(path)
+
+async function ask(path: string, opt: Call, again = true): Promise<Response> {
   const method = opt.method ?? (opt.json !== undefined || opt.form ? 'POST' : 'GET')
   const headers: Record<string, string> = method === 'GET' ? {} : { 'X-FundPilot': '1' }
   if (opt.json !== undefined) headers['Content-Type'] = 'application/json'
+  if (guarded(method, path)) headers['X-FundPilot-Token'] = await getToken()
+  const r = await fetch('/api' + path, { method, headers, body: opt.form ?? (opt.json !== undefined ? JSON.stringify(opt.json) : undefined) })
+  if (again && r.status === 403 && (await r.clone().json().catch(() => null))?.code === 'jeton') {
+    token = null // l'API a redémarré, ou la session a expiré : un nouveau jeton, une seule fois
+    return ask(path, opt, false)
+  }
+  return r
+}
+
+/** Un appel à l'API locale. L'erreur porte le texte français du serveur. */
+export async function call<T>(path: string, opt: Call = {}): Promise<T> {
   let r: Response
   try {
-    r = await fetch('/api' + path, { method, headers, body: opt.form ?? (opt.json !== undefined ? JSON.stringify(opt.json) : undefined) })
+    r = await ask(path, opt)
   } catch {
     throw new ApiError('Le serveur FundPilot ne répond pas. Vérifiez qu’il est lancé (python -m api), puis réessayez.')
   }
   const data = await r.json().catch(() => null)
   if (!r.ok || data === null) throw new ApiError(data?.error ?? 'Le serveur a renvoyé une réponse inattendue. Réessayez.')
   return data as T
+}
+
+/** La dernière image de la caméra, ou null s'il n'y en a pas encore. */
+export async function frame(): Promise<Blob | null> {
+  const r = await ask('/identity/live/frame', {}).catch(() => null)
+  return r?.status === 200 ? r.blob() : null
 }
 
 export const post = <T>(path: string, json: unknown = {}) => call<T>(path, { json })
