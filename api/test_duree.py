@@ -1,12 +1,14 @@
 """La durée de vie des photos d'identité : supprimées dès la vérification réussie, au rechargement, à l'expiration et à la sortie, même quand une étape
 tombe en panne ; et jamais écrites sur le disque, même un instant.
 Lancer :  python -m unittest api.test_duree"""
+import io
 import os
 import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from api.test_api import Base, W, web                       # d'abord : il neutralise les clés et n8n
@@ -68,6 +70,10 @@ class Duree(Base):
         identity.confirm(ss, sample.SAMPLE_IDENTITY["data"])
         identity.set_face(ss, JPG)
 
+    def pose(self, ss, i):
+        """La route elle-même : c'est elle qui supprime les photos à la dernière pose réussie."""
+        return web.identity_pose(SimpleNamespace(ss=ss), i, SimpleNamespace(file=io.BytesIO(JPG)))
+
     def images(self, ss):
         """Ce qui reste d'une photo ou d'une lecture brute, en session comme dans le coffre."""
         return [k for k in identity.IMAGES if k in ss] + self.vault.received(ss["sid"])
@@ -80,9 +86,9 @@ class Duree(Base):
                 self.assertEqual(self.vault.received(ss["sid"]), [])       # le coffre est vidé avant même la lecture
             self.jusqu_au_visage(ss)
             self.vault.put_image(ss["sid"], "selfie", JPG)                 # une photo arrivée entre-temps
-            identity.set_pose(ss, 0, JPG)
+            self.pose(ss, 0)
             self.assertIn("cards", ss)
-            identity.set_pose(ss, 1, JPG)
+            self.pose(ss, 1)
             self.assertTrue(identity.verified(ss))
             self.assertEqual(self.images(ss), [])
             self.assertEqual(ss["confirmed"]["cin_number"], sample.SAMPLE_IDENTITY["data"]["cin_number"])
@@ -93,8 +99,8 @@ class Duree(Base):
         ss = self.session()
         self.jusqu_au_visage(ss)
         with mock.patch.object(identity, "check_pose", return_value=None):
-            identity.set_pose(ss, 0, JPG)
-            identity.set_pose(ss, 1, JPG)
+            self.pose(ss, 0)
+            self.pose(ss, 1)
         self.assertIn("cards", ss)
         identity.purge_images(ss)
         self.assertIn("cards", ss)
@@ -106,9 +112,9 @@ class Duree(Base):
         ss = self.session()
         self.jusqu_au_visage(ss)
         self.vault.put_image(ss["sid"], "selfie", JPG)
-        identity.set_pose(ss, 0, JPG)
+        self.pose(ss, 0)
         with mock.patch.object(self.vault, "purge_session", side_effect=OSError("AB123456")), self.assertLogs("fundpilot.identity", "WARNING") as vu:
-            identity.set_pose(ss, 1, JPG)
+            self.pose(ss, 1)
         self.assertTrue(identity.verified(ss))
         self.assertFalse([k for k in identity.IMAGES if k in ss])
         self.assertNotIn("AB123456", str(vu.output))

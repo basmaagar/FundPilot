@@ -316,6 +316,8 @@ def identity_face(s: S, file: Annotated[UploadFile | None, File()] = None):
 @api.post("/identity/pose/{i}")
 def identity_pose(s: S, i: int, file: Annotated[UploadFile, File()]):
     identity.set_pose(s.ss, i, file.file.read())
+    if identity.verified(s.ss):
+        identity.end_verification(s.ss)
     return identity.view(s.ss)
 
 

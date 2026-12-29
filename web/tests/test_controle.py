@@ -16,12 +16,10 @@ from dossier import sample
 from services import identity
 from services import test_services as T
 
-J = E.TestJourney
-
 
 @unittest.skipUnless((E.ROOT / "web" / "dist-e2e" / "index.html").exists(), "interface non construite (cd web ; npm run build:e2e)")
 class TestControle(unittest.TestCase):
-    setUp, shot, click, to_the_dossier, fill_the_fiche, built, clean = J.setUp, J.shot, J.click, J.to_the_dossier, J.fill_the_fiche, J.built, J.clean
+    setUp, shot, click, to_the_dossier, fill_the_fiche, built, clean = (getattr(E.TestJourney, n) for n in ("setUp", "shot", "click", "to_the_dossier", "fill_the_fiche", "built", "clean"))
 
     def a_l_envoi(self):
         p = self.page

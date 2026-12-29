@@ -13,11 +13,28 @@ from submitter import test_submitter as T              # vide aussi les clés, e
 from audit import ErreurJournal, Journal, lecture, nouvel_id
 from dossier import sample as S, specimens as SP
 from submitter import job as sjob
+from submitter.famille import Famille
 from submitter.agent import MAX_APPROBATIONS, run_agent
 from submitter.policy import rule_policy
 from submitter.releve import Releve, empreinte, meme
 
 LU = """() => { const j = document.getElementById('receipt-json'); return j ? JSON.parse(j.textContent) : null; }"""
+
+
+def actif(p):
+    """Le processus peut-il encore agir ? Windows laisse un moment dans sa liste un processus déjà tué : son code de sortie dit la vérité."""
+    if os.name != "nt" or not p.is_running():
+        return p.is_running()
+    import ctypes
+    from ctypes import wintypes as w
+    k, code = ctypes.WinDLL("kernel32"), w.DWORD()
+    k.OpenProcess.restype, k.GetExitCodeProcess.argtypes, k.CloseHandle.argtypes = w.HANDLE, (w.HANDLE, ctypes.POINTER(w.DWORD)), (w.HANDLE,)
+    h = k.OpenProcess(0x1000, False, p.pid)                  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return False
+    k.GetExitCodeProcess(h, ctypes.byref(code))
+    k.CloseHandle(h)
+    return code.value == 259                                 # STILL_ACTIVE
 
 
 class TestListe(unittest.TestCase):
@@ -153,8 +170,10 @@ class TestArret(T.Base):
         self.assertLess(time.time() - t0, 5)
         self.assertEqual((res["status"], res["envoi"], res["trace"]), ("arrete", envoi, True))
         self.assertIsNotNone(job.proc.poll())
-        time.sleep(0.3)
-        self.assertEqual([p.pid for p in avant if p.is_running()], [])
+        fin = time.time() + 2
+        while [p for p in avant if actif(p)] and time.time() < fin:
+            time.sleep(0.05)
+        self.assertEqual([p for p in avant if actif(p)], [])
         lignes = lecture.evenements(job.depot)
         arrets = [r for r in lignes if r["type"] == "arret_utilisateur"]
         self.assertEqual([(r["acteur"], r["cible"], r["resultat"]) for r in arrets], [("utilisateur", "agent", resultat)])
@@ -165,6 +184,22 @@ class TestArret(T.Base):
         self.assertEqual(sjob.arreter(d), res)                                         # un second clic ne change rien
         self.assertEqual(len([r for r in lecture.evenements(job.depot) if r["type"] == "arret_utilisateur"]), 1)
         return lignes
+
+    def test_un_petit_fils_dont_le_parent_est_mort_est_tue_aussi(self):
+        """Le cas que « taskkill /T » manque : le navigateur survivait à son pilote."""
+        petit = "import subprocess, sys; print(subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], stdout=subprocess.DEVNULL).pid, flush=True)"
+        f = Famille([sys.executable, "-c", f"import subprocess, sys, time; subprocess.run([sys.executable, '-c', {petit!r}]); time.sleep(60)"], stdout=subprocess.PIPE)
+        pid = int(f.proc.stdout.readline())
+        time.sleep(0.5)
+        import psutil
+        self.assertTrue(psutil.pid_exists(pid))
+        f.tuer()
+        f.proc.wait(10)
+        f.proc.stdout.close()
+        fin = time.time() + 10
+        while psutil.pid_exists(pid) and time.time() < fin:
+            time.sleep(0.1)
+        self.assertFalse(psutil.pid_exists(pid))
 
     def test_au_demarrage(self):
         self.verifier_arret(self.lancer(), "arret", "aucun")
@@ -191,7 +226,7 @@ class TestArret(T.Base):
     def faux(self, *resultats):
         """Un vrai processus qui ne fait rien, avec le journal d'un dépôt arrivé à ce point."""
         depot = nouvel_id("depot")
-        p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=os.name != "nt")
+        p = Famille([sys.executable, "-c", "import time; time.sleep(60)"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         d = f"fundpilot_job_{depot}"
         sjob._JOBS[d] = sjob._Job(p, depot)
         self.addCleanup(sjob.clean, d)

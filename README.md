@@ -98,7 +98,8 @@ FundPilot/
 Chaque module a ses tests à côté de son code. Depuis la racine :
 
 ```powershell
-python -m unittest kb.test_eligibility kb.test_documents kb.test_goal kb.test_goal_page
+cd kb; python -m unittest test_eligibility; cd ..      # ce module s'importe depuis son dossier
+python -m unittest kb.test_documents kb.test_goal kb.test_goal_page
 python -m unittest agents.test_agents agents.test_french
 python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_pieces dossier.test_cv dossier.test_controles rag.test_rag rag.test_keys
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt

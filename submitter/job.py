@@ -14,13 +14,14 @@ import base64
 import json
 import os
 import secrets
-import signal
 import subprocess
 import sys
 import threading
 from pathlib import Path
 
 from audit import ErreurJournal, Journal, lecture, nouvel_id
+
+from .famille import Famille
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG_BYTES = 6000
@@ -29,8 +30,8 @@ _SESSION = nouvel_id("session")                       # a random pseudonym for t
 
 
 class _Job:
-    def __init__(self, proc, depot):
-        self.depot = depot
+    def __init__(self, famille, depot):
+        self.famille, self.depot, proc = famille, depot, famille.proc
         self.proc, self.log, self.write = proc, b"", threading.Lock()
         self.fin = threading.Lock()                          # two clicks on « Arrêter »: one stop, one line in the log
         self.state = {"events": [], "pending": None, "result": None, "alive": True}
@@ -65,9 +66,8 @@ def start(url, program, policy, identity, profile, record, files, *, key=None, a
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     if key:
         env["GEMINI_API_KEY"] = key
-    p = subprocess.Popen([sys.executable, "-m", "submitter.worker"], cwd=str(ROOT), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         start_new_session=os.name != "nt")          # its own group: stopping it stops its browser too
-    job = _JOBS[str(d)] = _Job(p, nouvel_id("depot"))
+    f = Famille([sys.executable, "-m", "submitter.worker"], cwd=str(ROOT), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    job = _JOBS[str(d)] = _Job(f, nouvel_id("depot"))
     message = {"depot": job.depot, "session": _SESSION, "url": url, "program": program, "policy": policy, "identity": identity, "profile": profile, "record": record,
                "files": {doc: [name, base64.b64encode(data).decode()] for doc, (name, data) in files.items()},
                "answers": answers or {}, "consent": bool(consent), "interactive": bool(interactive)}
@@ -109,13 +109,7 @@ def stop(d):
     job = _JOBS.get(str(d))
     if job is None or job.proc.poll() is not None:
         return
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(job.proc.pid)], capture_output=True)
-    else:
-        try:
-            os.killpg(job.proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+    job.famille.tuer()
 
 
 def arreter(d):

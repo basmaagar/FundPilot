@@ -72,7 +72,7 @@ function StopBar() {
 }
 
 let opened: Promise<unknown> | null = null // un seul appel par chargement de la page
-const open = () => (opened ??= post<{ runs: Active[] }>('/session/open').then((v) => setRuns(v.runs)).catch((e) => { opened = null; throw e }))
+const open = () => (opened ??= post<{ runs?: Active[] }>('/session/open').then((v) => setRuns(v.runs ?? [])).catch((e) => { opened = null; throw e }))
 
 /** Rien ne s'affiche avant que le serveur ait oublié pièces, photos et réponses sensibles du chargement précédent. */
 function Gate({ children }: { children: ReactNode }) {
