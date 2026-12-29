@@ -255,6 +255,27 @@ class TestFlow(unittest.TestCase):
         self.assertTrue(any("AVANT l'envoi" in str(w.value) for w in at.warning))
         self.assertIn("ms_intelaka_0", {str(w.key) for w in at.selectbox})
 
+    def test_the_review_hides_the_values_and_the_stop_button_is_always_there(self):
+        import json
+        from submitter import job
+        at = self._built()
+        liste = [{"page": "Identité", "nature": "champ", "libelle": "Numéro de CIN", "valeur": "AB123456", "cache": False},
+                 {"page": "Pièces", "nature": "piece", "libelle": "Copie de la CIN", "valeur": "P02_cin.pdf", "cache": False, "taille": 2048}]
+        (Path(self.tmp.name) / "state.json").write_text(json.dumps({"events": [], "alive": True, "result": None, "pending": {"type": "approve", "summary": "CIN AB123456",
+            "transmis": {"liste": liste, "ecarts": [], "recapitulatif": True, "empreinte": "e" * 32}}}), encoding="utf-8")
+        at.session_state["sub_job"] = {"intelaka": Path(self.tmp.name)}
+        at.run()
+        ok(self, at)
+        page = lambda: at.dataframe[-1].value.to_string() + " ".join(t.value for t in at.text)
+        self.assertIn("P02_cin.pdf (2048 octets)", page())
+        self.assertNotIn("AB123456", page())
+        [c for c in at.checkbox if str(c.key).startswith("voir_intelaka")][0].check().run()
+        self.assertIn("AB123456", page())
+        self.assertEqual(len([b for b in at.button if b.label == "Arrêter"]), 2)      # dans la page et dans la barre latérale
+        with mock.patch.object(job, "arreter", return_value={"status": "arrete"}) as arreter:
+            [b for b in at.sidebar.button if b.label == "Arrêter"][0].click().run()
+        arreter.assert_called_once_with(Path(self.tmp.name))
+
     def test_the_cv_form_is_absent_when_the_cv_is_not_chosen(self):
         from dossier import sample
         at = self._dossier_page(dict(sample.SAMPLE_RECORD))

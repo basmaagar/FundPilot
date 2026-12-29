@@ -171,12 +171,35 @@ def missing_form(pid, d, res, prog, out, chosen, record):
                 launch(pid, prog, out, chosen, record)
 
 
+def stop_button(pid, where, key):
+    """Always within reach while the agent works: it is killed at once, the stop is written in the audit log."""
+    if where.button("Arrêter", key=f"{key}_{pid}", help="Ferme tout de suite l'agent et son navigateur. L'état est gardé."):
+        psvc.arreter(ss, pid)
+        st.rerun()
+
+
+def review(pid, t):
+    """Exactly what will be sent: every field and document, the values hidden until the person asks to see them."""
+    show = st.checkbox("Afficher les valeurs (elles ne sont visibles que sur cet écran)", key=f"voir_{pid}_{t['empreinte'][:8]}")
+    pieces = sum(x["nature"] == "piece" for x in t["liste"])
+    st.markdown("**Ce qui sera transmis au portail**")
+    st.caption(f"{len(t['liste']) - pieces} champ(s) et {pieces} pièce(s), relevés dans le portail lui-même. Rien d'autre n'est envoyé.")
+    st.dataframe([{"Page": x["page"], "Type": psvc.NATURES[x["nature"]] + (" (caché)" if x["cache"] else ""), "Champ ou pièce": x["libelle"],
+                   "Valeur": f"{x['valeur']} ({x['taille']} octets)" if x["nature"] == "piece" else x["valeur"] if show or x["nature"] == "case" else "••••••"} for x in t["liste"]],
+                 hide_index=True, width="stretch")
+    if t["ecarts"]:
+        st.error("Le portail affiche des valeurs que l'agent n'a pas relevées : " + ", ".join(x["libelle"] for x in t["ecarts"]) + ". Vérifiez-les avant d'approuver.")
+    return show
+
+
 def portal_live(pid):
     """Follows the running agent: its tool calls, and the only two things it waits for: the robot check and your approval of the send."""
     d = ss.get("sub_job", {}).get(pid)
     if not d:
         return
     stt = sjob.state(d)
+    if not stt.get("result") and stt.get("alive", True):
+        stop_button(pid, st, "stop")
     ev = stt.get("events", [])
     res, pend = stt.get("result"), stt.get("pending")
     if stt.get("policy"):
@@ -187,11 +210,13 @@ def portal_live(pid):
     if pend and pend["type"] == "human":
         st.warning("Une personne doit faire cette étape dans la fenêtre du navigateur : " + pend["question"])
     elif pend and pend["type"] == "approve":
-        st.warning("Tout est rempli. Vérifiez le résumé, puis approuvez ou refusez l'envoi.")
-        with st.expander("Résumé de ce qui sera envoyé au portail", expanded=True):
-            st.text(pend["summary"][:4000])
+        st.warning("Tout est rempli et rien n'est encore envoyé. Relisez ce qui sera transmis, puis approuvez ou refusez l'envoi.")
+        t = pend.get("transmis")
+        if not t or review(pid, t):
+            with st.expander("Le récapitulatif tel que le portail l'affiche", expanded=not t):
+                st.text(pend["summary"][:4000])
         c1, c2 = st.columns(2)
-        if c1.button("Approuver et soumettre", type="primary", key=f"ok_{pid}"):
+        if c1.button("Approuver et soumettre", type="primary", key=f"ok_{pid}_{(t or {}).get('empreinte')}"):
             sjob.answer(d, True)
             st.rerun()
         if c2.button("Ne pas soumettre", key=f"no_{pid}"):
@@ -243,6 +268,8 @@ def portal_result(pid, prog, out, chosen, record):
             for pr in res.get("problems", []):
                 st.error(pr)
             confirmation(pid, res)
+        elif res["status"] == "arrete":
+            st.warning(psvc.ARRET_FR[res["envoi"]] + ("" if res["trace"] else " Attention : cet arrêt n'a pas pu être inscrit au journal d'audit."))
         elif res["status"] == "needs_info" and res.get("missing"):
             missing_form(pid, d, res, prog, out, chosen, record)
         else:
@@ -322,6 +349,7 @@ def portal_section(pid, prog, out, chosen, record):
         if _s.get("result") or not _s.get("alive", True):
             portal_result(pid, prog, out, chosen, record)
         else:
+            stop_button(pid, st.sidebar, "stop_cote")          # still there when the page is scrolled
             portal_live(pid)
         return
     st.caption("Une fenêtre de navigateur s'ouvre sur cet ordinateur et l'agent remplit le formulaire du portail avec votre identité vérifiée, vos réponses et ces documents. "

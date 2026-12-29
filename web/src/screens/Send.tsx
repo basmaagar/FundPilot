@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { call, post, useView } from '../api'
-import type { Counter, Missing, PortalView, Run } from '../types'
+import { mark, onStop } from '../runs'
+import type { Counter, Missing, PortalView, Run, Sent, Transmis } from '../types'
 import { Alert, Check, Expander, FilePick, Loading, Screen, Select, Text } from '../ui'
 import Help from './Help'
 
@@ -33,6 +34,9 @@ export default function Send() {
 /** Un programme : le formulaire d'avant départ, l'agent en direct, puis le résultat. */
 function Desk({ id, name }: { id: string; name: string }) {
   const { view: c, error, busy, act, reload } = useView<Counter>(`/portal/${id}`, (x) => (x.run?.running ? 1500 : null))
+  const running = c?.run?.running
+  useEffect(() => { if (c) mark({ id, name }, !!running) }, [id, name, running, !c])
+  useEffect(() => onStop(reload), [reload])
   return (
     <section aria-label={name}>
       <h2>{name}</h2>
@@ -92,7 +96,7 @@ function Preflight({ c, form, act, busy }: { c: Counter; form: NonNullable<Count
 }
 
 function RunView({ c, run, act, busy }: { c: Counter; run: Run; act: Act; busy: boolean }) {
-  const approve = (yes: boolean) => act(() => post(`/portal/${c.id}/approve`, { yes }))
+  const approve = (yes: boolean) => act(() => post(`/portal/${c.id}/approve`, { yes, empreinte: run.pending?.transmis?.empreinte }))
   const r = run.result
   return (
     <>
@@ -112,12 +116,11 @@ function RunView({ c, run, act, busy }: { c: Counter; run: Run; act: Act; busy: 
       )}
       <div aria-live="assertive">
         {run.pending?.type === 'human' && <Alert level="warning">Une personne doit faire cette étape dans la fenêtre du navigateur : {run.pending.text}</Alert>}
-        {run.pending?.type === 'approve' && <Alert level="warning">Tout est rempli. Vérifiez le résumé, puis approuvez ou refusez l’envoi.</Alert>}
+        {run.pending?.type === 'approve' && <Alert level="warning">Tout est rempli et rien n’est encore envoyé. Relisez ce qui sera transmis, puis approuvez ou refusez l’envoi.</Alert>}
       </div>
       {run.pending?.type === 'approve' && (
         <>
-          <h4>Résumé de ce qui sera envoyé au portail</h4>
-          <pre tabIndex={0}>{run.pending.text}</pre>
+          <Review t={run.pending.transmis} text={run.pending.text} mail={run.pending.mail} />
           <div className="row"><button className="primary" disabled={busy} onClick={() => approve(true)}>Approuver et soumettre</button><button disabled={busy} onClick={() => approve(false)}>Ne pas soumettre</button></div>
         </>
       )}
@@ -137,9 +140,44 @@ function RunView({ c, run, act, busy }: { c: Counter; run: Run; act: Act; busy: 
         </>
       )}
       {r?.status === 'needs_info' && <Complete c={c} missing={r.missing!} act={act} busy={busy} />}
+      {r?.status === 'stopped' && <Alert level="warning">{r.text} {!!r.steps_done && `${r.steps_done} étape(s) déjà faites restent notées dans le journal.`}</Alert>}
       {(r?.status === 'failed' || r?.status === 'crashed') && <><Alert level="error">{r.text}</Alert>{r.log && <pre>{r.log}</pre>}</>}
       {r && <button disabled={busy} onClick={() => act(() => post(`/portal/${c.id}/close`))}>Fermer cette exécution</button>}
     </>
+  )
+}
+
+const NATURE = { champ: 'Champ', choix: 'Choix', case: 'Case', piece: 'Pièce' }
+const size = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} Ko` : `${(n / 1048576).toFixed(1).replace('.', ',')} Mo`)
+
+/** La relecture avant envoi : chaque champ et chaque pièce, valeurs masquées tant que la personne ne demande pas à les voir. */
+function Review({ t, text, mail }: { t: Transmis | null; text: string; mail: string | null }) {
+  const [show, setShow] = useState(false)
+  const list = t?.liste ?? []
+  const pages = [...new Set(list.map((x) => x.page))]
+  const pieces = list.filter((x) => x.nature === 'piece')
+  const value = (x: Sent) => (x.nature === 'case' || show ? x.valeur : <><span aria-hidden="true">••••••</span><span className="sr">valeur masquée</span></>)
+  return (
+    <section className="review" aria-label="Ce qui sera transmis">
+      <h4>Ce qui sera transmis au portail</h4>
+      <p>{list.length - pieces.length} champ(s) et {pieces.length} pièce(s), relevés dans le portail lui-même. Rien d’autre n’est envoyé.{mail && ` Après le récépissé, un e-mail de confirmation part aussi à ${show ? mail : 'l’adresse que vous avez donnée'}.`}</p>
+      <Check checked={show} onChange={setShow}>Afficher les valeurs (elles ne sont visibles que sur cet écran)</Check>
+      {pages.map((page) => (
+        <table key={page}>
+          <caption>{page || 'Page du portail'}</caption>
+          <thead><tr><th scope="col">Type</th><th scope="col">Champ ou pièce</th><th scope="col">Valeur</th></tr></thead>
+          <tbody>
+            {list.filter((x) => x.page === page).map((x, i) => (
+              <tr key={i} data-nature={x.nature}><td>{NATURE[x.nature]}</td><th scope="row">{x.libelle}{x.titre && <small>{x.titre}</small>}{x.cache && <small>champ caché dans la page</small>}</th>
+                <td>{x.nature === 'piece' ? `${x.valeur} · ${size(x.taille ?? 0)}` : value(x)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+      {!!t?.ecarts.length && <Alert level="error">Le portail affiche {t.ecarts.length} valeur(s) que l’agent n’a pas relevée(s) : {t.ecarts.map((x) => x.libelle + (show ? ` (${x.valeur})` : '')).join(', ')}. Vérifiez-les avant d’approuver.</Alert>}
+      {t && !t.recapitulatif && <Alert level="warning">Ce portail n’affiche pas de récapitulatif à comparer : contrôlez la liste vous-même.</Alert>}
+      {show && <Expander title="Le récapitulatif tel que le portail l’affiche"><pre tabIndex={0}>{text}</pre></Expander>}
+    </section>
   )
 }
 

@@ -17,7 +17,7 @@ from audit import ErreurJournal
 from . import valeurs
 from .actions import ACTIONS, valider
 from .browser import DomaineBloque, PortalError
-from .facts import plain
+from .facts import DOC_TITLES, plain
 from .plafonds import Compteur, PlafondAtteint
 
 DECLARATION = re.compile(r"atteste|conditions|accepte|certifie|connaissance", re.I)
@@ -309,6 +309,9 @@ class Toolbox:
         if not status.startswith("Reçu"):
             self._log("upload", False, ref=ref, label=label, document=document, file=name, error="portal refused the file")
             return {"ok": False, "error": f"The portal refused the file: {status or 'no confirmation'}", "page": page}
+        releve = getattr(self.portal, "releve", None)
+        if releve:
+            releve.piece(self.snap.get("h1", ""), label, name, data, DOC_TITLES.get(document, "Pièce fournie"))
         self._log("upload", True, ref=ref, label=label, document=document, file=name)
         return {"ok": True, "page": page}
 

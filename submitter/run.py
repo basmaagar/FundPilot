@@ -62,7 +62,7 @@ def sample_files(program="intelaka"):
 
 
 def run_submission(url, identity, profile, record, files, *, policy="rules", program="intelaka", headed=False, approve=None, ask=None,
-                   human=None, login=("demo@guichet-demo.example", "000000"), max_steps=None, key=None, on_event=None, answers=None, consent=False):
+                   human=None, login=("demo@guichet-demo.example", "000000"), max_steps=None, key=None, on_event=None, answers=None, consent=False, on_portal=None):
     facts = build_facts(identity, profile, record, files)
     interactive = ask is not None
     facts.add("portail.identifiant", "Adresse e-mail du compte du portail", login[0])
@@ -76,6 +76,8 @@ def run_submission(url, identity, profile, record, files, *, policy="rules", pro
     else:
         pol = rule_policy(facts, program, interactive)
     with Portal(url, headed=headed, approve=approve) as portal:
+        if on_portal:
+            on_portal(portal)
         res = run_agent(pol, portal, facts, ask=ask, human=human, max_steps=max_steps, on_event=on_event, program=program)
     res["repli"] = getattr(pol, "switched", False)            # the rules finished the run instead of the model
     res["model_calls"] = getattr(pol, "calls", 0)
@@ -96,7 +98,12 @@ def main():
     def approve(summary):
         if a.yes:
             return True
-        print("\n--- RÉCAPITULATIF AVANT ENVOI ---\n" + summary[:1500])
+        t = porte[0].transmis()
+        print("\n--- CE QUI SERA TRANSMIS ---")
+        for x in t["liste"]:
+            print(f"  {x['page']} | {x['libelle']} : {x['valeur']}" + (" (champ caché)" if x["cache"] else "") + (f" ({x['taille']} octets)" if x["nature"] == "piece" else ""))
+        for x in t["ecarts"]:
+            print(f"  ATTENTION, affiché par le portail mais saisi par personne | {x['libelle']} : {x['valeur']}")
         return input("Soumettre au portail de démonstration ? [o/N] ").strip().lower() in ("o", "oui", "y", "yes")
 
     def ask(question, kind, options, document):
@@ -135,9 +142,9 @@ def main():
     def show(e):
         print(f"  {e['i']:>3}  {e['tool']:<14} {'ok ' if e['ok'] else 'ERR'} {e.get('label') or ''} {e.get('error') or ''}")
 
-    files = sample_files(a.program)
+    files, porte = sample_files(a.program), []
     res = run_submission(a.url, S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE, sample_record(a.program), files, policy=a.policy, program=a.program,
-                         headed=a.headed, approve=approve, ask=ask, max_steps=a.max_steps, on_event=show)
+                         headed=a.headed, approve=approve, ask=ask, max_steps=a.max_steps, on_event=show, on_portal=porte.append)
     res.pop("events")
     res.pop("trace")
     print("\n" + json.dumps(res, indent=2, ensure_ascii=False))

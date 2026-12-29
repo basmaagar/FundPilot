@@ -58,7 +58,8 @@ def main(given, out):
         return v
 
     def approve(summary):
-        return wait_answer({"type": "approve", "summary": summary}) is True
+        # the values go through the pipe to the page's memory, and nowhere else: not the log, not the audit log, not the model
+        return wait_answer({"type": "approve", "summary": summary, "transmis": porte.transmis()}) is True
 
     def human(reason):
         st["pending"] = {"type": "human", "question": reason}

@@ -198,7 +198,7 @@ def open_page(s: S):
     A = runtime.get_assistant()
     for pid, files in list(A.dossier_files(s.thread).items()):      # le pack d'e-mail gardait une copie des pièces
         A.set_dossier_files(s.thread, pid, {n: b for n, b in files.items() if not n.startswith("pieces/")})
-    return session_view(ss)
+    return {**session_view(ss), "runs": portal.actifs(ss)}
 
 
 @api.post("/session/reset")
@@ -463,6 +463,20 @@ def get_portal(s: S):
     return portal.view(s.ss, state, runtime.get_delivery(), runtime.get_llm() is not None, A.deliveries(s.thread))
 
 
+@api.get("/portal/actifs")
+def active_runs(request: Request):
+    """Sans attendre l'action en cours de la session : le bouton « Arrêter » suit l'agent, pas le reste."""
+    return {"runs": portal.actifs(store.get(request.cookies.get(COOKIE))[1].ss)}
+
+
+@api.post("/portal/{pid}/stop")
+def portal_stop(request: Request, pid: str):
+    """« Arrêter » passe devant tout : ni le verrou de la session, ni un dossier en construction ne le retardent (Guard a vérifié le jeton)."""
+    ss = store.get(request.cookies.get(COOKIE))[1].ss
+    portal.arreter(ss, pid)
+    return {"runs": portal.actifs(ss)}
+
+
 @api.get("/portal/{pid}")
 def get_counter(s: S, pid: str):
     return _counter_view(s, pid)
@@ -477,7 +491,7 @@ def portal_launch(s: S, pid: str, data: Data):
 
 @api.post("/portal/{pid}/approve")
 def portal_approve(s: S, pid: str, data: Data):
-    portal.approve(_counter(s, pid), data.get("yes"))
+    portal.approve(_counter(s, pid), data.get("yes"), data.get("empreinte"))
     return _counter_view(s, pid)
 
 

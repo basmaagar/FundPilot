@@ -14,12 +14,13 @@ import base64
 import json
 import os
 import secrets
+import signal
 import subprocess
 import sys
 import threading
 from pathlib import Path
 
-from audit import ErreurJournal, lecture, nouvel_id
+from audit import ErreurJournal, Journal, lecture, nouvel_id
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG_BYTES = 6000
@@ -31,6 +32,7 @@ class _Job:
     def __init__(self, proc, depot):
         self.depot = depot
         self.proc, self.log, self.write = proc, b"", threading.Lock()
+        self.fin = threading.Lock()                          # two clicks on « Arrêter »: one stop, one line in the log
         self.state = {"events": [], "pending": None, "result": None, "alive": True}
         self.read = [threading.Thread(target=f, daemon=True) for f in (self._states, self._errors)]
         for t in self.read:
@@ -63,7 +65,8 @@ def start(url, program, policy, identity, profile, record, files, *, key=None, a
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     if key:
         env["GEMINI_API_KEY"] = key
-    p = subprocess.Popen([sys.executable, "-m", "submitter.worker"], cwd=str(ROOT), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    p = subprocess.Popen([sys.executable, "-m", "submitter.worker"], cwd=str(ROOT), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         start_new_session=os.name != "nt")          # its own group: stopping it stops its browser too
     job = _JOBS[str(d)] = _Job(p, nouvel_id("depot"))
     message = {"depot": job.depot, "session": _SESSION, "url": url, "program": program, "policy": policy, "identity": identity, "profile": profile, "record": record,
                "files": {doc: [name, base64.b64encode(data).decode()] for doc, (name, data) in files.items()},
@@ -78,11 +81,12 @@ def start(url, program, policy, identity, profile, record, files, *, key=None, a
     return d
 
 
-def state(d):
+def state(d, etapes=True):
+    """`etapes`: read the steps in the audit log too (not needed to know whether it runs)."""
     job = _JOBS.get(str(d))
     if job:
         depot, st = getattr(job, "depot", None), job.state
-        if not depot:
+        if not depot or not etapes:
             return st
         try:
             return {**st, "events": lecture.etapes(depot)}
@@ -108,7 +112,45 @@ def stop(d):
     if os.name == "nt":
         subprocess.run(["taskkill", "/F", "/T", "/PID", str(job.proc.pid)], capture_output=True)
     else:
-        job.proc.terminate()
+        try:
+            os.killpg(job.proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
+def arreter(d):
+    """The person pressed « Arrêter ». The process and its browser are killed at once, whatever they were doing; then the stop is written in the audit
+    log and the state is kept: the steps done are in the log, the answers and documents in the page's session, so that the run can start again.
+    -> the result; None when there is no such run. A run that ended by itself in the meantime keeps its own result."""
+    job = _JOBS.get(str(d))
+    if job is None:
+        return None
+    with job.fin:
+        if job.state.get("result"):
+            return job.state["result"]
+        stop(d)
+        try:
+            job.proc.wait(10)
+        except subprocess.TimeoutExpired:
+            job.proc.kill()
+        for t in job.read:
+            t.join(5)
+        if job.state.get("result"):
+            return job.state["result"]
+        envoi, etapes, trace = "aucun", 0, True
+        try:
+            lignes = lecture.evenements(job.depot, type="envoi")
+            envoi = "recu" if any(r["resultat"] == "recu" for r in lignes) else "incertain" if lignes else "aucun"      # « engage » is written before the click
+            etapes = len(lecture.etapes(job.depot))
+            journal = Journal(job.depot, _SESSION)
+            try:
+                journal.ajouter("arret_utilisateur", "utilisateur", "agent", "arret" if envoi == "aucun" else f"envoi_{envoi}", etapes=etapes)
+            finally:
+                journal.fermer()
+        except ErreurJournal:                                # stopped all the same: what could not be written is said
+            trace, envoi = False, envoi if envoi != "aucun" else "inconnu"
+        job.state = {**job.state, "pending": None, "alive": False, "result": {"status": "arrete", "envoi": envoi, "etapes": etapes, "trace": trace, "summary": ""}}
+        return job.state["result"]
 
 
 def worker_log(d):

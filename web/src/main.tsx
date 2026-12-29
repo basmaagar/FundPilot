@@ -6,6 +6,7 @@ import './styles.css'
 import './styles/screens.css'
 import './styles/concept.css'
 import { post } from './api'
+import { refresh, setRuns, stop, useRuns, type Active } from './runs'
 import { introDue, isFirstVisit } from './intro'
 import { Khatam, Loading } from './ui'
 import Concept from './screens/Concept'
@@ -46,8 +47,32 @@ function Foot() {
   )
 }
 
+/** Pendant un dépôt, sur tous les écrans : arrêter l'agent tout de suite. Rien n'est demandé au serveur quand aucun agent ne tourne. */
+function StopBar() {
+  const runs = useRuns()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState('')
+  const on = runs.length > 0
+  useEffect(() => {
+    if (!on) return
+    const t = window.setInterval(() => void refresh().catch(() => {}), 2000)
+    return () => clearInterval(t)
+  }, [on])
+  if (!on) return null
+  const halt = (r: Active) => { setBusy(r.id); setError(''); stop(r.id).catch((e: Error) => setError(e.message)).finally(() => setBusy('')) }
+  return (
+    <aside className="stopbar" aria-label="Agent de dépôt en cours">
+      {runs.map((r) => (
+        <p key={r.id}><span>L’agent dépose votre dossier : {r.name}</span>
+          <button className="stop" disabled={busy === r.id} aria-label={`Arrêter l’agent : ${r.name}`} onClick={() => halt(r)}>{busy === r.id ? 'Arrêt…' : 'Arrêter'}</button></p>
+      ))}
+      {error && <p role="alert">{error}</p>}
+    </aside>
+  )
+}
+
 let opened: Promise<unknown> | null = null // un seul appel par chargement de la page
-const open = () => (opened ??= post('/session/open').catch((e) => { opened = null; throw e }))
+const open = () => (opened ??= post<{ runs: Active[] }>('/session/open').then((v) => setRuns(v.runs)).catch((e) => { opened = null; throw e }))
 
 /** Rien ne s'affiche avant que le serveur ait oublié pièces, photos et réponses sensibles du chargement précédent. */
 function Gate({ children }: { children: ReactNode }) {
@@ -96,6 +121,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="*" element={<Gate><Screens /></Gate>} />
       </Routes>
       <Foot />
+      <StopBar />
     </BrowserRouter>
   </StrictMode>,
 )

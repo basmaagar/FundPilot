@@ -34,6 +34,7 @@ def verify_receipt(facts, receipt):
 
 
 SANS_JOURNAL = "L'agent s'est arrêté : {}. Sans trace possible, il n'agit pas. Vérifiez l'espace disque et FUNDPILOT_AUDIT_DB, puis relancez-le."
+MAX_APPROBATIONS = 5      # the person approves again when what is sent has changed since; not for ever
 REFUS_MODELE = 3          # after this many proposals refused in a row, the model is set aside and the rules go on
 
 
@@ -55,9 +56,12 @@ def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=None, ma
     portal.connus |= {str(facts.get(k)).lower() for k in ("portail.identifiant", "contact.email") if facts.get(k)}
     if hasattr(policy, "bind"):
         policy.bind(tb)
-    status, plafond, panne, approuver = "stopped", None, None, portal.approve
+    status, plafond, panne, approuver, demandes = "stopped", None, None, portal.approve, []
 
     def approuver_hors_temps(resume):
+        demandes.append(1)
+        if len(demandes) > MAX_APPROBATIONS:                # the page keeps changing under the person's eyes
+            return False
         with tb.compteur.pause():
             oui = approuver(resume)
         tb.noter("consentement", "envoi_final", "accorde" if oui else "refuse", "utilisateur")

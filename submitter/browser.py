@@ -13,6 +13,7 @@ import urllib.request
 from agents.garde import detecter, nettoyer
 
 from .domaine import Verrou, hote_affichable
+from .releve import SAISIES_JS, Releve, empreinte
 
 SNAP_JS = r"""
 () => {
@@ -138,6 +139,7 @@ class Portal:
         self.approve = approve or (lambda summary: False)       # the final submit needs a yes
         self.blocked, self.blocages = [], []                    # what was refused: for the result, and (host, reason, what) still to be written down
         self.connus = {h for _, h, _ in self.verrou.permis}            # hosts and addresses the page may legitimately show
+        self.releve = Releve()                                  # what the pages really hold: the person reads it before approving
         self.suspects, self._vus = [], set()                    # planted instructions found on the pages: [(where, [patterns])]
         self.pw = self.browser = self.page = None
         self.slow = slow_ms
@@ -370,6 +372,18 @@ class Portal:
         """The id, or what the button says: a page cannot pass its final submit off as an ordinary button."""
         return self._loc(ref).evaluate("e => e.id === 'submit' || (['BUTTON', 'A', 'INPUT'].includes(e.tagName) && /\\b(soumettre|envoyer|d[ée]poser|transmettre)\\b/i.test(e.textContent + ' ' + (e.type === 'submit' || e.type === 'button' ? e.value : '')))")
 
+    def relever_page(self):
+        """Read what the page's own controls hold right now (releve.py)."""
+        self._sur_place()
+        self.releve.page(self.page.evaluate(SAISIES_JS))
+
+    def transmis(self):
+        """-> what is about to be sent, for the person's eyes only: {'liste', 'ecarts', 'recapitulatif' (was there one to compare with), 'empreinte'}"""
+        self.relever_page()
+        paires = self.page.evaluate("() => Array.from(document.querySelectorAll('main dl, body > dl')).flatMap(dl => Array.from(dl.children).reduce((a,x,i,arr)=> x.tagName==='DT' ? a.concat([[x.textContent.trim(), (arr[i+1]||{}).textContent?.trim()||'']]) : a, []))")
+        liste = self.releve.liste()
+        return {"liste": liste, "ecarts": self.releve.ecarts(paires), "recapitulatif": bool(paires), "empreinte": empreinte(liste, self.page.evaluate("() => (document.querySelector('main')||document.body).innerText"))}
+
     def recap_text(self):
         return self.page.evaluate("() => (document.querySelector('main')||document.body).innerText")[:4000]
 
@@ -377,8 +391,14 @@ class Portal:
         for quoi, url in self._loc(ref).evaluate(DESTINATIONS_JS):
             self._controler(url, quoi)
         if self.is_final_submit(ref):
-            if not self.approve(self.recap_text()):
-                raise PortalError("The user has not approved the submission. Do not submit.")
+            while True:                                                   # what was approved is what is sent: any change since asks again
+                vu = self.transmis()["empreinte"]
+                if not self.approve(self.recap_text()):
+                    raise PortalError("The user has not approved the submission. Do not submit.")
+                if self.transmis()["empreinte"] == vu:
+                    break
+        else:
+            self.relever_page()
         self._loc(ref).click()
         self.page.wait_for_timeout(250 + self.slow)
 

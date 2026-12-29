@@ -68,10 +68,14 @@ export interface DossierView {
 
 export interface Step { i: number; tool: string; ok: boolean; label: string; file: string; source: string; error: string }
 export interface Missing { label: string; kind: string; options: string[]; hint: string }
+/** Une valeur ou une pièce relevée dans le portail, juste avant l’envoi. */
+export interface Sent { page: string; nature: 'champ' | 'choix' | 'case' | 'piece'; libelle: string; valeur: string; cache: boolean; titre?: string; taille?: number }
+/** Ce qui sera transmis. `empreinte` : l’accord ne vaut que pour cette liste. */
+export interface Transmis { liste: Sent[]; ecarts: { libelle: string; valeur: string }[]; recapitulatif: boolean; empreinte: string }
 export interface Run {
-  running: boolean; policy: string | null; fallback: boolean; count: number; steps: Step[]; pending: { type: 'human' | 'approve'; text: string } | null
+  running: boolean; policy: string | null; fallback: boolean; count: number; steps: Step[]; pending: { type: 'human' | 'approve'; text: string; transmis: Transmis | null; mail: string | null } | null
   result: {
-    status: 'submitted' | 'needs_info' | 'failed' | 'crashed'; reference?: string; verified?: boolean; problems?: string[]; mail?: { level: Level; text: string } | null
+    status: 'submitted' | 'needs_info' | 'failed' | 'crashed' | 'stopped'; sent?: boolean; steps_done?: number; reference?: string; verified?: boolean; problems?: string[]; mail?: { level: Level; text: string } | null
     missing?: Missing[]; text?: string; log?: string
   } | null
 }

@@ -20,7 +20,7 @@ Une base SQLite locale qui dit ce que l'agent de dépôt a fait, refusé, bloqu�
 | `envoi` | hôte du portail | `engage`, `demande`, `recu` |
 | `erreur` | `agent` | `arret` |
 | `texte_refuse` | section ou champ du dossier | `texte_deterministe` (motifs : `nombre_non_calcule`, `promesse`, `cin_hors_dossier`...) |
-| `arret_utilisateur` | `agent` | `arret`, ou `envoi_incertain` si l'envoi était déjà parti |
+| `arret_utilisateur` | `agent` | `arret`, ou `envoi_incertain` si l'envoi était déjà approuvé, ou `envoi_recu` si le portail l'avait enregistré |
 
 `id_depot` et `id_session` sont des pseudonymes tirés au hasard. Les échanges avec l'assistant sont sous un pseudonyme `assistant_...`, un par lancement de l'application ; leurs jetons sont estimés. Les textes refusés pendant la construction d'un dossier sont sous un pseudonyme `dossier_...`.
 

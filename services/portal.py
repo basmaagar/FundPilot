@@ -21,6 +21,12 @@ from .texts import PROGS, pname
 
 STATUS_FR = {"needs_info": "il manque des informations", "error": "erreur", "cannot_continue": "impossible de continuer", "refused": "refusé",
              "declined": "refusé par vous", "stopped": "arrêté"}
+NATURES = {"champ": "Champ", "choix": "Choix", "case": "Case", "piece": "Pièce"}
+GARDE = " Vos réponses et vos pièces sont gardées tant que la page reste ouverte : fermez cette exécution pour relancer l'agent."
+ARRET_FR = {"aucun": "Agent arrêté à votre demande. Rien n'a été soumis au portail." + GARDE,
+            "incertain": "Agent arrêté à votre demande, mais vous aviez déjà approuvé l'envoi : il est peut-être parti. Vérifiez sur le portail avant de relancer.",
+            "recu": "Agent arrêté à votre demande, mais le portail avait déjà enregistré la demande. Retrouvez son récépissé sur le portail ; ne relancez pas.",
+            "inconnu": "Agent arrêté à votre demande. Le journal d'audit est illisible : vérifiez sur le portail si une demande est partie avant de relancer."}
 MAIL_FR = {"queued": "envoi en cours par n8n...", "sent": "envoyé", "failed": "ÉCHEC", "unknown": "pas de réponse de n8n (vérifiez ses exécutions)"}
 
 
@@ -122,13 +128,33 @@ def start(c, url, to, answers, consent):
     return True
 
 
-def approve(c, yes):
-    """La seule réponse que l'agent attend : votre accord avant l'envoi final."""
-    if not c.job or (sjob.state(c.job).get("pending") or {}).get("type") != "approve":
+def approve(c, yes, empreinte=None):
+    """La seule réponse que l'agent attend : votre accord avant l'envoi final. `empreinte` : celle de la liste affichée ; un accord ne vaut que pour elle."""
+    pend = (sjob.state(c.job).get("pending") or {}) if c.job else {}
+    if pend.get("type") != "approve":
         raise ServiceError("L'agent n'attend pas d'approbation.")
+    if yes is True and pend.get("transmis") and pend["transmis"]["empreinte"] != empreinte:
+        raise ServiceError("La liste de ce qui sera transmis a changé. Relisez-la avant d'approuver.")
     sjob.answer(c.job, yes is True)
     if yes is True:
         c.ss.setdefault("sub_ok", set()).add(c.pid)
+
+
+def arreter(ss, pid):
+    """« Arrêter » : immédiat, à tout moment. L'agent et son navigateur sont fermés, l'arrêt est journalisé, l'état est gardé."""
+    d = (ss.get("sub_job") or {}).get(pid)
+    if not d or sjob.arreter(d) is None:
+        raise ServiceError("Aucun agent n'est en cours pour ce programme.")
+
+
+def actifs(ss):
+    """Les agents en cours de la session : le bouton « Arrêter » reste affiché tant qu'il y en a un."""
+    out = []
+    for pid, d in list((ss.get("sub_job") or {}).items()):
+        st = sjob.state(d, etapes=False)
+        if not st.get("result") and st.get("alive", True):
+            out.append({"id": pid, "name": pname(pid)})
+    return out
 
 
 def _result(c):
@@ -242,12 +268,16 @@ def _run_view(c, dl):
     out = {"running": not over, "policy": st.get("policy"), "fallback": bool(st.get("fallback_reason")), "count": len(ev), "steps": [_step(e) for e in ev[-60:]],
            "pending": None, "result": None}
     if not over and pend and pend["type"] in ("human", "approve"):
-        out["pending"] = {"type": pend["type"], "text": pend["question"] if pend["type"] == "human" else pend["summary"][:4000]}
+        out["pending"] = {"type": pend["type"], "text": pend["question"] if pend["type"] == "human" else pend["summary"][:4000],
+                          "transmis": pend.get("transmis"), "mail": (c.ss.get("sub_notify", {}).get(c.pid) or {}).get("to")}
     if over and not res:
         out["result"] = {"status": "crashed", "text": "L'agent s'est arrêté de façon inattendue.", "log": sjob.worker_log(c.job) or "(pas de journal)"}
     elif over and res["status"] == "submitted":
         out["result"] = {"status": "submitted", "reference": res["reference"], "verified": bool(res.get("verified")),
                          "problems": [str(p) for p in res.get("problems", [])], "mail": _mail_view(c, res, dl)}
+    elif over and res["status"] == "arrete":
+        out["result"] = {"status": "stopped", "sent": res["envoi"] != "aucun", "steps_done": res["etapes"],
+                         "text": ARRET_FR[res["envoi"]] + ("" if res["trace"] else " Attention : cet arrêt n'a pas pu être inscrit au journal d'audit.")}
     elif over and res["status"] == "needs_info" and res.get("missing"):
         out["result"] = {"status": "needs_info", "missing": [{"label": m["label"], "kind": m["kind"], "options": list(m.get("options") or []),
                                                               "hint": m.get("hint") or ""} for m in res["missing"]]}
