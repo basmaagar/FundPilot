@@ -191,7 +191,7 @@ class TestRuns(Base):
 
 
 class TestEveryProgramme(Base):
-    """Each of the thirteen portal forms is completed by the rule baseline, on the default labels and on one shuffled variant."""
+    """Each portal form is completed by the rule baseline, on the default labels and on one shuffled variant."""
 
     def test_each_programme_is_submitted_and_verified(self):
         for pid in PROGRAMS:
@@ -203,7 +203,8 @@ class TestEveryProgramme(Base):
                     self.assertEqual(res["blocked_requests"], [])
 
     def test_the_right_programme_is_chosen(self):
-        for pid, title in (("tahfiz_anapec", "Programme J"), ("start_tpe", "Programme L"), ("mdm_invest", "Programme H"), ("capaccess", "Programme K")):
+        for pid, title in (("tahfiz_anapec", "Programme J"), ("start_tpe", "Programme L"), ("mdm_invest", "Programme H"), ("capaccess", "Programme K"),
+                           ("istitmar_tpe", "Programme N"), ("istitmar_pme", "Programme O"), ("charte_tpme", "Programme F")):
             with self.subTest(programme=pid):
                 res = self.go(program=pid)
                 self.assertEqual(res["status"], "submitted", res["summary"])

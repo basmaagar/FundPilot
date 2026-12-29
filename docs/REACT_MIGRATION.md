@@ -28,7 +28,7 @@ navigateur ── React (web/dist) ── /api/* (FastAPI, 127.0.0.1:8000) ─�
 ### Programme (`pages/1_Programme.py`) : étape I
 | Widget / clé | Action |
 |---|---|
-| liste `prog_pick` (13 programmes) | choisir ; par défaut celui de `goal_route` |
+| liste `prog_pick` (tous les programmes) | choisir ; par défaut celui de `goal_route` |
 | fiche `card_prog` | résumé, conditions, pièces généralement demandées |
 | formulaire `pfprog_<champ>` (int, float, enum, bool, multi) | seulement les champs que les règles exigent ; un champ posé reste affiché (`prog_asked`) |
 | progression | réponses / questions |

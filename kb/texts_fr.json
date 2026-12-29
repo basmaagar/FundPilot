@@ -44,7 +44,13 @@
   "Must qualify for Intelak: company created at most 5 years ago.": "Doit être éligible à Intelak : entreprise créée depuis 5 ans au plus.",
   "Linked bank credit of at most 300,000 DH (0.3 MDH).": "Crédit bancaire associé de 300 000 DH au plus (0,3 MDH).",
   "Renewable energy project.": "Projet d'énergie renouvelable.",
-  "Reserved for companies: a sole proprietor, an auto-entrepreneur, a cooperative or an association must confirm with the operator.": "Réservé aux entreprises : une personne physique, un auto-entrepreneur, une coopérative ou une association doit le faire confirmer par l'organisme."
+  "Reserved for companies: a sole proprietor, an auto-entrepreneur, a cooperative or an association must confirm with the operator.": "Réservé aux entreprises : une personne physique, un auto-entrepreneur, une coopérative ou une association doit le faire confirmer par l'organisme.",
+  "Company, existing or in its start-up phase. The page does not list the accepted legal forms: anyone who is not a company must confirm with Maroc PME.": "Entreprise existante ou en amorçage. La page ne dit pas quelles formes juridiques sont admises : qui n'est pas une société doit le faire confirmer par Maroc PME.",
+  "Annual turnover of 10 MDH or less.": "Chiffre d'affaires annuel de 10 MDH au plus.",
+  "Operating in industry.": "Opérer dans l'industrie.",
+  "Own funds of 10% of the financing plan.": "Apport en fonds propres de 10 % du plan de financement.",
+  "Annual turnover between 10 and 200 MDH.": "Chiffre d'affaires annuel entre 10 et 200 MDH.",
+  "Own funds of at least 20% of the financing plan.": "Apport en fonds propres d'au moins 20 % du plan de financement."
  },
  "benefits": {
   "Guarantee rises from 80% to 85%.": "La garantie passe de 80 % à 85 %.",
@@ -192,6 +198,22 @@
   "Finances 40% of a renewable energy project, capped at 10 MDH (older Attijari brochure).": "Finance 40 % d'un projet d'énergie renouvelable, plafonné à 10 MDH (ancienne brochure Attijari).",
   "Not listed on the operator's co-financing page read on 2026-11-25: it may have been renamed or stopped.": "Absent de la page de cofinancement de l'organisme lue le 2026-11-25 : il a pu être renommé ou arrêté.",
   "Not described. Ask Tamwilcom or your bank whether the programme still exists.": "Non décrit. Demandez à Tamwilcom ou à votre banque si le programme existe toujours.",
-  "Only an older, undated bank brochure mentions it; the operator's co-financing page does not.": "Seule une ancienne brochure bancaire non datée le mentionne ; la page de cofinancement de l'organisme ne le cite pas."
+  "Only an older, undated bank brochure mentions it; the operator's co-financing page does not.": "Seule une ancienne brochure bancaire non datée le mentionne ; la page de cofinancement de l'organisme ne le cite pas.",
+  "Maroc PME investment premium for very small industrial enterprises, existing or in their start-up phase.": "Prime à l'investissement de Maroc PME pour les très petites entreprises industrielles, existantes ou en amorçage.",
+  "Premium of 30% of the total investment, capped at 2 MDH.": "Prime de 30 % du montant total de l'investissement, plafonnée à 2 MDH.",
+  "Priority technological projects: premium of 30%, for which the same page gives a cap of 1.5 MDH.": "Projets à caractère technologique prioritaire : prime de 30 %, avec un plafond de 1,5 MDH selon la même page.",
+  "Own funds: 10% of the financing plan.": "Apport en fonds propres : 10 % du plan de financement.",
+  "The premium covers a tangible and intangible investment project.": "La prime porte sur un projet d'investissement matériel et immatériel.",
+  "An external provider can prepare the file; that cost is not financed by Maroc PME.": "Un prestataire externe peut monter le dossier ; ce coût n'est pas financé par Maroc PME.",
+  "Send the application through the application form linked from the page (Maroc PME applications portal, account required). Maroc PME advisers can help prepare the file.": "Envoyer la candidature par le formulaire relié à la page (portail des candidatures de Maroc PME, compte nécessaire). Des conseillers de Maroc PME peuvent aider à préparer le dossier.",
+  "Calls for projects with preset deadlines; no open date is published on the page.": "Appels à projets avec des dates fixées à l'avance ; aucune date ouverte n'est publiée sur la page.",
+  "Maroc PME applications portal (login required, form not read).": "Portail des candidatures de Maroc PME (connexion nécessaire, formulaire non lu).",
+  "Amounts, ceiling, turnover and equity confirmed on the operator's page. Legal forms, documents, call dates and processing time are not published.": "Montants, plafond, chiffre d'affaires et apport confirmés sur la page de l'organisme. Formes juridiques, pièces, dates d'appel et délai de traitement ne sont pas publiés.",
+  "Maroc PME investment premium for small and medium industrial enterprises, existing or in their start-up phase.": "Prime à l'investissement de Maroc PME pour les petites et moyennes entreprises industrielles, existantes ou en amorçage.",
+  "Premium of 20% of the total investment, capped at 10 MDH.": "Prime de 20 % du montant total de l'investissement, plafonnée à 10 MDH.",
+  "Additional support of 10% for technological projects.": "Appui supplémentaire de 10 % pour les projets technologiques.",
+  "Additional support of 5% for projects outside the Tangier-Casablanca Atlantic axis.": "Appui additionnel de 5 % pour les projets réalisés hors de l'axe atlantique Tanger-Casablanca.",
+  "Own funds: at least 20% of the financing plan.": "Apport en fonds propres : au moins 20 % du plan de financement.",
+  "Amounts, ceiling, turnover and equity confirmed on the operator's page. Whether the 10% and 5% supplements add up, and whether they fit under the 10 MDH cap, is not stated; legal forms, documents, call dates and processing time are not published.": "Montants, plafond, chiffre d'affaires et apport confirmés sur la page de l'organisme. Le cumul des suppléments de 10 % et 5 %, et leur place sous le plafond de 10 MDH, ne sont pas précisés ; formes juridiques, pièces, dates d'appel et délai de traitement ne sont pas publiés."
  }
 }

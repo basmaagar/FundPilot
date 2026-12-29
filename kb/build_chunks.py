@@ -50,4 +50,4 @@ def main():
     with open(path, "w", encoding="utf-8") as f:
         for c in out: f.write(json.dumps(c, ensure_ascii=False) + "\n")
     print(len(out), "chunks ->", path)
-if __name__ == "__main__": main()s
+if __name__ == "__main__": main()

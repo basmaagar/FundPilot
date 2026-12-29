@@ -30,6 +30,8 @@ PROGRAM_TEXT = {
     "capaccess": "CapAccess: a joint bank and public-fund credit for established companies (the portal calls it 'crédit conjoint pour entreprises établies').",
     "start_tpe": "Start TPE: an honour loan tied to a small bank credit (the portal calls it 'prêt d'honneur pour très petites entreprises').",
     "green_invest": "Green Invest: a loan for green-energy projects (the portal calls it 'prêt pour projets d'énergie verte').",
+    "istitmar_tpe": "Istitmar TPE: an investment premium for very small industrial companies (the portal calls it 'prime industrielle TPE').",
+    "istitmar_pme": "Istitmar PME: an investment premium for small and medium industrial companies (the portal calls it 'prime industrielle PME').",
 }
 PROGRAMS = list(PROGRAM_TEXT)
 

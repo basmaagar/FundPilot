@@ -1,0 +1,149 @@
+{
+ "program_id": "istitmar_tpe",
+ "checked_on": "2026-12-29",
+ "channel": "Portail des candidatures de Maroc PME (connexion nécessaire ; formulaire non lu).",
+ "documents_status": "unpublished",
+ "documents": [
+  {
+   "id": "cin_copy",
+   "name_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "statuts",
+   "name_fr": "Statuts de la société (ou projet de statuts si en création)",
+   "required": null,
+   "applies_to": "company",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "rc_extract",
+   "name_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+   "required": null,
+   "applies_to": "company",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "fiscal_identifiers",
+   "name_fr": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+   "required": null,
+   "applies_to": "company",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "tax_compliance_certificate",
+   "name_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "cnss_certificate",
+   "name_fr": "Attestation de la CNSS",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "financial_statements",
+   "name_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+   "required": null,
+   "applies_to": "company",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "business_plan",
+   "name_fr": "Business plan détaillé",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "financial_forecasts",
+   "name_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "financing_plan",
+   "name_fr": "Plan de financement (fonds propres, crédit, subvention)",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  },
+  {
+   "id": "quotes_proforma",
+   "name_fr": "Devis et factures proforma des équipements, travaux et installations",
+   "required": null,
+   "applies_to": "all",
+   "source_url": "",
+   "quote": "",
+   "confidence": "typical"
+  }
+ ],
+ "forms": [],
+ "extra_inputs_fr": [
+  "Chiffre d'affaires annuel",
+  "Coût total de l'investissement matériel et immatériel",
+  "Part des fonds propres dans le plan de financement",
+  "Caractère technologique du projet et lieu de réalisation"
+ ],
+ "steps_fr": [
+  "Vérifier les conditions publiées : industrie, chiffre d'affaires, fonds propres.",
+  "Demander à Maroc PME si un appel à projets est ouvert et quelles pièces sont exigées.",
+  "Préparer le dossier (un conseiller de Maroc PME peut aider).",
+  "Envoyer la candidature sur le portail des candidatures de Maroc PME."
+ ],
+ "ask_operator": [
+  "Liste officielle des pièces du dossier (aucune n'est publiée sur la page)",
+  "Formes juridiques admises (la page parle d'« entreprises existantes ou en amorçage »)",
+  "Activités comptées comme « industrie »",
+  "Dates du prochain appel à projets",
+  "Délai de traitement de la candidature",
+  "Moment du versement de la prime",
+  "Écart entre le plafond de 2 MDH et celui de 1,5 MDH des projets à caractère technologique prioritaire"
+ ],
+ "not_found": [
+  "Liste officielle des pièces : absente de la page",
+  "Formulaire de candidature : derrière une connexion, non lu",
+  "Dates d'un appel ouvert : non publiées",
+  "Délai de traitement : non publié"
+ ],
+ "sources": [
+  {
+   "url": "https://marocpme.gov.ma/istitmar/istitmar-tpe/",
+   "title": "Istitmar TPE",
+   "publisher": "Maroc PME",
+   "reliability": "official_operator"
+  },
+  {
+   "url": "https://marocpme.gov.ma/istitmar/",
+   "title": "ISTITMAR",
+   "publisher": "Maroc PME",
+   "reliability": "official_operator"
+  }
+ ]
+}

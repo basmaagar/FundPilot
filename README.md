@@ -2,7 +2,7 @@
 
 Assistant de financement pour les entreprises au Maroc : il **trouve le programme adapté**, **vérifie l'éligibilité** avec des règles sourcées, **vérifie l'identité** (CIN et visage, en local), **rédige le dossier en français** (documents Word) et le **dépose** sur un portail de démonstration, avec suivi par e-mail.
 
-> Les indications d'éligibilité viennent d'un vérificateur de règles et d'une base de 13 programmes aux sources datées. Elles ne constituent pas une décision officielle.
+> Les indications d'éligibilité viennent d'un vérificateur de règles et d'une base de programmes aux sources datées. Elles ne constituent pas une décision officielle.
 
 ## Le parcours
 
@@ -71,7 +71,7 @@ FundPilot/
 ├── app.py                 accueil : deux chemins (programme connu, ou objectif)
 ├── pages/                 pages Streamlit (1_Programme, 2_Assistant, 3_Goal, 4_Identite)
 ├── identity/              CIN : détection, OCR, visage, poses, capture en direct
-├── kb/                    base de connaissances (13 programmes), éligibilité, assistant à objectif
+├── kb/                    base de connaissances (programmes, sources), éligibilité, assistant à objectif
 ├── rag/                   recherche hybride (mots-clés + embeddings) avec citations
 ├── agents/                chat LangGraph, classement, schéma du profil
 ├── dossier/               génération des documents Word en français
@@ -99,7 +99,7 @@ Chaque module a ses tests à côté de son code. Depuis la racine :
 
 ```powershell
 cd kb; python -m unittest test_eligibility; cd ..      # ce module s'importe depuis son dossier
-python -m unittest kb.test_documents kb.test_goal kb.test_goal_page kb.test_profil
+python -m unittest kb.test_documents kb.test_goal kb.test_goal_page kb.test_profil kb.test_istitmar
 python -m unittest agents.test_agents agents.test_french
 python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_pieces dossier.test_cv dossier.test_controles rag.test_rag rag.test_keys
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
@@ -151,7 +151,7 @@ Les modules d'identité se lancent aussi à la main, par exemple `python -m iden
 
 ## Limites
 
-- Les 13 programmes sont rédigés à la main : l'information vieillit, chaque fiche porte sa date de vérification.
+- Les programmes sont rédigés à la main : l'information vieillit, chaque fiche porte sa date de vérification.
 - Le dépôt automatique ne vise que le portail de démonstration.
 - La reconnaissance de la CIN dépend de la qualité de la photo.
 

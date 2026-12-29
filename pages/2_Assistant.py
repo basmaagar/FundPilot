@@ -90,7 +90,7 @@ profile_now = state.get("profile", {})
 results = elig.evaluate_all(profile_now, KB)
 
 PORTAL_URL_DEFAULT = psvc.default_url()
-SUBMIT_PROGRAMS = tuple(PROGRAM_TEXT)                 # the demo portal has a form for each of the 13 programmes
+SUBMIT_PROGRAMS = tuple(PROGRAM_TEXT)                 # the demo portal has a form for each programme
 _frag = getattr(st, "fragment", None) or getattr(st, "experimental_fragment", None)
 
 

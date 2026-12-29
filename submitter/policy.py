@@ -33,11 +33,12 @@ DOC_RULES = [(r"annexe 1", "tech_start_annex_1"), (r"annexe 2", "tech_start_anne
              (r"identifiants fiscaux", "fiscal_identifiers"), (r"auto entrepreneur", "auto_entrepreneur_card"), (r"cooperative", "cooperative_documents"),
              (r"preuve de concept", "poc_proof"), (r"brevet", "patent_proof"), (r"chiffre d affaires", "turnover_proof"), (r"ratio d endettement", "debt_ratio_inputs"),
              (r"juridiques et fiscales", "legal_tax_supporting"), (r"carte nationale|\bcin\b", "cin_copy")]
-# a word of each programme's title in the portal (the choice page lists thirteen programmes)
+# a word of each programme's title in the portal (the choice page lists every programme)
 PROGRAM_WORDS = {"intelaka": "pret bancaire pour jeunes", "damane_express": "garantie de pret", "ilayki_invest": "dirigees par des femmes",
                  "indh_entrepreneurship": "subvention locale", "tech_start": "projets innovants", "charte_tpme": "prime a l investissement des tpme",
                  "tech_boost": "entreprises technologiques", "mdm_invest": "residant a l etranger", "pact_maroc_pme": "subvention de conseil",
-                 "tahfiz_anapec": "embauche", "capaccess": "credit conjoint", "start_tpe": "tres petites entreprises", "green_invest": "energie verte"}
+                 "tahfiz_anapec": "embauche", "capaccess": "credit conjoint", "start_tpe": "tres petites entreprises", "green_invest": "energie verte",
+                 "istitmar_tpe": "prime industrielle tpe", "istitmar_pme": "prime industrielle pme"}
 
 
 class RulePolicy:
@@ -174,6 +175,8 @@ class RulePolicy:
             return sel("portail.type_pact")
         if kind == "select" and re.search(r"nature du projet vert|^type de projet", L):
             return sel("portail.type_vert")
+        if kind == "select" and re.search(r"nature de l investissement|investissement concerne", L):
+            return sel("portail.nature_invest")
         if kind == "select" and re.search(r"type de contrat|nature du contrat", L):
             return sel("portail.type_contrat")
         if kind == "select" and re.search(r"tribunal|registre de commerce", L):

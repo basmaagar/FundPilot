@@ -12,6 +12,7 @@ ALIASES = {
     "indh_entrepreneurship": ["indh"], "tech_start": ["tech start"], "charte_tpme": ["charte", "charter", "tpme", "prime d'investissement", "investment premium"],
     "tech_boost": ["tech boost"], "mdm_invest": ["mdm"], "pact_maroc_pme": ["pact", "maroc pme"], "tahfiz_anapec": ["tahfiz", "anapec"],
     "capaccess": ["capaccess", "cap access"], "start_tpe": ["start-tpe", "start tpe", "starttpe"], "green_invest": ["green invest"],
+    "istitmar_tpe": ["istitmar"], "istitmar_pme": ["istitmar"],
 }
 FOLLOW = ("and ", "et ", "also ", "aussi ", "what about", "how about", "et pour", "et si", "same ", "meme", "pareil", "which one", "lequel", "why", "pourquoi", "that ", "this ", "it ", "celui", "ca ", "cela")
 ELIG_WORDS = ("eligib", "eligible", "qualif", "am i", "can i", "do i", "puis-je", "puis je", "suis-je", "ai-je", "ai je", "mon profil", "my profile", "for me", "pour moi")

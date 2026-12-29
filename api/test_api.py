@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 from api import app as web
 from delivery import Delivery
 from dossier import sample
-from services import identity, runtime
+from services import identity, runtime, texts
 from submitter import job as sjob
 
 W = {"X-FundPilot": "1"}
@@ -277,7 +277,7 @@ class TestScreens(Base):
 
     def test_help(self):
         self.ready()
-        self.assertEqual(len(self.ok(self.c.get("/api/help/compare"))["programmes"]), 13)
+        self.assertEqual(len(self.ok(self.c.get("/api/help/compare"))["programmes"]), len(texts.PROGS))
         self.assertEqual(self.ok(self.c.post("/api/help/ask", json={"question": "Quels documents pour Intelaka ?"}))["messages"][-1]["role"], "assistant")
 
 

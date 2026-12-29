@@ -12,6 +12,7 @@ KB_CHECK = {
     "tech_boost": ["80%", "500,000", "750,000"], "mdm_invest": ["10%", "5 MDH", "1 MDH", "20%"], "capaccess": ["3 MDH", "one third", "30 MDH"],
     "start_tpe": ["50,000", "300,000", "20%"], "green_invest": ["40%", "10 MDH"], "tahfiz_anapec": ["10,000", "five employees", "24 months"],
     "charte_tpme": ["5%", "7%", "10%", "15%", "30%"], "pact_maroc_pme": ["Scale Up", "Qualite", "Gestion", "Transmission"],
+    "istitmar_tpe": ["30%", "2 MDH", "1.5 MDH", "10%"], "istitmar_pme": ["20%", "10 MDH", "10%", "5%"],
 }
 
 
@@ -20,7 +21,7 @@ def _m(x):
 
 
 def estimate(prog, ctx):
-    """-> {'title', 'rows': [(label, text)], 'checks': [(level, text)], 'notes': [text]} for any of the 13 programs."""
+    """-> {'title', 'rows': [(label, text)], 'checks': [(level, text)], 'notes': [text]} for any program of the knowledge base."""
     pid, fc, rec, prof = prog["id"], ctx["forecast"], ctx["record"], ctx["profile"]
     cost, loan, own_share = fc["uses_total"], fc["loan"], fc["own_share_pct"]
     rows, checks, notes, amount = [], [], [], None
@@ -84,6 +85,16 @@ def estimate(prog, ctx):
         if own_share is not None and own_share < 20:
             checks.append(("warning", f"L'apport en fonds propres ({fmt(own_share, 1)} %) est inférieur au minimum de 20 %."))
         notes.append("Le projet ne doit pas avoir été réalisé avant le dépôt de la demande, qui passe exclusivement par la banque.")
+
+    elif pid in ("istitmar_tpe", "istitmar_pme"):
+        pct, cap, equity = (30, 2, 10) if pid == "istitmar_tpe" else (20, 10, 20)
+        amount = min(pct / 100 * cost, cap * MDH)
+        rows += [("Prime estimée", _m(amount) + f" ({pct} % de l'investissement total, plafond {cap} MDH)"), ("Objet", "investissement matériel et immatériel")]
+        if own_share is not None and own_share < equity:
+            checks.append(("warning", f"L'apport en fonds propres ({fmt(own_share, 1)} %) est inférieur aux {equity} % du plan de financement indiqués par Maroc PME."))
+        notes.append("Pour un projet à caractère technologique prioritaire, la même page indique un plafond de 1,5 MDH : à confirmer auprès de Maroc PME." if pid == "istitmar_tpe" else
+                     "Des appuis de 10 % (projet technologique) et 5 % (hors axe atlantique Tanger-Casablanca) existent ; leur cumul n'est pas précisé, ils ne sont donc pas comptés.")
+        notes.append("Dépôt par appels à projets de Maroc PME : aucune date ouverte ni liste de pièces n'est publiée sur la page.")
 
     elif pid == "capaccess":
         rows += [("Crédit conjoint demandé", _m(loan)), ("Tranche junior (au plus 1/3)", _m(loan / 3)), ("Tranche senior (au moins 2/3)", _m(loan * 2 / 3)),

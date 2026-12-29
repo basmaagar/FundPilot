@@ -53,6 +53,8 @@ CATALOGUE = {
                                     "check": _max_int(300000), "hint": "Chiffres uniquement, 300000 au plus."},
     "portail.type_vert": {"label": "Nature du projet vert", "question": "Quelle est la nature du projet vert ?", "kind": "choice",
                           "options": ["Énergie solaire", "Efficacité énergétique", "Traitement des déchets", "Gestion de l'eau"]},
+    "portail.nature_invest": {"label": "Nature de l'investissement", "question": "Sur quoi porte l'investissement ?", "kind": "choice",
+                              "options": ["Investissement matériel", "Investissement immatériel", "Investissement matériel et immatériel"]},
     "portail.nb_recrutements": {"label": "Recrutements prévus", "question": "Combien de personnes allez-vous recruter ? (1 à 10)", "kind": "text",
                                 "check": _int_in(1, 10), "use": "projet.emplois_a_creer", "hint": "Nombre entier de 1 à 10."},
     "portail.salaire_brut_mad": {"label": "Salaire brut mensuel", "question": "Salaire mensuel brut proposé, en MAD (3000 au moins)", "kind": "text",
@@ -78,6 +80,7 @@ PROGRAM_KEYS = {
     "tahfiz_anapec": ["portail.structure", "portail.nb_recrutements", "portail.salaire_brut_mad", "portail.type_contrat"],
     "capaccess": ["portail.banque", "portail.ratio_dette"], "start_tpe": ["portail.banque", "portail.credit_bancaire_mad"],
     "green_invest": ["portail.banque", "portail.type_vert"],
+    "istitmar_tpe": ["portail.nature_invest"], "istitmar_pme": ["portail.nature_invest"],
 }
 LEGAL_KEYS = {"sarl": ["entreprise.rc", "entreprise.ice", "portail.tribunal_rc", "portail.date_creation"], "ae": ["portail.numero_ae"], "pp": ["entreprise.ice"]}
 
@@ -170,7 +173,7 @@ def key_for_label(label, program=None):
     L = plain(label)
     pairs = [(r"^statut juridique$|^forme juridique$|statut de l entreprise", STATUS), (r"^banque", "portail.banque"), (r"structure de depot|organisme destinataire|guichet", "portail.structure"), (r"pays de residence", "portail.mre_pays"),
              (r"carte consulaire", "portail.mre_carte"), (r"accompagnement|volet demande", "portail.type_pact"), (r"ratio", "portail.ratio_dette"),
-             (r"credit bancaire", "portail.credit_bancaire_mad"), (r"nature du projet vert", "portail.type_vert"), (r"recrutements|salaries a recruter", "portail.nb_recrutements"),
+             (r"credit bancaire", "portail.credit_bancaire_mad"), (r"nature du projet vert", "portail.type_vert"), (r"nature de l investissement|investissement concerne", "portail.nature_invest"), (r"recrutements|salaries a recruter", "portail.nb_recrutements"),
              (r"salaire", "portail.salaire_brut_mad"), (r"type de contrat|nature du contrat", "portail.type_contrat"), (r"tribunal", "portail.tribunal_rc"),
              (r"date de creation|immatriculation", "portail.date_creation"), (r"auto entrepreneur", "portail.numero_ae"), (r"effectif", "entreprise.effectif"),
              (r"^ice|numero ice", "entreprise.ice"), (r"registre de commerce|n rc", "entreprise.rc"), (r"telephone|gsm", "contact.telephone"), (r"mail|courriel", "contact.email")]

@@ -72,6 +72,8 @@ FITS = {
     "capaccess": {"expansion", "equipment"},
     "start_tpe": {"working_capital"},
     "green_invest": {"green", "equipment"},
+    "istitmar_tpe": {"creation", "equipment", "expansion"},
+    "istitmar_pme": {"equipment", "expansion"},
 }
 
 # How much each programme can bring, what it costs, how long it takes. (fr, en) pairs.
@@ -88,6 +90,12 @@ MONEY = {
     "mdm_invest": dict(kind="grant", share=0.10, cap=5.0, cost_tier=0,
                        cost=("Non remboursable : 10 % du projet, jusqu'à 5 MDH ; versé après la réalisation du projet.",
                              "Non-repayable: 10% of the project, up to 5 MDH; paid after the project is completed.")),
+    "istitmar_tpe": dict(kind="grant", share=0.30, cap=2.0, cost_tier=0,
+                         cost=("Prime non remboursable : 30 % de l'investissement, jusqu'à 2 MDH (1,5 MDH selon la même page pour un projet à caractère technologique prioritaire).",
+                               "Non-repayable premium: 30% of the investment, up to 2 MDH (1.5 MDH according to the same page for a priority technological project).")),
+    "istitmar_pme": dict(kind="grant", share=0.20, cap=10.0, cost_tier=0,
+                         cost=("Prime non remboursable : 20 % de l'investissement, jusqu'à 10 MDH ; des appuis de 10 % (projet technologique) et 5 % (hors axe Tanger-Casablanca) existent, non comptés ici.",
+                               "Non-repayable premium: 20% of the investment, up to 10 MDH; supplements of 10% (technological project) and 5% (outside the Tangier-Casablanca axis) exist, not counted here.")),
     "charte_tpme": dict(kind="grant", share=0.30, cap=None, cost_tier=0,
                         cost=("Primes non remboursables : jusqu'à 30 % de l'investissement primable (primes emploi, territoriale et activités prioritaires cumulées).",
                               "Non-repayable premiums: up to 30% of the primable investment (job, territorial and priority-activity premiums combined)."),
@@ -152,6 +160,8 @@ _ART8_EN = ("the decree excludes projects already under an investment agreement 
 CAUTIONS = [
     {"ids": ["charte_tpme", "tech_start"], "fr": _ART8_FR, "en": _ART8_EN, "source": "décret 2-25-342, art. 8"},
     {"ids": ["charte_tpme", "mdm_invest"], "fr": _ART8_FR, "en": _ART8_EN, "source": "décret 2-25-342, art. 8"},
+    {"ids": ["charte_tpme", "istitmar_tpe"], "fr": _ART8_FR, "en": _ART8_EN, "source": "décret 2-25-342, art. 8"},
+    {"ids": ["charte_tpme", "istitmar_pme"], "fr": _ART8_FR, "en": _ART8_EN, "source": "décret 2-25-342, art. 8"},
     {"ids": ["charte_tpme", "tahfiz_anapec"],
      "fr": "la prime pour emplois stables ne couvre pas les emplois qui bénéficient d'une subvention directe de l'État au titre d'un autre dispositif (art. 1) : vérifiez si l'exonération Tahfiz est concernée",
      "en": "the stable-job premium does not cover jobs that already receive a direct State subsidy under another scheme (Art. 1): check whether the Tahfiz exemption counts",
@@ -336,6 +346,7 @@ def single_route(pid, program, result, goal, profile, today, lang="fr"):
         reasons.append(t("met", lang))
     else:
         asks = sorted({fieldname(n, lang) for x in result["unknown"] for n in x.get("needs", [])})
+        asks += [kbtext("rules", x["text"], lang) for x in result["unknown"] if not x.get("needs")]      # tout est répondu, mais c'est à l'organisme de trancher
         reasons.append(t("confirm", lang, x=", ".join(asks) if asks else t("unchecked", lang)))
     if amount is not None:
         cover = t("cover", lang, p=min(100, round(amount / need * 100)), n=fmt(need, lang)) if need and amount else ""

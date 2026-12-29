@@ -55,3 +55,5 @@
 {"q": "PACTE TPME plan launched in 2026 four axes", "gold": ["pact_maroc_pme::overview", "pact_maroc_pme::caveats"]}
 {"q": "Which expenses does Tech Start finance?", "gold": ["tech_start::terms"]}
 {"q": "Who must I go through to apply for Tech Start?", "gold": ["tech_start::how_to_apply", "tech_start::terms"]}
+{"q": "Istitmar TPE premium of 30% capped at 2 MDH", "gold": ["istitmar_tpe::terms"]}
+{"q": "Istitmar PME turnover between 10 and 200 MDH in industry", "gold": ["istitmar_pme::eligibility"]}

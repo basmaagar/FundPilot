@@ -1,7 +1,7 @@
 {
  "version": "0.4",
  "language": "en",
- "generated_on": "2026-12-09",
+ "generated_on": "2026-12-29",
  "currency": "MAD (1 MDH = 1,000,000 MAD)",
  "sources": [
   {
@@ -381,6 +381,33 @@
    "date": "2026-12-09",
    "reliability": "partner_bank_brochure",
    "note": "Found during the documents research of 2026-12-09; read through search results or the page itself."
+  },
+  {
+   "id": "marocpme_istitmar_tpe",
+   "title": "ISTITMAR TPE",
+   "publisher": "Maroc PME (operator, official site)",
+   "url": "https://marocpme.gov.ma/istitmar/istitmar-tpe/",
+   "date": "2026-12-29",
+   "reliability": "official_operator",
+   "note": "Read on the check date."
+  },
+  {
+   "id": "marocpme_istitmar_pme",
+   "title": "ISTITMAR PME",
+   "publisher": "Maroc PME (operator, official site)",
+   "url": "https://marocpme.gov.ma/istitmar/istitmar-pme/",
+   "date": "2026-12-29",
+   "reliability": "official_operator",
+   "note": "Read on the check date."
+  },
+  {
+   "id": "marocpme_istitmar",
+   "title": "ISTITMAR (general page)",
+   "publisher": "Maroc PME (operator, official site)",
+   "url": "https://marocpme.gov.ma/istitmar/",
+   "date": "2026-12-29",
+   "reliability": "official_operator",
+   "note": "Read on the check date: calls for projects with preset deadlines."
   }
  ],
  "programs": [
@@ -4567,6 +4594,604 @@
     }
    },
    "funding_type": "loan"
+  },
+  {
+   "id": "istitmar_tpe",
+   "tier": "extended",
+   "name": "Istitmar TPE",
+   "name_fr": "Istitmar TPE",
+   "institution": "Agence Maroc PME",
+   "instrument": "investment_premium",
+   "summary": "Maroc PME investment premium for very small industrial enterprises, existing or in their start-up phase.",
+   "terms": [
+    "Premium of 30% of the total investment, capped at 2 MDH.",
+    "Priority technological projects: premium of 30%, for which the same page gives a cap of 1.5 MDH.",
+    "Own funds: 10% of the financing plan.",
+    "The premium covers a tangible and intangible investment project.",
+    "An external provider can prepare the file; that cost is not financed by Maroc PME."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 2.0,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "industry"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "micro_enterprise"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "company_form",
+     "text": "Company, existing or in its start-up phase. The page does not list the accepted legal forms: anyone who is not a company must confirm with Maroc PME.",
+     "hard": true,
+     "source": "marocpme_istitmar_tpe",
+     "field": "is_company",
+     "op": "is_true"
+    },
+    {
+     "id": "turnover",
+     "text": "Annual turnover of 10 MDH or less.",
+     "hard": true,
+     "source": "marocpme_istitmar_tpe",
+     "field": "annual_turnover_mdh",
+     "op": "<=",
+     "value": 10
+    },
+    {
+     "id": "industry",
+     "text": "Operating in industry.",
+     "hard": true,
+     "source": "marocpme_istitmar_tpe",
+     "field": "is_industry",
+     "op": "is_true"
+    },
+    {
+     "id": "equity",
+     "text": "Own funds of 10% of the financing plan.",
+     "hard": true,
+     "source": "marocpme_istitmar_tpe",
+     "field": "own_contribution_pct",
+     "op": ">=",
+     "value": 10
+    }
+   ],
+   "benefit_modifiers": [],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No document list is published on the operator's page. Ask Maroc PME."
+   },
+   "how_to_apply": "Send the application through the application form linked from the page (Maroc PME applications portal, account required). Maroc PME advisers can help prepare the file.",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Calls for projects with preset deadlines; no open date is published on the page."
+   },
+   "contact": {
+    "website": "https://marocpme.gov.ma/istitmar/istitmar-tpe/",
+    "phone": "0802 00 00 05 (Maroc PME, official site)",
+    "address": "3 Avenue Annakhil, 457 Lot 11, Parcelle N° 3, Hay Riad, Rabat",
+    "email": "marocpme@marocpme.gov.ma",
+    "email_source": "marocpme_istitmar_tpe",
+    "submission_channel": "Maroc PME applications portal (login required, form not read)."
+   },
+   "sources": [
+    {
+     "source_id": "marocpme_istitmar_tpe",
+     "supports": "all terms"
+    },
+    {
+     "source_id": "marocpme_istitmar",
+     "supports": "calls for projects with preset deadlines"
+    }
+   ],
+   "conflicts": [
+    "The page gives two caps for the same 30% rate: 2 MDH in general and 1.5 MDH for priority technological projects. It does not explain the difference; 2 MDH is used and the other figure is shown."
+   ],
+   "to_verify": [
+    "Official document list",
+    "Accepted legal forms",
+    "Open calls and their dates",
+    "Processing time"
+   ],
+   "last_checked": "2026-12-29",
+   "verification": {
+    "status": "verified_official",
+    "checked_on": "2026-12-29",
+    "official_sources": [
+     "marocpme_istitmar_tpe",
+     "marocpme_istitmar"
+    ],
+    "notes": "Amounts, ceiling, turnover and equity confirmed on the operator's page. Legal forms, documents, call dates and processing time are not published."
+   },
+   "application_requirements": {
+    "channel_type": "operator",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Statuts de la société (ou projet de statuts si en création)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "fiscal_identifiers",
+      "label_fr": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+      "label": "Tax ID (IF) and common company identifier (ICE)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "tax_compliance_certificate",
+      "label_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+      "label": "Tax-compliance certificate (under 6 months old)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestation de régularité fiscale (moins de 6 mois)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cnss_certificate",
+      "label_fr": "Attestation de la CNSS",
+      "label": "CNSS certificate",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestation de la CNSS",
+      "made_by": "applicant"
+     },
+     {
+      "id": "financial_statements",
+      "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "label": "Financial statements for the last financial years (3 years depending on the programme)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Business plan détaillé",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financial_forecasts",
+      "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "label": "Financial forecasts / forecast budget (5 years)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financing_plan",
+      "label_fr": "Plan de financement (fonds propres, crédit, subvention)",
+      "label": "Financing plan (own funds, credit, grant)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Plan de financement (fonds propres, crédit, subvention)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Devis et factures proforma des équipements, travaux et installations",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Liste officielle des pièces du dossier (aucune n'est publiée sur la page)",
+     "Formes juridiques admises (la page parle d'« entreprises existantes ou en amorçage »)",
+     "Activités comptées comme « industrie »",
+     "Dates du prochain appel à projets",
+     "Délai de traitement de la candidature",
+     "Moment du versement de la prime",
+     "Écart entre le plafond de 2 MDH et celui de 1,5 MDH des projets à caractère technologique prioritaire"
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Chiffre d'affaires annuel",
+     "Coût total de l'investissement matériel et immatériel",
+     "Part des fonds propres dans le plan de financement",
+     "Caractère technologique du projet et lieu de réalisation"
+    ],
+    "steps_fr": [
+     "Vérifier les conditions publiées : industrie, chiffre d'affaires, fonds propres.",
+     "Demander à Maroc PME si un appel à projets est ouvert et quelles pièces sont exigées.",
+     "Préparer le dossier (un conseiller de Maroc PME peut aider).",
+     "Envoyer la candidature sur le portail des candidatures de Maroc PME."
+    ],
+    "channel_note": "Le bouton « Envoyer votre candidature » de la page officielle mène au portail des candidatures de Maroc PME ; il demande une connexion et son formulaire n'a pas été lu.",
+    "documents_research": {
+     "checked_on": "2026-12-29",
+     "not_found": [
+      "Liste officielle des pièces : absente de la page",
+      "Formulaire de candidature : derrière une connexion, non lu",
+      "Dates d'un appel ouvert : non publiées",
+      "Délai de traitement : non publié"
+     ]
+    }
+   },
+   "funding_type": "investment_premium"
+  },
+  {
+   "id": "istitmar_pme",
+   "tier": "extended",
+   "name": "Istitmar PME",
+   "name_fr": "Istitmar PME",
+   "institution": "Agence Maroc PME",
+   "instrument": "investment_premium",
+   "summary": "Maroc PME investment premium for small and medium industrial enterprises, existing or in their start-up phase.",
+   "terms": [
+    "Premium of 20% of the total investment, capped at 10 MDH.",
+    "Additional support of 10% for technological projects.",
+    "Additional support of 5% for projects outside the Tangier-Casablanca Atlantic axis.",
+    "Own funds: at least 20% of the financing plan.",
+    "The premium covers a tangible and intangible investment project.",
+    "An external provider can prepare the file; that cost is not financed by Maroc PME."
+   ],
+   "funding_min_mdh": null,
+   "funding_max_mdh": 10.0,
+   "project_size_min_mdh": null,
+   "project_size_max_mdh": null,
+   "regions": [
+    "all"
+   ],
+   "sectors_included": [
+    "industry"
+   ],
+   "sectors_excluded": [],
+   "applicant_types": [
+    "sme"
+   ],
+   "eligibility_rules": [
+    {
+     "id": "company_form",
+     "text": "Company, existing or in its start-up phase. The page does not list the accepted legal forms: anyone who is not a company must confirm with Maroc PME.",
+     "hard": true,
+     "source": "marocpme_istitmar_pme",
+     "field": "is_company",
+     "op": "is_true"
+    },
+    {
+     "id": "turnover",
+     "text": "Annual turnover between 10 and 200 MDH.",
+     "hard": true,
+     "source": "marocpme_istitmar_pme",
+     "field": "annual_turnover_mdh",
+     "op": "between",
+     "value": [
+      10,
+      200
+     ]
+    },
+    {
+     "id": "industry",
+     "text": "Operating in industry.",
+     "hard": true,
+     "source": "marocpme_istitmar_pme",
+     "field": "is_industry",
+     "op": "is_true"
+    },
+    {
+     "id": "equity",
+     "text": "Own funds of at least 20% of the financing plan.",
+     "hard": true,
+     "source": "marocpme_istitmar_pme",
+     "field": "own_contribution_pct",
+     "op": ">=",
+     "value": 20
+    }
+   ],
+   "benefit_modifiers": [],
+   "required_documents": {
+    "status": "unknown",
+    "items": [],
+    "note": "No document list is published on the operator's page. Ask Maroc PME."
+   },
+   "how_to_apply": "Send the application through the application form linked from the page (Maroc PME applications portal, account required). Maroc PME advisers can help prepare the file.",
+   "deadline": {
+    "type": "unknown",
+    "date": null,
+    "note": "Calls for projects with preset deadlines; no open date is published on the page."
+   },
+   "contact": {
+    "website": "https://marocpme.gov.ma/istitmar/istitmar-pme/",
+    "phone": "0802 00 00 05 (Maroc PME, official site)",
+    "address": "3 Avenue Annakhil, 457 Lot 11, Parcelle N° 3, Hay Riad, Rabat",
+    "email": "marocpme@marocpme.gov.ma",
+    "email_source": "marocpme_istitmar_pme",
+    "submission_channel": "Maroc PME applications portal (login required, form not read)."
+   },
+   "sources": [
+    {
+     "source_id": "marocpme_istitmar_pme",
+     "supports": "all terms"
+    },
+    {
+     "source_id": "marocpme_istitmar",
+     "supports": "calls for projects with preset deadlines"
+    }
+   ],
+   "conflicts": [],
+   "to_verify": [
+    "Official document list",
+    "Accepted legal forms",
+    "Open calls and their dates",
+    "Processing time"
+   ],
+   "last_checked": "2026-12-29",
+   "verification": {
+    "status": "verified_official",
+    "checked_on": "2026-12-29",
+    "official_sources": [
+     "marocpme_istitmar_pme",
+     "marocpme_istitmar"
+    ],
+    "notes": "Amounts, ceiling, turnover and equity confirmed on the operator's page. Whether the 10% and 5% supplements add up, and whether they fit under the 10 MDH cap, is not stated; legal forms, documents, call dates and processing time are not published."
+   },
+   "application_requirements": {
+    "channel_type": "operator",
+    "documents_status": "unpublished",
+    "documents": [
+     {
+      "id": "cin_copy",
+      "label_fr": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "label": "Copy of the national ID card (manager, partners, project holder)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Copie de la CIN (dirigeant, associés, porteur de projet)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "statuts",
+      "label_fr": "Statuts de la société (ou projet de statuts si en création)",
+      "label": "Company statutes (or draft statutes if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Statuts de la société (ou projet de statuts si en création)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "rc_extract",
+      "label_fr": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "label": "Commercial register extract, model 7 / J (or negative certificate if being created)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Extrait du registre de commerce, modèle 7 / J (ou certificat négatif si en création)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "fiscal_identifiers",
+      "label_fr": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+      "label": "Tax ID (IF) and common company identifier (ICE)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Identifiant fiscal (IF) et identifiant commun de l'entreprise (ICE)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "tax_compliance_certificate",
+      "label_fr": "Attestation de régularité fiscale (moins de 6 mois)",
+      "label": "Tax-compliance certificate (under 6 months old)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestation de régularité fiscale (moins de 6 mois)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "cnss_certificate",
+      "label_fr": "Attestation de la CNSS",
+      "label": "CNSS certificate",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Attestation de la CNSS",
+      "made_by": "applicant"
+     },
+     {
+      "id": "financial_statements",
+      "label_fr": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "label": "Financial statements for the last financial years (3 years depending on the programme)",
+      "required": null,
+      "applies_to": [
+       "company"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "États de synthèse / bilans des derniers exercices (3 ans selon le programme)",
+      "made_by": "applicant"
+     },
+     {
+      "id": "business_plan",
+      "label_fr": "Business plan détaillé",
+      "label": "Detailed business plan",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Business plan détaillé",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financial_forecasts",
+      "label_fr": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "label": "Financial forecasts / forecast budget (5 years)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Comptes prévisionnels / budget prévisionnel (5 ans)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "financing_plan",
+      "label_fr": "Plan de financement (fonds propres, crédit, subvention)",
+      "label": "Financing plan (own funds, credit, grant)",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Plan de financement (fonds propres, crédit, subvention)",
+      "made_by": "fundpilot"
+     },
+     {
+      "id": "quotes_proforma",
+      "label_fr": "Devis et factures proforma des équipements, travaux et installations",
+      "label": "Quotes and proforma invoices for equipment, works and installations",
+      "required": null,
+      "applies_to": [
+       "all"
+      ],
+      "confidence": "typical",
+      "source": null,
+      "source_label": "Devis et factures proforma des équipements, travaux et installations",
+      "made_by": "applicant"
+     }
+    ],
+    "extra_fields": [],
+    "ask_operator": [
+     "Liste officielle des pièces du dossier (aucune n'est publiée sur la page)",
+     "Formes juridiques admises (la page parle d'« entreprises existantes ou en amorçage »)",
+     "Activités comptées comme « industrie »",
+     "Dates du prochain appel à projets",
+     "Délai de traitement de la candidature",
+     "Moment du versement de la prime",
+     "Cumul des appuis de 10 % et 5 % et place sous le plafond de 10 MDH"
+    ],
+    "forms": [],
+    "extra_inputs_fr": [
+     "Chiffre d'affaires annuel",
+     "Coût total de l'investissement matériel et immatériel",
+     "Part des fonds propres dans le plan de financement",
+     "Caractère technologique du projet et lieu de réalisation"
+    ],
+    "steps_fr": [
+     "Vérifier les conditions publiées : industrie, chiffre d'affaires, fonds propres.",
+     "Demander à Maroc PME si un appel à projets est ouvert et quelles pièces sont exigées.",
+     "Préparer le dossier (un conseiller de Maroc PME peut aider).",
+     "Envoyer la candidature sur le portail des candidatures de Maroc PME."
+    ],
+    "channel_note": "Le bouton « Envoyer votre candidature » de la page officielle mène au portail des candidatures de Maroc PME ; il demande une connexion et son formulaire n'a pas été lu.",
+    "documents_research": {
+     "checked_on": "2026-12-29",
+     "not_found": [
+      "Liste officielle des pièces : absente de la page",
+      "Formulaire de candidature : derrière une connexion, non lu",
+      "Dates d'un appel ouvert : non publiées",
+      "Délai de traitement : non publié"
+     ]
+    }
+   },
+   "funding_type": "investment_premium"
   }
  ]
 }

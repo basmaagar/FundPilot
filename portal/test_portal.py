@@ -8,6 +8,7 @@ Needs: pip install playwright   (no browser download: it drives the browser you 
 import functools
 import http.server
 import io
+import json
 import os
 import re
 import tempfile
@@ -19,6 +20,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
+KB_IDS = sorted(p["id"] for p in json.loads((HERE.parent / "kb" / "programs.json").read_text(encoding="utf-8"))["programs"])      # le portail a un formulaire par fiche
 TODAY = "2026-12-16"
 PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 
@@ -242,6 +244,8 @@ def step3_for(pid):
         "capaccess": dict(duree="60", banque="Banque Atlas Démo", ratio_dette="2.8"),
         "start_tpe": dict(investissement="300000", montant="50000", apport="250000", duree="48", banque="Banque Atlas Démo", credit_bancaire="200000"),
         "green_invest": dict(duree="60", banque="Banque Atlas Démo", type_vert="Énergie solaire", apport="100000", investissement="350000"),
+        "istitmar_tpe": dict(nature_invest="Investissement matériel"),
+        "istitmar_pme": dict(nature_invest="Investissement matériel et immatériel", investissement="350000", montant="250000", apport="100000"),
         "tahfiz_anapec": dict(nb_recrutements="3", salaire_brut="4000", type_contrat="CDI", structure="Agence locale de l'emploi Rabat Démo"),
     }[pid]
     d.update(extra)
@@ -282,7 +286,7 @@ class TestAllProgrammes(Base):
     def test_every_programme_can_be_submitted(self):
         ids = self.browser_ids()
         self.tearDown()
-        self.assertEqual(len(ids), 13)
+        self.assertEqual(sorted(ids), KB_IDS)
         for pid in ids:
             self.setUp()
             rec = self.run_programme(pid)
@@ -298,7 +302,7 @@ class TestAllProgrammes(Base):
         self.open("captcha=off")
         self.login()
         self.page.wait_for_selector("input[name=programme]")
-        self.assertEqual(self.page.locator("input[name=programme]").count(), 13)
+        self.assertEqual(self.page.locator("input[name=programme]").count(), len(KB_IDS))
         self.assertEqual(self.page.locator("input[name=programme]:disabled").count(), 0)
 
     def test_each_programme_has_its_own_ceiling(self):
@@ -340,6 +344,18 @@ class TestAllProgrammes(Base):
         fill(self.page, dict(step3_for("mdm_invest"), investissement="350000", montant="300000", apport="50000"))
         self.next()
         self.assertTrue(any("au moins 20" in t for t in self.err_text()))
+
+    def own_funds_refused(self, pid, montant, apport, pct):
+        self.to_step3(pid)
+        fill(self.page, dict(step3_for(pid), investissement="350000", montant=montant, apport=apport))
+        self.next()
+        self.assertTrue(any(f"au moins {pct} %" in t for t in self.err_text()))
+
+    def test_own_funds_minimum_for_istitmar_tpe(self):
+        self.own_funds_refused("istitmar_tpe", "330000", "20000", 10)
+
+    def test_own_funds_minimum_for_istitmar_pme(self):
+        self.own_funds_refused("istitmar_pme", "300000", "50000", 20)
 
     def test_hiring_incentive_has_no_financing_plan(self):
         self.to_step3("tahfiz_anapec")

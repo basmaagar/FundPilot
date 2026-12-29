@@ -16,7 +16,7 @@ RELIAB_MAP = {"official_operator": "official_operator", "official_government_por
               "partner_bank_brochure": "partner_bank_brochure", "press": "press", "other": "unofficial_guide"}
 FUNDING_TYPE = {"intelaka": "guaranteed_loan", "damane_express": "guaranteed_loan", "ilayki_invest": "loan", "capaccess": "loan",
                 "green_invest": "loan", "start_tpe": "honour_loan", "tech_boost": "honour_loan", "tech_start": "grant",
-                "indh_entrepreneurship": "grant", "charte_tpme": "investment_premium", "mdm_invest": "investment_premium",
+                "indh_entrepreneurship": "grant", "charte_tpme": "investment_premium", "mdm_invest": "investment_premium", "istitmar_tpe": "investment_premium", "istitmar_pme": "investment_premium",
                 "pact_maroc_pme": "subsidy", "tahfiz_anapec": "hiring_incentive"}
 M = {}
 def m(canon, *ids):

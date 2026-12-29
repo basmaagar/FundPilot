@@ -44,6 +44,10 @@
       blurb: 'Prêt d\'honneur lié à un crédit bancaire de 300 000 MAD au plus. Montant maximum : 50 000 MAD.' },
     { id: 'green_invest', family: 'loan', title: 'Programme M : prêt pour projets d\'énergie verte', max: 10000000, extra: ['duree', 'banque', 'type_vert'], minOwnPct: 20,
       blurb: 'Prêt pour les projets d\'énergie verte et d\'efficacité énergétique. Fonds propres d\'au moins 20 %. Montant maximum : 10 000 000 MAD.' },
+    { id: 'istitmar_tpe', family: 'premium', title: 'Programme N : prime industrielle TPE', max: 2000000, extra: ['nature_invest'], minOwnPct: 10,
+      blurb: 'Prime à l\'investissement pour les entreprises industrielles dont le chiffre d\'affaires ne dépasse pas 10 millions de MAD. Fonds propres d\'au moins 10 % du coût du projet. Montant maximum : 2 000 000 MAD.' },
+    { id: 'istitmar_pme', family: 'premium', title: 'Programme O : prime industrielle PME', max: 10000000, extra: ['nature_invest'], minOwnPct: 20,
+      blurb: 'Prime à l\'investissement pour les entreprises industrielles dont le chiffre d\'affaires va de 10 à 200 millions de MAD. Fonds propres d\'au moins 20 % du coût du projet. Montant maximum : 10 000 000 MAD.' },
   ].map((p) => Object.assign({ fields: BASE3.concat(p.extra || []).filter((f) => !(p.family === 'grant' || p.family === 'premium' || p.family === 'subsidy') || f !== 'duree') }, p));
   const has = (c, id) => c.program.fields.includes(id);
 
@@ -82,6 +86,8 @@
     capaccess: [['cin_copy', T], ['financial_statements', T], ['debt_ratio_inputs', T], ['rc_extract', T], ['tax_compliance_certificate', T], ['cnss_certificate', T], ['business_plan', T], ['financial_forecasts', T], ['quotes_proforma', F], ['esg_note', F]],
     start_tpe: [['credit_request_form', T], ['project_sheet', T], ['cin_copy', T], ['cv_promoters', T], ['quotes_proforma', T], ['auto_entrepreneur_card', 'ae'], ['rc_extract', 'sarl'], ['lease_or_title', F]],
     green_invest: [['cin_copy', T], ['rc_extract', 'sarl'], ['statuts', 'sarl'], ['financial_statements', 'sarl'], ['tax_compliance_certificate', T], ['cnss_certificate', T], ['quotes_proforma', T], ['business_plan', T], ['financing_plan', T], ['green_technical_study', T]],
+    istitmar_tpe: [['cin_copy', T], ['statuts', 'sarl'], ['rc_extract', 'sarl'], ['fiscal_identifiers', 'sarl'], ['tax_compliance_certificate', T], ['business_plan', T], ['financing_plan', T], ['financial_forecasts', T], ['quotes_proforma', T], ['cnss_certificate', F]],
+    istitmar_pme: [['cin_copy', T], ['statuts', 'sarl'], ['rc_extract', 'sarl'], ['fiscal_identifiers', 'sarl'], ['tax_compliance_certificate', T], ['cnss_certificate', T], ['financial_statements', 'sarl'], ['business_plan', T], ['financing_plan', T], ['financial_forecasts', T], ['quotes_proforma', T]],
   };
   DOCS.legal_tax_supporting = 'Pièces juridiques et fiscales complémentaires';
 
@@ -178,6 +184,8 @@
       v: (s) => { const r = amount(s); if (r !== true) return r; return +s <= 300000 || 'Le crédit bancaire associé ne peut pas dépasser 300000 MAD.'; } },
     type_vert: { step: 3, type: 'select', label: ['Nature du projet vert', 'Type de projet'], show: (d, c) => has(c, 'type_vert'),
       options: ['Énergie solaire', 'Efficacité énergétique', 'Traitement des déchets', 'Gestion de l\'eau'].map((x) => [x, x]), v: (s) => !!s || 'Choisissez une nature de projet.' },
+    nature_invest: { step: 3, type: 'select', label: ['Nature de l\'investissement', 'Investissement concerné'], show: (d, c) => has(c, 'nature_invest'),
+      options: ['Investissement matériel', 'Investissement immatériel', 'Investissement matériel et immatériel'].map((x) => [x, x]), v: (s) => !!s || 'Choisissez une nature d\'investissement.' },
     nb_recrutements: { step: 3, type: 'text', label: ['Nombre de recrutements prévus', 'Salariés à recruter'], show: (d, c) => has(c, 'nb_recrutements'), hint: 'Nombre entier de 1 à 10.', v: intIn(1, 10, 'Recrutements') },
     salaire_brut: { step: 3, type: 'text', label: ['Salaire mensuel brut proposé (MAD)', 'Salaire brut mensuel (MAD)'], show: (d, c) => has(c, 'salaire_brut'), hint: 'Chiffres uniquement ; au moins 3000.',
       v: (s) => { const r = amount(s); if (r !== true) return r; return +s >= 3000 || 'Le salaire mensuel brut doit être d\'au moins 3000 MAD.'; } },
