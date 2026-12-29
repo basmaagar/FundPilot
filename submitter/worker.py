@@ -87,7 +87,7 @@ def main(given, out):
             pol = None
     if pol is None:
         pol = rule_policy(facts, job["program"], interactive)
-    if isinstance(pol, GeminiPolicy) and job["policy"] == "auto":
+    if isinstance(pol, GeminiPolicy):                        # always: a suspected injection leaves the run to the rules
         def switched(why):
             st["policy"], st["fallback_reason"] = "rules", why
             save()
@@ -96,8 +96,9 @@ def main(given, out):
     save()
     try:
         with Portal(job["url"], headed=os.environ.get("FUNDPILOT_HEADLESS") != "1", approve=approve) as portal:
-            res = run_agent(pol, portal, facts, ask=ask if interactive else None, human=human, max_steps=90, on_event=on_event)
+            res = run_agent(pol, portal, facts, ask=ask if interactive else None, human=human, max_steps=90, on_event=on_event, program=job["program"])
         res.pop("events", None)
+        res.pop("trace", None)
         res["model_calls"] = getattr(pol, "calls", 0)
         st["result"] = res
     except Exception as e:

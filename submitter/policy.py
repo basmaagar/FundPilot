@@ -2,15 +2,18 @@
 
 RulePolicy   a deterministic baseline with no model: label synonyms and formatting rules. It is the test double for the loop, the offline
              fallback, and the yardstick the model is compared with. It asks the user when a label is not one it knows.
-GeminiPolicy the model: Gemini function calling, one tool call per turn, history compacted so the cost per run stays low."""
+GeminiPolicy the model: Gemini function calling, one tool call per turn, history compacted so the cost per run stays low. It points at controls and
+             never sees nor gives a value (actions.py, valeurs.py); every text of the page reaches it inside a block marked as untrusted data."""
 import json
 import os
 import re
 import time
 
+from agents.garde import REGLE_SYSTEME, bloc, detecter
+
 from . import needs as N
+from .actions import MODEL_SPECS, MODEL_UNATTENDED
 from .facts import date_forms, digits, plain, words
-from .tools import SPECS, UNATTENDED
 
 SECTOR_LABELS = {"agri_food": "Agriculture et agroalimentaire", "industry": "Industrie et transformation", "ict_digital": "Numérique et technologies",
                  "tourism": "Tourisme et restauration", "crafts": "Artisanat", "transport_logistics": "Transport et logistique", "health": "Santé et éducation",
@@ -366,22 +369,27 @@ def rule_policy(facts, program="intelaka", interactive=False):
 
 
 # =============================================================== the model
-SYSTEM = """You are the submission agent of FundPilot. You fill in an online funding-application form on the user's behalf and submit the dossier, using ONLY the tools you are given.
+SYSTEM = """You are the submission agent of FundPilot. You fill in an online funding-application form on the user's behalf, using ONLY the tools you are given.
 Rules you must follow:
-1. Never invent or guess a value. Every value you type comes from a fact (use list_facts / get_fact) and you must say which one in 'source'. You may change only its FORMAT (for example digits only, JJ/MM/AAAA, no spaces) or shorten/merge texts. If a fact is missing or you are unsure, use ask_user.
-2. Work page by page: read the page, fill every required control, then click the Next/Continue button. Read the ERROR texts and fix what they say. The page language is French.
-3. The financing plan must balance: own contribution + requested financing = total investment. Use the facts for all three.
-4. Pick the programme whose description matches the funding the user asked for (it is given below). Choose drop-down options by their visible text, based on the facts.
-5. Declarations (attestation, conditions) are made in the user's name: ask the user first (ask_user, kind confirm) and tick them only if they agree.
+1. You only point at controls (their reference, like r7). The program types the values, chooses the options and the files from the user's record. You never see a value and never give one. In 'source', name the fact the control asks for (list_facts).
+2. Work page by page: read the page, fill every required control, then click the Next/Continue button. Read the ERROR texts. The page language is French.
+3. If the program refuses a proposal, do not insist: try another control or another fact, or report the control.
+4. Pick the programme whose description matches the funding the user asked for (it is given below).
+5. Declarations (attestation, conditions) are made in the user's name: ask the user first (ask_user on the box) and tick them only if they agree.
 6. The 'I am not a robot' check is for the person: tick the box, and if a verification image appears, call hand_to_human. Never type in the verification field.
-7. File names may only contain letters, digits, '.', '-', '_'. If a required document is not available, ask the user for it (kind file).
+7. If a required document or value is not available, ask the user for it (ask_user on the control).
 8. The final Submit button asks the user for approval by itself. After the receipt page shows, call finish with outcome 'submitted'.
 9. Use as few tool calls as possible: fill several fields of a page in a row, without reading the page again in between, unless a page just changed.
+""" + REGLE_SYSTEME + """
 Be brief: you do not need to explain, just call tools."""
 
-UNATTENDED_RULES = """5. Declarations (attestation, conditions) are ticked only if the facts say the user agreed (the intro says so). If not, report_missing (kind confirm) and finish with needs_info.
-7. If a required document is not available, or a required control has no fact that fills it, call report_missing (label, kind, options), go on with the other controls, and NEVER click the final Submit while anything is missing: call finish with outcome needs_info instead.
+UNATTENDED_RULES = """5. Declarations (attestation, conditions) are ticked only if the user agreed (the intro says so). If not, report_missing on the box and finish with needs_info.
+7. If a required document is not available, or a required control has no fact that fills it, call report_missing on it, go on with the other controls, and NEVER click the final Submit while anything is missing: call finish with outcome needs_info instead.
 10. You cannot ask the user anything during the run: there is no ask_user tool. Everything the user could give was collected before you started."""
+
+
+class ReponseSuspecte(Exception):
+    """The model's own answer carries a planted instruction."""
 
 
 def _upper(node):
@@ -393,6 +401,8 @@ def _upper(node):
 
 
 class GeminiPolicy:
+    acteur = "modele"
+
     def __init__(self, facts, program_text, key=None, model=None, transport=None, min_interval=None, max_history_pages=1, interactive=False):
         from rag import gemini
         self.g = gemini
@@ -405,7 +415,7 @@ class GeminiPolicy:
         self.upper = False
         self.tb = None
         self.interactive = interactive
-        self.specs = SPECS if interactive else UNATTENDED
+        self.specs = MODEL_SPECS if interactive else MODEL_UNATTENDED
 
     def system(self):
         if self.interactive:
@@ -413,7 +423,7 @@ class GeminiPolicy:
         lines = [ln for ln in SYSTEM.splitlines() if not ln.startswith(("5.", "7."))]
         i = next(n for n, ln in enumerate(lines) if ln.startswith("8."))
         r = UNATTENDED_RULES.splitlines()
-        return "\n".join(lines[:i] + r[:2] + lines[i:-1] + r[2:] + lines[-1:])
+        return "\n".join(lines[:i] + r[:2] + lines[i:-2] + r[2:] + lines[-2:])
 
     def bind(self, tb):
         self.tb = tb
@@ -421,7 +431,7 @@ class GeminiPolicy:
     def _intro(self):
         facts = "\n".join(f"- {f['key']}: {f['description']}" for f in self.facts.listing())
         docs = "\n".join(f"- {d['document']}: {d['title']} ({'available' if d['available'] else 'NOT available'})" for d in self.facts.doc_listing())
-        return (f"Funding wanted: {self.program_text}\n\nFacts you may use (get their values with get_fact):\n{facts}\n\nDocuments:\n{docs}\n\n"
+        return (f"Funding wanted: {self.program_text}\n\nFacts the program can type (you never see their values):\n{facts}\n\nDocuments:\n{docs}\n\n"
                 "Portal login: facts 'portail.identifiant' and 'portail.code_acces'.\n" +
                 ("The user HAS agreed that you tick the declarations in their name.\n" if getattr(self.facts, "consent", False) else "The user has NOT agreed to the declarations.\n") +
                 "\nThe first page description follows.")
@@ -448,7 +458,7 @@ class GeminiPolicy:
     def next(self, obs):
         if not self.history:
             first = obs.get("page", "") if obs else ""
-            self.history.append({"role": "user", "parts": [{"text": self._intro() + "\n\n" + first}]})
+            self.history.append({"role": "user", "parts": [{"text": self._intro()}, {"text": bloc(first)}]})
         elif self.pending:
             self.history.append({"role": "user", "parts": [{"functionResponse": {"name": self.pending, "response": _trim(obs)}}]})
         wait = self.min_interval - (time.time() - self.last_call)
@@ -467,6 +477,7 @@ class GeminiPolicy:
         content = cand.get("content") or {}
         calls = [p["functionCall"] for p in content.get("parts", []) if "functionCall" in p]
         if not calls:
+            self._verifier(content)
             self.pending = None
             self.nudges += 1
             if self.nudges > 2:
@@ -474,10 +485,21 @@ class GeminiPolicy:
             self.history.append({"role": "model", "parts": content.get("parts") or [{"text": "..."}]})
             self.history.append({"role": "user", "parts": [{"text": "Call one of the tools."}]})
             return {"tool": "read_page", "args": {}}
+        self._verifier(content)
         fc = calls[0]
         self.history.append({"role": "model", "parts": content["parts"]})   # echoed back whole (it may carry thought signatures)
         self.pending = fc["name"]
         return {"tool": fc["name"], "args": fc.get("args") or {}}
+
+    def _verifier(self, content):
+        """The answer is untrusted too: an order in it (copied from a page, for example) sets the model aside."""
+        dit = " ".join([p.get("text") or "" for p in content.get("parts", []) if isinstance(p.get("text"), str)]
+                       + [json.dumps(p["functionCall"], ensure_ascii=False) for p in content.get("parts", []) if "functionCall" in p])
+        motifs = detecter(dit)
+        if motifs:
+            if self.tb:
+                self.tb.suspecter("réponse du modèle", motifs, "modele")
+            raise ReponseSuspecte("réponse du modèle suspecte")
 
     def _call(self, body):
         models = [self.model] + [m for m in getattr(self.g, "FALLBACKS", []) if m != self.model]
@@ -516,14 +538,25 @@ class FailoverPolicy:
     def calls(self):
         return getattr(self.primary, "calls", 0)
 
+    @property
+    def acteur(self):
+        return getattr(self.cur, "acteur", "code")
+
+    def basculer(self, raison):
+        """Set the model aside for the rest of the run. -> True when it was still in charge."""
+        if self.cur is not self.primary:
+            return False
+        self.cur, self.switched, self.reason = self.fallback, True, raison
+        if self.on_switch:
+            self.on_switch(raison)
+        return True
+
     def next(self, obs):
         if self.cur is self.primary:
             try:
                 return self.primary.next(obs)
-            except Exception as e:                       # GeminiError, timeout, connection lost
-                self.cur, self.switched, self.reason = self.fallback, True, str(e)[:200]
-                if self.on_switch:
-                    self.on_switch(self.reason)
+            except Exception as e:                       # GeminiError, timeout, connection lost, suspicious answer
+                self.basculer(str(e)[:200])
                 obs = None
         return self.fallback.next(obs)
 
@@ -532,5 +565,7 @@ def _trim(obs):
     obs = dict(obs or {})
     for k, v in list(obs.items()):
         if isinstance(v, str) and len(v) > 6000:
-            obs[k] = v[:6000] + " ...(cut)"
+            obs[k] = v = v[:6000] + " ...(cut)"
+        if k in ("page", "error", "note") and isinstance(v, str):
+            obs[k] = bloc(v)
     return obs

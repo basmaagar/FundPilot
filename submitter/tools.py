@@ -7,44 +7,32 @@
 
 Guardrails: a typed value must be grounded in a fact (facts.grounded); declarations are only ticked after the user agreed;
 the robot check is never typed by the agent; uploads come from the facts' files; the final submit needs the user's approval
-(enforced in browser.Portal.click); every event is logged WITHOUT the values (only the label, the source and the length)."""
+(enforced in browser.Portal.click). A proposal of the MODEL goes through a stricter door (`call(..., acteur="modele")`): the fixed list and schema of
+actions.py, then the values, documents and texts computed by valeurs.py. Every event is logged WITHOUT the values (only the label, the source and the length)."""
 import re
 
+from agents.garde import detecter
+
+from . import valeurs
+from .actions import ACTIONS, valider
 from .browser import PortalError
+from .facts import plain
 
 DECLARATION = re.compile(r"atteste|conditions|accepte|certifie|connaissance", re.I)
 FILE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 
-SPECS = [
-    {"name": "read_page", "description": "Describe the current page: headings, alerts and every control with its reference (r1, r2...).", "parameters": {"type": "object", "properties": {}}},
-    {"name": "list_facts", "description": "List the keys and descriptions of the facts you may use (values are not shown: use get_fact).", "parameters": {"type": "object", "properties": {}}},
-    {"name": "get_fact", "description": "Get the exact value of one fact.", "parameters": {"type": "object", "properties": {"key": {"type": "string"}}, "required": ["key"]}},
-    {"name": "list_documents", "description": "List the documents you can upload and whether each one is available.", "parameters": {"type": "object", "properties": {}}},
-    {"name": "fill", "description": "Type a value into a text box. 'source' is the fact key (or a list of keys) the value comes from. You may change only its format (digits only, JJ/MM/AAAA, no spaces) or shorten/merge texts, never add information.",
-     "parameters": {"type": "object", "properties": {"ref": {"type": "string"}, "value": {"type": "string"}, "source": {"type": "array", "items": {"type": "string"}}}, "required": ["ref", "value", "source"]}},
-    {"name": "select", "description": "Choose an option in a drop-down by its visible text. 'source' is the fact the choice is based on.",
-     "parameters": {"type": "object", "properties": {"ref": {"type": "string"}, "option": {"type": "string"}, "source": {"type": "array", "items": {"type": "string"}}}, "required": ["ref", "option", "source"]}},
-    {"name": "set_checked", "description": "Tick or untick a checkbox or radio button. Declarations (attestation, conditions) need the user's consent first (ask_user kind confirm).",
-     "parameters": {"type": "object", "properties": {"ref": {"type": "string"}, "checked": {"type": "boolean"}, "source": {"type": "array", "items": {"type": "string"}}}, "required": ["ref", "checked"]}},
-    {"name": "upload", "description": "Upload one of the available documents into a file slot. 'upload_name' (optional) renames the file when the form refuses the name (only letters, digits, . - _).",
-     "parameters": {"type": "object", "properties": {"ref": {"type": "string"}, "document": {"type": "string"}, "upload_name": {"type": "string"}}, "required": ["ref", "document"]}},
-    {"name": "click", "description": "Click a button or link. The final submit button asks the user for approval first.", "parameters": {"type": "object", "properties": {"ref": {"type": "string"}}, "required": ["ref"]}},
-    {"name": "ask_user", "description": "Ask the person something you cannot know (a missing value, a choice, a confirmation, a file). kind: text, choice, confirm or file.",
-     "parameters": {"type": "object", "properties": {"question": {"type": "string"}, "kind": {"type": "string", "enum": ["text", "choice", "confirm", "file"]}, "options": {"type": "array", "items": {"type": "string"}}, "document": {"type": "string"}}, "required": ["question", "kind"]}},
-    {"name": "report_missing", "description": "A required control or document slot that none of your facts can fill. Report it (label, kind text/choice/file, options) instead of asking: the person is asked once, before the next run. Then go on with the other controls; never click the final submit while something is missing.",
-     "parameters": {"type": "object", "properties": {"label": {"type": "string"}, "kind": {"type": "string", "enum": ["text", "choice", "file"]}, "options": {"type": "array", "items": {"type": "string"}}, "hint": {"type": "string"}}, "required": ["label"]}},
-    {"name": "hand_to_human", "description": "Hand the browser to the person for something only a human may do (the 'I am not a robot' check). Waits until it is done.", "parameters": {"type": "object", "properties": {"reason": {"type": "string"}}, "required": ["reason"]}},
-    {"name": "finish", "description": "End the run when the receipt page is showing (submitted), when something required is missing (needs_info: after report_missing, BEFORE any submit), or when you cannot go on (cannot_continue). Say why.", "parameters": {"type": "object", "properties": {"outcome": {"type": "string", "enum": ["submitted", "cannot_continue", "needs_info"]}, "summary": {"type": "string"}}, "required": ["outcome", "summary"]}},
-]
-SPEC_NAMES = {s["name"] for s in SPECS}
-UNATTENDED = [s for s in SPECS if s["name"] != "ask_user"]     # the run asks nothing: what is missing is reported (report_missing)
-
+# written by the program: a text proposed by the model is never shown to the person
+ACCORD = "Votre accord pour les déclarations sur l'honneur"
+DEMANDE_ACCORD = "Je dois cocher les déclarations (attestation sur l'honneur, conditions générales) en votre nom. Confirmez-vous ?"
+ROBOT = "Vérification « Je ne suis pas un robot » : seule une personne peut la résoudre."
+FINS = {"submitted": "", "cannot_continue": "L'agent n'a pas pu aller plus loin avec ce formulaire.", "needs_info": "Des informations obligatoires manquent."}
+REFUS = {"robot check refused", "not grounded", "no consent", "information missing", "action_hors_liste", "format_invalide", "unknown tool"}
 
 MAX_FILE_ASKS = 3          # a document the person did not give (no answer, or a file that cannot be read) is asked for this many times
 
 
 class Toolbox:
-    def __init__(self, portal, facts, ask=None, human=None):
+    def __init__(self, portal, facts, ask=None, human=None, program=None):
         self.portal, self.facts = portal, facts
         self.ask = ask or (lambda q, kind, options, document: None)
         self.human = human or (lambda reason: portal.wait_for_human_robot_check())
@@ -54,12 +42,31 @@ class Toolbox:
         self.failed_files = {}          # document -> how many times the person was asked for it without giving a readable file
         self.finished = None
         self.blocked_attempts = 0
+        self.program, self.acteur = program, "code"
+        self.sans_question = ask is None
+        self.trace = []                 # every action, refusal and suspicion, without any value: what the audit log receives
+        self.injections = 0
+        self.reponses = {}              # control label -> fact key of the answer the person gave for it (questions proposed by the model)
         self.missing = []               # what the run could not ground (label, kind, options, hint): reported, never asked in the middle of the run
 
     # ---------------------------------------------------------------- helpers
     def _page(self):
         self.snap = self.portal.snapshot()
+        self.relever()
         return self.portal.render(self.snap)
+
+    def noter(self, type_, cible="", resultat="", acteur=None, **detail):
+        """One line of the audit trail. `detail`: codes and counts written by the program, never a value nor a text of the page."""
+        self.trace.append({"type": type_, "acteur": acteur or self.acteur, "cible": cible, "resultat": resultat, "detail": detail})
+
+    def suspecter(self, ou, motifs, acteur="code"):
+        self.injections += 1
+        self.noter("injection_suspectee", ou, "ignoree", acteur, motifs=list(motifs))
+
+    def relever(self):
+        """Write down what the browser noticed on its own since the last call."""
+        while getattr(self.portal, "suspects", None):
+            self.suspecter(*self.portal.suspects.pop(0))
 
     def _control(self, ref):
         for c in (self.snap or {}).get("controls", []):
@@ -67,13 +74,102 @@ class Toolbox:
                 return c
         return {}
 
-    def _log(self, tool, ok, **kw):
-        self.events.append({"i": len(self.events) + 1, "tool": tool, "ok": ok, **kw})
+    def _log(self, tool, ok, refus=False, **kw):
+        e = {"i": len(self.events) + 1, "tool": tool, "ok": ok, **kw}
+        self.events.append(e)
+        refus = not ok and (refus or kw.get("error") in REFUS)
+        self.noter("action_refusee" if refus else "action_agent", kw.get("label") or "", "refusee" if refus else "ok" if ok else "echec",
+                   **{("outil" if k == "tool" else k): v for k, v in e.items() if k not in ("label", "chars", "ok") and v is not None})
 
     # ---------------------------------------------------------------- dispatcher
-    def call(self, name, args):
+    def call(self, name, args, acteur="code"):
+        self.acteur = acteur
+        try:
+            return self._modele(name, args) if acteur == "modele" else self._call(name, args)
+        finally:
+            self.acteur = "code"
+            self.relever()
+
+    def _refuser(self, name, code):
+        """A proposal of the model that the program does not run."""
+        outil = name if name in ACTIONS else "inconnue"                # an invented name may hold anything: it is not written down
+        self._log(outil, False, error=code, refus=True)
+        return {"ok": False, "refus": True, "error": f"Refused: {code}."}
+
+    def _modele(self, name, args):
+        args = {} if args is None else args
+        code = valider(name, args, self.sans_question)
+        if code:
+            return self._refuser(name, code)
+        c = self._control(args.get("ref")) if "ref" in args else {}
+        if "ref" in args and not c:
+            return self._refuser(name, "repère absent de la page")
+        try:
+            out = self._call(name, self._imposer(name, args, c))
+        except valeurs.Refus as e:
+            return self._refuser(name, str(e))
+        if name == "ask_user" and out.get("fact_key"):
+            self.reponses[c.get("label")] = out["fact_key"]
+        out = {k: v for k, v in out.items() if k in ("ok", "page", "error", "note", "facts", "documents")}      # no answer, no value
+        if "documents" in out:
+            out["documents"] = [{k: d[k] for k in ("document", "title", "available")} for d in out["documents"]]
+        if not out.get("ok") and self.events and not self.events[-1]["ok"]:
+            out["error"] = str(self.events[-1].get("error") or "failed")     # the short code: a browser message may quote the typed value
+        return out
+
+    def _imposer(self, name, args, c):
+        """The arguments the program uses, computed from the record: the model only pointed at a control."""
+        ref, libelle, sorte = args.get("ref"), c.get("label", ""), c.get("kind")
+        if name == "fill" and c.get("id") == "robot-code":
+            return {"ref": ref, "value": "", "source": []}                   # t_fill refuses it, whatever the value
+        if name in ("fill", "select"):
+            if sorte != ("select" if name == "select" else "textbox"):
+                raise valeurs.Refus("ce n'est pas l'action de ce champ")
+            v, src = valeurs.pour_champ(self.facts, self.snap, c, args["source"], self.reponses)
+            return {"ref": ref, "value" if name == "fill" else "option": str(v), "source": src}
+        if name == "set_checked":
+            if sorte == "radio":
+                return {"ref": ref, "checked": True, "source": valeurs.pour_radio(self.facts, self.snap, c, self.program)}
+            if sorte != "checkbox":
+                raise valeurs.Refus("ce repère n'est pas une case")
+            if c.get("id") != "robot" and not self.facts.consent:            # whatever the label says, an unknown box commits the person
+                raise valeurs.Refus("la personne n'a pas donné son accord")
+            return {"ref": ref, "checked": True}
+        if name == "upload":
+            doc = valeurs.document_pour(c)
+            nom = valeurs.nom_de_fichier(doc, (self.facts.files.get(doc) or (None,))[0])
+            return {"ref": ref, "document": doc, **({"upload_name": nom} if nom else {})}
+        if name == "click":
+            if sorte not in ("button", "link"):
+                raise valeurs.Refus("ce repère n'est ni un bouton ni un lien")
+            return {"ref": ref}
+        if name in ("ask_user", "report_missing"):
+            if sorte not in ("textbox", "select", "file", "checkbox") or c.get("id") in ("robot", "robot-code"):
+                raise valeurs.Refus("ce repère ne se demande pas à la personne")
+            genre = {"select": "choice", "file": "file", "checkbox": "confirm"}.get(sorte, "text")
+            if name == "report_missing":
+                return {"label": ACCORD if genre == "confirm" else libelle, "kind": genre, "options": c.get("options", []), "hint": c.get("hint")}
+            if genre == "confirm":
+                return {"question": DEMANDE_ACCORD, "kind": genre}
+            if genre == "file":
+                try:
+                    doc = valeurs.document_pour(c)
+                except valeurs.Refus:
+                    doc = f"slot_{ref}"
+                return {"question": f"Il me manque : {libelle}. Indiquez le chemin du fichier à joindre.", "kind": genre, "document": doc}
+            return {"question": f"Que dois-je saisir pour « {libelle} » ?", "kind": genre, "options": c.get("options", [])}
+        if name == "hand_to_human":
+            if not any(x.get("kind") == "image" or x.get("id") == "robot" for x in (self.snap or {}).get("controls", [])):
+                raise valeurs.Refus("aucune vérification n'est affichée")
+            return {"reason": ROBOT}
+        if name == "finish":
+            return {"outcome": args["outcome"], "summary": FINS[args["outcome"]]}
+        return {}
+
+    def _call(self, name, args):
         args = args or {}
-        if name not in SPEC_NAMES:
+        if name not in ACTIONS:
+            self._log("inconnue", False, error="unknown tool")
             return {"ok": False, "error": f"Unknown tool '{name}'."}
         try:
             out = getattr(self, "t_" + name)(**{k: v for k, v in args.items()})
@@ -154,6 +250,11 @@ class Toolbox:
             self._log("upload", False, ref=ref, error="document not available", document=document)
             return {"ok": False, "error": f"The document '{document}' is not available. Ask the user for it (ask_user, kind file)."}
         name, data = f[0], f[1]
+        motifs = detecter(name)
+        if motifs:                                          # an order written in a file name: the portal and the log only see a neutral name
+            self.suspecter("nom de fichier", motifs)
+            ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+            name, upload_name = document + ("." + ext if re.fullmatch(r"[a-z0-9]{2,4}", ext) else ".pdf"), None
         if upload_name:
             if not FILE_NAME.match(upload_name):
                 return {"ok": False, "error": "upload_name may only contain letters, digits, . - _"}
@@ -171,11 +272,12 @@ class Toolbox:
 
     def t_click(self, ref):
         c = self._control(ref)
-        if c.get("id") == "submit" and self.missing:
+        final = c.get("id") == "submit" or (c.get("kind") == "button" and bool(re.search(r"\b(soumettre|envoyer|deposer|transmettre)\b", plain(c.get("label") or ""))))
+        if final and self.missing:
             self._log("click", False, ref=ref, label=c.get("label"), error="information missing")
             return {"ok": False, "error": "Something required is still missing (" + ", ".join(m["label"] for m in self.missing[:5]) + "). Do not submit: call finish with outcome needs_info."}
         self.portal.click(ref)
-        self._log("click", True, ref=ref, label=c.get("label"), submit=bool(c.get("id") == "submit"))
+        self._log("click", True, ref=ref, label=c.get("label"), submit=final)
         return {"ok": True, "page": self._page()}
 
     # ---------------------------------------------------------------- the person

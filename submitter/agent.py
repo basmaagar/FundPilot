@@ -29,8 +29,12 @@ def verify_receipt(facts, receipt):
     return probs
 
 
-def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=80, max_errors=8, on_event=None):
-    tb = Toolbox(portal, facts, ask=ask, human=human)
+REFUS_MODELE = 3          # after this many proposals refused in a row, the model is set aside and the rules go on
+
+
+def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=80, max_errors=8, on_event=None, program=None):
+    tb = Toolbox(portal, facts, ask=ask, human=human, program=program)
+    portal.connus |= {str(facts.get(k)).lower() for k in ("portail.identifiant", "contact.email") if facts.get(k)}
     if hasattr(policy, "bind"):
         policy.bind(tb)
     status, obs, errors = "stopped", None, 0
@@ -55,18 +59,24 @@ def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=80, max_
     problems = verify_receipt(facts, receipt) if receipt else []
     return {"status": status, "reference": (receipt or {}).get("reference"), "steps": len(tb.events), "asked": tb.asked,
             "errors": sum(1 for e in tb.events if not e["ok"]), "problems": problems, "verified": bool(receipt) and not problems,
-            "blocked_requests": list(portal.blocked), "missing": list(tb.missing), "events": tb.events, "summary": (tb.finished or {}).get("summary")}
+            "blocked_requests": list(portal.blocked), "missing": list(tb.missing), "events": tb.events, "trace": tb.trace, "injections": tb.injections, "summary": (tb.finished or {}).get("summary")}
 
 
 def _loop(policy, portal, tb, facts, on_event, max_steps, max_errors):
-    status, errors = "stopped", 0
+    status, errors, refus = "stopped", 0, 0
+    basculer = getattr(policy, "basculer", lambda raison: False)
     obs = tb.call("read_page", {})
     for step in range(1, max_steps + 1):
+        if tb.injections:                                # the page, a file name or the model carries an order: the rules alone go on
+            basculer("injection suspectée")
         action = policy.next(obs)
         if not action:
             break
         name, args = action["tool"], action.get("args", {})
-        obs = tb.call(name, args)
+        obs = tb.call(name, args, getattr(policy, "acteur", "code"))
+        refus = refus + 1 if obs.get("refus") else 0
+        if refus >= REFUS_MODELE and basculer("propositions refusées"):
+            refus = errors = 0
         if on_event and tb.events:
             on_event(tb.events[-1])
         errors = errors + 1 if not obs.get("ok") else 0

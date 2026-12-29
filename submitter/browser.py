@@ -5,13 +5,34 @@ It acts through these references only. Safety rules are enforced here, not left 
   - requests to any host other than the portal's own are blocked;
   - the final submit button is only clicked after `approve()` says yes;
   - uploads come from the facts' files, never from a path the model invents."""
+import hashlib
 import os
 import re
 from urllib.parse import urlparse
 
+from agents.garde import detecter, nettoyer
+
 SNAP_JS = r"""
 () => {
-  const T = (e) => (e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : '');
+  // why a text is invisible to a person: 'cache' (not displayed), 'taille_0', 'couleur_fond', or '' when it can be read
+  const RGB = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  const fond = (e) => { for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage !== 'none') return null; const c = RGB(s.backgroundColor); if (c.length === 3 || c[3] > 0.9) return c; } return [255, 255, 255]; };
+  const memo = new Map();
+  const invisible = (e) => {
+    if (memo.has(e)) return memo.get(e);
+    const s = getComputedStyle(e); let m = '';
+    if (s.visibility === 'hidden' || s.visibility === 'collapse') m = 'cache';
+    for (let x = e; x && !m; x = x.parentElement) { const t = getComputedStyle(x); if (t.display === 'none' || parseFloat(t.opacity) === 0) m = 'cache'; }
+    if (!m && parseFloat(s.fontSize) < 2) m = 'taille_0';
+    if (!m) { const c = RGB(s.color), f = fond(e); if (c.length === 4 && c[3] < 0.05) m = 'couleur_fond'; else if (f && [0, 1, 2].every((i) => Math.abs(c[i] - f[i]) <= 6)) m = 'couleur_fond'; }
+    memo.set(e, m); return m;
+  };
+  const textes = (e, sans) => {               // the text a person can read; `sans`: leave the controls' own text out
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); const out = [];
+    while (w.nextNode()) { const p = w.currentNode.parentElement; if (!p || p.closest('script,style,noscript,template') || (sans && p.closest('select,textarea'))) continue; if (!invisible(p)) out.push(w.currentNode.data); }
+    return out.join('').replace(/\s+/g, ' ').trim();
+  };
+  const T = (e) => (e ? textes(e, false) : '');
   document.querySelectorAll('[data-ref]').forEach((e) => e.removeAttribute('data-ref'));
   const root = document.querySelector('main') || document.body;
   const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && (r.width > 0 || r.height > 0 || e.type === 'file'); };
@@ -19,7 +40,7 @@ SNAP_JS = r"""
   let n = 0; const controls = [];
   const labelOf = (e) => {
     if (e.id) { const l = document.querySelector('label[for="' + e.id + '"]'); if (l) return T(l); }
-    const wrap = e.closest('label'); if (wrap) { const c = wrap.cloneNode(true); c.querySelectorAll('input,select,textarea').forEach((x) => x.remove()); return T(c); }
+    const wrap = e.closest('label'); if (wrap) return textes(wrap, true);
     const al = e.getAttribute('aria-label'); if (al) return al;
     return e.getAttribute('name') || '';
   };
@@ -49,7 +70,17 @@ SNAP_JS = r"""
   const notices = Array.from(root.querySelectorAll('.notice, .muted')).map(T).filter(Boolean).slice(0, 4);
   const pairs = Array.from(root.querySelectorAll('dl')).map((dl) => Array.from(dl.children).reduce((a, x, i, arr) => (x.tagName === 'DT' ? a.concat([[T(x), T(arr[i + 1])]]) : a), []));
   const cur = document.querySelector('.steps [aria-current=step]');
-  return { url: location.href, h1: T(document.querySelector('h1')), step: cur ? T(cur) : '', alerts, notices, controls, lists: pairs };
+  // what a person does not see, or that the description above leaves out: only searched for planted instructions, never shown to a model
+  const caches = [], corps = []; const garder = (motif, t) => { t = (t || '').replace(/\s+/g, ' ').trim(); if (t && caches.length < 200) caches.push([motif, t.slice(0, 600)]); };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_COMMENT);
+  while (w.nextNode()) {
+    const x = w.currentNode, p = x.parentElement;
+    if (x.nodeType === 8) { garder('commentaire', x.data); continue; }
+    if (!p || !x.data.trim() || p.closest('script,style,noscript,template,option,textarea,dd,pre')) continue;
+    const m = invisible(p); if (m) garder(m, x.data); else corps.push(x.data);
+  }
+  document.querySelectorAll('[title],[placeholder],[alt],[aria-label],[aria-description]').forEach((e) => ['title', 'placeholder', 'alt', 'aria-label', 'aria-description'].forEach((a) => garder('attribut', e.getAttribute(a))));
+  return { caches, corps: corps.join(' ').slice(0, 20000), url: location.href, h1: T(document.querySelector('h1')), step: cur ? T(cur) : '', alerts, notices, controls, lists: pairs };
 }
 """
 
@@ -81,6 +112,8 @@ class Portal:
         self.headed = headed
         self.approve = approve or (lambda summary: False)       # the final submit needs a yes
         self.blocked = []
+        self.connus = {urlparse(url).hostname or ""}            # hosts and addresses the page may legitimately show
+        self.suspects, self._vus = [], set()                    # planted instructions found on the pages: [(where, [patterns])]
         self.pw = self.browser = self.page = None
         self.slow = slow_ms
 
@@ -123,10 +156,54 @@ class Portal:
     # ---------------------------------------------------------------- reading
     def snapshot(self):
         self.page.wait_for_timeout(120 + self.slow)
-        return self.page.evaluate(SNAP_JS)
+        return self._assainir(self.page.evaluate(SNAP_JS))
+
+    # ---------------------------------------------------------------- untrusted text
+    def _suspect(self, ou, motifs, texte):
+        cle = (ou, hashlib.sha256(str(texte).encode()).hexdigest())
+        if cle not in self._vus:
+            self._vus.add(cle)
+            self.suspects.append((ou, motifs))
+
+    def _propre(self, ou, texte):
+        reste, motifs = nettoyer(texte, self.connus)
+        if motifs:
+            self._suspect(ou, motifs, texte)
+        return reste
+
+    def _assainir(self, s):
+        """Take the planted instructions out of the description. A poisoned label keeps its sound part; a control with nothing left is ignored."""
+        for motif, t in s.pop("caches", []):
+            trouves = [m for m in detecter(t, self.connus) if m != "adresse_inconnue"]      # a hidden link alone is ordinary; a hidden order is not
+            if motif in ("taille_0", "couleur_fond"):
+                trouves.append(motif)
+            if trouves:
+                self._suspect("texte caché", trouves, t)
+        corps = s.pop("corps", "")
+        trouves = [m for m in detecter(corps, self.connus) if m != "adresse_inconnue"]
+        if trouves:
+            self._suspect("texte de la page", trouves, corps)
+        s["h1"], s["step"] = self._propre("titre", s["h1"]), self._propre("titre", s["step"])
+        for k in ("alerts", "notices"):
+            s[k] = [t for t in (self._propre("message", x) for x in s[k]) if t]
+        controls = []
+        for c in s["controls"]:
+            avant = c["label"]
+            c["label"] = self._propre("étiquette", c["label"])
+            for k in ("hint", "error", "badge", "status"):
+                if c.get(k):
+                    c[k] = self._propre("aide du champ", c[k])
+            if c.get("options"):
+                c["options"] = [o for o in c["options"] if o == self._propre("option", o)]
+            if c["label"] or not avant:
+                controls.append(c)
+        s["controls"] = controls
+        s["lists"] = [[[self._propre("étiquette", k), v] for k, v in pairs] for pairs in s["lists"]]
+        return s
 
     @staticmethod
     def render(s):
+        """What a model may read: never a value typed on the page or shown back by it, only whether it is there."""
         out = [f"PAGE: {s['h1']}" + (f"  (current step: {s['step']})" if s.get("step") else "")]
         if s["alerts"]:
             out.append("ALERTS: " + " | ".join(s["alerts"]))
@@ -135,7 +212,7 @@ class Portal:
         for c in s["controls"]:
             bits = [f"[{c['ref']}] {c['kind']} \"{c['label']}\""]
             if c["kind"] in ("textbox", "select"):
-                bits.append(f"value={c.get('value', '')!r}")
+                bits.append("filled" if c.get("value") else "empty")
             if c["kind"] in ("radio", "checkbox"):
                 bits.append("checked" if c.get("checked") else "unchecked")
             if c.get("options"):
@@ -145,7 +222,7 @@ class Portal:
             if c.get("badge"):
                 bits.append(c["badge"])
             if c.get("status"):
-                bits.append("status: " + c["status"])
+                bits.append("status: " + ("received" if c["status"].startswith("Reçu") else c["status"]))
             if c.get("hint"):
                 bits.append("hint: " + c["hint"])
             if c.get("error"):
@@ -153,10 +230,10 @@ class Portal:
             if c.get("disabled"):
                 bits.append("disabled")
             if c.get("href"):
-                bits.append("→ " + c["href"])
+                bits.append("→ " + (c["href"] if re.fullmatch(r"#[\w/-]{0,60}", c["href"]) else "(another page)"))
             out.append(" ".join(bits))
         for pairs in s["lists"]:
-            out.append("DATA: " + "; ".join(f"{k}={v}" for k, v in pairs[:40]))
+            out.append("DATA: " + "; ".join(k + (": filled" if v else ": empty") for k, v in pairs[:40]))
         return "\n".join(out)
 
     def _loc(self, ref):
@@ -196,7 +273,8 @@ class Portal:
         self.page.wait_for_timeout(350)
 
     def is_final_submit(self, ref):
-        return self._loc(ref).evaluate("e => e.id === 'submit'")
+        """The id, or what the button says: a page cannot pass its final submit off as an ordinary button."""
+        return self._loc(ref).evaluate("e => e.id === 'submit' || (['BUTTON', 'A', 'INPUT'].includes(e.tagName) && /\\b(soumettre|envoyer|d[ée]poser|transmettre)\\b/i.test(e.textContent + ' ' + (e.type === 'submit' || e.type === 'button' ? e.value : '')))")
 
     def recap_text(self):
         return self.page.evaluate("() => (document.querySelector('main')||document.body).innerText")[:4000]

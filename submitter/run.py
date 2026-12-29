@@ -14,7 +14,7 @@ from .agent import run_agent
 from .browser import Portal
 from . import needs as N
 from .facts import build_facts
-from .policy import GeminiPolicy, rule_policy
+from .policy import FailoverPolicy, GeminiPolicy, rule_policy
 
 PROGRAM_TEXT = {
     "intelaka": "Intelaka: a bank loan for a young entrepreneur's start-up, with a public guarantee (the portal calls it 'prêt bancaire pour jeunes entrepreneurs').",
@@ -72,10 +72,12 @@ def run_submission(url, identity, profile, record, files, *, policy="rules", pro
         pol = GeminiPolicy(facts, PROGRAM_TEXT.get(program, program), key=key, interactive=interactive)
         if not pol.key:
             raise RuntimeError("No Gemini API key: put GEMINI_API_KEY in .env, or use --policy rules")
+        pol = FailoverPolicy(pol, rule_policy(facts, program, interactive))
     else:
         pol = rule_policy(facts, program, interactive)
     with Portal(url, headed=headed, approve=approve) as portal:
-        res = run_agent(pol, portal, facts, ask=ask, human=human, max_steps=max_steps, on_event=on_event)
+        res = run_agent(pol, portal, facts, ask=ask, human=human, max_steps=max_steps, on_event=on_event, program=program)
+    res["repli"] = getattr(pol, "switched", False)            # the rules finished the run instead of the model
     res["model_calls"] = getattr(pol, "calls", 0)
     return res
 
@@ -137,6 +139,7 @@ def main():
     res = run_submission(a.url, S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE, sample_record(a.program), files, policy=a.policy, program=a.program,
                          headed=a.headed, approve=approve, ask=ask, max_steps=a.max_steps, on_event=show)
     res.pop("events")
+    res.pop("trace")
     print("\n" + json.dumps(res, indent=2, ensure_ascii=False))
 
 
