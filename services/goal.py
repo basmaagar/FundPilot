@@ -91,7 +91,7 @@ def texts(lang):
 # ---------------------------------------------------------------- état de l'assistant
 def fresh():
     return {"stage": "goal", "goal": None, "legal": None, "cost": None, "own": None, "age_co": None, "turn": None, "band": None, "jobs": None,
-            "crit": "amount", "besoin": None, "autres": False, "answers": {}, "skipped": [], "asked": 0, "hist": [], "pick": 0}
+            "crit": "amount", "besoin": None, "duree": None, "autres": False, "answers": {}, "skipped": [], "asked": 0, "hist": [], "pick": 0}
 
 
 def forward(w, stage, **upd):
@@ -189,7 +189,8 @@ def _num(v, lo=0, hi=1e12):
 def _result(ss):
     w, lang = _w(ss), ss.get("lang", "fr")
     res = G.rank_routes(goal_dict(w), base_profile(w), w["crit"], KB, lang=lang)
-    routes, others = fin.split(res["eligible"] + res["to_confirm"], w.get("besoin"))      # d'abord les pistes du besoin choisi, « admissible » avant « à vérifier »
+    by_length = lambda rs: sorted(rs, key=lambda r: fin.duration_rank(r["duration"], w.get("duree")))      # tri stable : à égalité, l'ordre choisi reste
+    routes, others = fin.split(by_length(res["eligible"]) + by_length(res["to_confirm"]), w.get("besoin"))      # d'abord les pistes du besoin choisi, « admissible » avant « à vérifier »
     res["matched"] = not w.get("besoin") or any(fin.answers(r, w["besoin"]) for r in routes)
     res["others"] = len(others)
     if w.get("autres"):
@@ -205,6 +206,11 @@ def _prefer(w, data, T):
         if v is not None and v not in {b["value"] for b in fin.besoins(KB["programs"])}:
             raise ServiceError(T.L("Choix non valide.", "Invalid choice."))
         w.update(besoin=v, autres=False, pick=0)
+    if "duree" in data:
+        v = data["duree"] or None
+        if v is not None and v not in fin.DUREES:
+            raise ServiceError(T.L("Choix non valide.", "Invalid choice."))
+        w.update(duree=v, pick=0)
     if "autres" in data:
         w["autres"] = data["autres"] is True
 
@@ -307,7 +313,9 @@ def _result_view(ss, w, T, lang, delivery):
            "types": fin.facets([x["types"] for x in routes + res["excluded"]], lang)}
     for r in routes:
         out["routes"].append({"name": r["name"], "amount": money(r["amount"] * MAD, lang) if r["amount"] else "-", "cost": T.COST_TIER[r["cost_tier"]],
-                              "docs": r["docs"], "days": r["days"], "eligible": r["verdict"] == "eligible", "types": fin.badges(r["types"], lang)})
+                              "docs": r["docs"], "days": r["days"], "eligible": r["verdict"] == "eligible", "types": fin.badges(r["types"], lang),
+                              "duree": fin.duration_text(r["duration"], lang), "credit": bool(set(r["types"]) & set(fin.CREDITS))})
+    out["duree"] = {"value": w.get("duree"), "options": fin.durees(lang)}
     out["besoin"] = {"value": w.get("besoin"), "options": fin.besoins(KB["programs"], lang), "matched": res["matched"], "others": res["others"], "open": bool(w.get("autres"))}
     if not routes:
         return out
@@ -344,6 +352,7 @@ def view(ss, delivery=None):
     elif w["stage"] == "priority":
         out["options"] = [{"value": k, "label": v, "help": T.CRIT_HELP[k]} for k, v in T.CRITS.items()]
         out["besoin"] = {"value": w.get("besoin"), "options": fin.besoins(KB["programs"], lang)}
+        out["duree"] = {"value": w.get("duree"), "options": fin.durees(lang)}
     elif w["stage"] == "result":
         out["result"] = _result_view(ss, w, T, lang, delivery)
     return out

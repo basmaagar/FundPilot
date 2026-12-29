@@ -105,9 +105,71 @@ class TestBesoin(unittest.TestCase):
 
     def test_a_session_saved_before_the_preferences_still_opens(self):
         ss = session()
-        for k in ("besoin", "autres", "band"):
+        for k in ("besoin", "duree", "autres", "band"):
             ss["w"].pop(k, None)
         self.assertTrue(result(copy.deepcopy(ss))["routes"])
+
+
+class TestDuree(unittest.TestCase):
+    def test_the_thresholds_leave_no_gap(self):
+        self.assertEqual([v[:2] for v in fin.DUREES.values()], [(0, 12), (13, 84), (85, float("inf"))])
+
+    def test_the_rank(self):
+        for duration, wanted, rank in (((None, 84), "moyen", 0), ((None, 84), "long", 2), ((None, 144), "long", 0), ((None, 12), "court", 0), ((None, 12), "moyen", 2),
+                                       ((24, 60), "court", 2), ((6, 36), "court", 0), ((6, 36), "moyen", 0), ((96, None), "long", 0), ((96, None), "moyen", 2),
+                                       ((None, 84), "court", 1), ((None, 144), "moyen", 1),      # sans minimum publié, on ne tranche pas
+                                       ((None, None), "court", 1), ((None, None), "long", 1), ((None, 84), None, 1)):
+            self.assertEqual(fin.duration_rank(duration, wanted), rank, (duration, wanted))
+
+    def test_the_text(self):
+        self.assertEqual([fin.duration_text(d) for d in ((None, 84), (12, 60), (None, 18), (None, None))], ["jusqu'à 84 mois (7 ans)", "de 12 mois à 60 mois (5 ans)", "jusqu'à 18 mois", None])
+
+    def order(self, wanted):
+        ss = session("expansion", duree=wanted)
+        return result(ss)
+
+    def test_it_sorts_and_never_removes(self):
+        plain = self.order("")
+        for wanted in fin.DUREES:
+            r = self.order(wanted)
+            self.assertEqual(sorted(shown(r)), sorted(shown(plain)), wanted)
+            self.assertEqual({x["name"]: x["eligible"] for x in r["routes"]}, {x["name"]: x["eligible"] for x in plain["routes"]})
+            self.assertEqual([x["eligible"] for x in r["routes"]], sorted((x["eligible"] for x in r["routes"]), reverse=True))      # « admissible » reste devant
+
+    def test_matching_then_unspecified_then_too_short(self):
+        ss = {"w": {**session("expansion")["w"], "duree": "long"}}
+        res, routes = goal._result(ss)
+        for group in (res["eligible"], res["to_confirm"]):
+            ranks = [fin.duration_rank(r["duration"], "long") for r in routes if r in group]
+            self.assertEqual(ranks, sorted(ranks))
+
+    def test_no_preference_keeps_the_chosen_order(self):
+        ss = session("expansion")
+        before = shown(result(ss))
+        goal.act(ss, "prefer", {"duree": "moyen"})
+        goal.act(ss, "prefer", {"duree": ""})
+        self.assertEqual(shown(result(ss)), before)
+
+    def test_a_credit_without_a_published_length_says_so(self):
+        P = {p["id"]: p for p in KB["programs"]}
+        from services import texts
+        card = lambda pid: texts.program_card(elig.evaluate(P[pid], {}), {})
+        self.assertEqual((card("intelaka")["credit"], card("intelaka")["duree"]), (True, None))
+        self.assertEqual(card("capaccess")["duree"], "jusqu'à 144 mois (12 ans)")
+        self.assertFalse(card("tech_start")["credit"])
+        self.assertEqual(fin.duration_of(P["intelaka"], P["start_tpe"]), (None, None))      # un des deux crédits n'a pas de durée publiée
+        self.assertEqual(fin.duration_of(P["capaccess"], P["charte_tpme"]), (None, 144))    # une prime n'a pas de durée
+
+    def test_every_length_has_an_official_source_and_a_date(self):
+        src = {s["id"]: s for s in KB["sources"]}
+        for p in KB["programs"]:
+            if p["duree_max_mois"] is not None or p["duree_min_mois"] is not None:
+                self.assertTrue(src[p["duree_source"]]["reliability"].startswith("official"), p["id"])
+                self.assertRegex(p["duree_checked_on"], r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_an_unknown_length_is_refused(self):
+        with self.assertRaises(ServiceError):
+            session(duree="eternelle")
 
 
 if __name__ == "__main__":

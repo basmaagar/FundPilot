@@ -64,6 +64,11 @@ def main():
         if not (SRC.get(p.get("type_source")) or {"reliability": ""})["reliability"].startswith("official") or not ISO.match(p.get("type_checked_on") or ""):
             errs.append(f"{pid}: the funding type needs an official type_source and its type_checked_on date")
         if p.get("type_principal") is None and not p.get("type_note"): errs.append(f"{pid}: a null type_principal needs a type_note")
+        lo, hi = p.get("duree_min_mois", "?"), p.get("duree_max_mois", "?")
+        if any(x is not None and (type(x) is not int or x < 1) for x in (lo, hi)): errs.append(f"{pid}: duree_min_mois and duree_max_mois must be whole months or null")
+        elif lo is not None and hi is not None and lo > hi: errs.append(f"{pid}: duree_min_mois is above duree_max_mois")
+        if (lo, hi) != (None, None) and (not (SRC.get(p.get("duree_source")) or {"reliability": ""})["reliability"].startswith("official") or not ISO.match(p.get("duree_checked_on") or "")):
+            errs.append(f"{pid}: a duration needs an official duree_source and its duree_checked_on date")
         c = p["contact"]
         if c.get("email"):
             src = next((x for x in kb["sources"] if x["id"] == c.get("email_source")), None)

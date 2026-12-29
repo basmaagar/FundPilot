@@ -70,6 +70,8 @@ def program_card(res, prog, sources, profile):
     vlabel, vicon = VER[prog["verification"]["status"]]
     with st.expander(f"{icon} {prog.get('name_fr') or res['name']} - {label}  ·  {vicon} {vlabel}", expanded=res["verdict"] == "eligible"):
         st.markdown("**Type :** " + (", ".join(b["label"] for b in fin.badges(fin.types_of(prog))) or "non précisé. " + prog.get("type_note", "")))
+        if set(fin.types_of(prog)) & set(fin.CREDITS):
+            st.markdown("**Durée du crédit :** " + (fin.duration_text(fin.duration_of(prog)) or "non précisée"))
         st.write(P(prog["summary"]))
         (st.caption if prog["verification"]["status"] == "verified_official" else st.warning)(P(prog["verification"]["notes"]))
         for t in prog["terms"][:4]:

@@ -28,6 +28,50 @@ def split(cards, besoin):
     match = [c for c in cards if besoin and answers(c, besoin)]
     return (match, [c for c in cards if not answers(c, besoin)]) if match else (list(cards), [])
 
+# Durée visée. Ces seuils sont des repères de FundPilot, pas des catégories officielles : l'écran le dit. En mois, bornes comprises.
+DUREES = {"court": (0, 12, "Court (12 mois au plus)", "Short (up to 12 months)"),
+          "moyen": (13, 84, "Moyen (plus d'un an, jusqu'à 7 ans)", "Medium (over one year, up to 7 years)"),
+          "long": (85, float("inf"), "Long (plus de 7 ans)", "Long (over 7 years)")}
+CREDITS = ("pret", "garantie", "pret_honneur")          # les types pour lesquels une durée a un sens
+
+
+def durees(lang="fr"):
+    return [{"value": k, "label": v[2 if lang == "fr" else 3]} for k, v in DUREES.items()]
+
+
+def duration_of(*programs):
+    """(minimum, maximum) en mois d'une fiche ou d'une piste combinée ; None = non précisé. Dans une combinaison, seuls les crédits comptent, et un crédit
+    sans durée publiée rend l'ensemble non précisé."""
+    credit = [p for p in programs if set(types_of(p)) & set(CREDITS)] or list(programs)
+    pick = lambda k, f: None if any(p.get(k) is None for p in credit) else f(p[k] for p in credit)
+    return pick("duree_min_mois", min), pick("duree_max_mois", max)
+
+
+def duration_rank(duration, wanted):
+    """0 : la durée publiée atteint la durée visée ; 1 : non précisée, ou les bornes publiées ne permettent pas de trancher ; 2 : elle n'y va pas.
+    Un tri seulement : aucune piste n'est retirée."""
+    lo, hi = duration
+    if not wanted or (lo is None and hi is None):
+        return 1
+    a, b = DUREES[wanted][:2]
+    if (hi is not None and hi < a) or (lo is not None and lo > b):
+        return 2
+    return 0 if (hi is not None and hi <= b) or (lo is not None and lo >= a) or (lo is not None and hi is not None) else 1
+
+
+def duration_text(duration, lang="fr"):
+    """« jusqu'à 84 mois (7 ans) », ou None si rien n'est publié."""
+    lo, hi = duration
+    en = lang != "fr"
+    def m(n):
+        years = f" ({n // 12} {'years' if en else 'ans'})" if n >= 24 and n % 12 == 0 else ""
+        return f"{n} {'months' if en else 'mois'}{years}"
+    if lo is not None and hi is not None:
+        return f"{'from' if en else 'de'} {m(lo)} {'to' if en else 'à'} {m(hi)}"
+    if hi is not None:
+        return ("up to " if en else "jusqu'à ") + m(hi)
+    return None if lo is None else ("from " if en else "à partir de ") + m(lo)
+
 
 def label(code, lang="fr"):
     return TYPES[code][0 if lang == "fr" else 1]

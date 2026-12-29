@@ -340,6 +340,7 @@ export function ProgramCard({ card, open }: { card: Card; open?: boolean }) {
   return (
     <Expander open={open} title={<><Verdict value={card.verdict} /> {card.name} <small>· {card.verification.label}</small>{card.sources[0] && <small className="cite">Source : {card.sources[0].title}, {card.sources[0].date}</small>}</>} tone={card.verdict}>
       <p><KindBadges types={card.types} />{card.type_note && <span className="muted"> {card.type_note}</span>}</p>
+      {card.credit && <p>Durée du crédit : {card.duree ?? 'non précisée'}</p>}
       <p>{card.summary}</p>
       {card.verification.official ? <p className="muted">{card.verification.notes}</p> : <Alert level="warning">{card.verification.notes}</Alert>}
       <ul>{card.terms.map((t) => <li key={t}><Md text={t} /></li>)}</ul>

@@ -375,7 +375,7 @@ def single_route(pid, program, result, goal, profile, today, lang="fr"):
             "cost_tier": m["cost_tier"], "cost": pick(m["cost"], lang), "docs": pw["count"], "doc_items": pw["docs"],
             "days": m.get("days"), "time": time, "reasons": reasons, "verification": result["verification"], "benefits": result["benefits"],
             "unknown_fields": sorted({n for x in result["unknown"] for n in x.get("needs", [])}),
-            "kind": m["kind"], "deadline_days": days, "parts": [], "types": fin.types_of(program)}
+            "kind": m["kind"], "deadline_days": days, "parts": [], "types": fin.types_of(program), "duration": fin.duration_of(program), "programs": [program]}
 
 
 def merge_routes(r1, r2, combo, goal, lang="fr"):
@@ -402,7 +402,7 @@ def merge_routes(r1, r2, combo, goal, lang="fr"):
             "time": " / ".join(f"{x['name']}{colon}{x['time']}" for x in (r1, r2)), "reasons": reasons,
             "verification": max((r1["verification"], r2["verification"]), key=lambda v: TRUST.index(v) if v in TRUST else len(TRUST)),
             "benefits": r1["benefits"] + r2["benefits"], "unknown_fields": unknown, "kind": "combo", "deadline_days": None,
-            "parts": [r1, r2], "types": list(dict.fromkeys(r1["types"] + r2["types"]))}
+            "parts": [r1, r2], "programs": r1["programs"] + r2["programs"], "duration": fin.duration_of(*r1["programs"], *r2["programs"]), "types": list(dict.fromkeys(r1["types"] + r2["types"]))}
 
 
 def sort_key(route, criterion):

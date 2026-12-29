@@ -10,6 +10,8 @@ export interface Kind { value: string; label: string }
 
 export interface Card {
   types: Kind[]; type_note: string
+  /** Durée publiée, en mots ; null = non précisée. `credit` : une durée a un sens pour ce type. */
+  duree: string | null; credit: boolean
   id: string; name: string; verdict: Verdict; verdict_label: string; verification: { label: string; official: boolean; notes: string }
   summary: string; terms: string[]; benefits: string[]; unmet: Rule[]; unknown: Rule[]; met: Rule[]; soft: string[]
   documents_published: boolean; documents: { label: string; tag: string }[]; how_to_apply: string; website: string; phone: string; deadline: string
@@ -29,15 +31,16 @@ export interface GoalResult {
   sort: Option[]; crit: string; pick: number; excluded: { name: string; reason: string; types: Kind[] }[]; checked_on: string
   /** Les types présents sur l’écran, avec leur nombre : jamais de type absent. */
   types: (Kind & { count: number })[]
-  routes: { name: string; amount: string; cost: string; docs: number; days: number | null; eligible: boolean; types: Kind[] }[]
-  besoin: Besoin & { matched: boolean; others: number; open: boolean }
+  routes: { name: string; amount: string; cost: string; docs: number; days: number | null; eligible: boolean; types: Kind[]; duree: string | null; credit: boolean }[]
+  duree: Preference
+  besoin: Preference & { matched: boolean; others: number; open: boolean }
   lead: { name: string; eligible: boolean; amount: string | null; share: number; need: string; how: string; reasons: string[] } | null
   detail: { name: string; reasons: string[]; cost: string; time: string; documents: { label: string; tag: string }[]; mail: Mail } | null
 }
 /** Ce que la personne cherche : change l’ordre et ce qui est montré d’abord, jamais un verdict. */
-export interface Besoin { value: string | null; options: Option[] }
+export interface Preference { value: string | null; options: Option[] }
 export interface GoalView {
-  besoin?: Besoin
+  besoin?: Preference; duree?: Preference
   lang: 'fr' | 'en'; stage: 'goal' | 'status' | 'numbers' | 'priority' | 'ask' | 'result'; step: number; can_back: boolean; goal_label: string | null; to_finance: string | null
   options?: Option[]; current?: string | null; question?: Question | null; result?: GoalResult
   numbers?: { company: boolean; hiring: boolean; cost: number | null; own: number | null; age_co: number | null; turn: number | null; jobs: number | null; band: string | null; bands: Option[] }

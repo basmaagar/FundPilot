@@ -829,7 +829,11 @@
    "type_principal": "garantie",
    "type_secondaire": null,
    "type_source": "tamwilcom_intelak",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "damane_express",
@@ -1193,7 +1197,11 @@
    "type_principal": "garantie",
    "type_secondaire": null,
    "type_source": "tamwilcom_damane_express",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "ilayki_invest",
@@ -1523,7 +1531,11 @@
    "type_principal": "pret",
    "type_secondaire": null,
    "type_source": "cri_kit_2026_08",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": 84,
+   "duree_source": "cri_kit_2026_08",
+   "duree_checked_on": "2026-12-29"
   },
   {
    "id": "indh_entrepreneurship",
@@ -1769,7 +1781,11 @@
    "type_principal": "subvention",
    "type_secondaire": "appui_non_financier",
    "type_source": "cri_kit_2026_08",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "tech_start",
@@ -2092,7 +2108,11 @@
    "type_principal": "subvention",
    "type_secondaire": null,
    "type_source": "tamwilcom_tech_start",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "charte_tpme",
@@ -2604,7 +2624,11 @@
    "type_principal": "subvention",
    "type_secondaire": null,
    "type_source": "decree_2_25_342",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "tech_boost",
@@ -2857,7 +2881,11 @@
    "type_principal": "pret_honneur",
    "type_secondaire": null,
    "type_source": "tamwilcom_tech_boost",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": 60,
+   "duree_source": "tamwilcom_tech_boost",
+   "duree_checked_on": "2026-12-29"
   },
   {
    "id": "mdm_invest",
@@ -3202,7 +3230,11 @@
    "type_principal": "subvention",
    "type_secondaire": null,
    "type_source": "tamwilcom_mdm_invest",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "pact_maroc_pme",
@@ -3445,7 +3477,11 @@
    "type_principal": "subvention",
    "type_secondaire": "appui_non_financier",
    "type_source": "cri_kit_2026_08",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "tahfiz_anapec",
@@ -3708,7 +3744,11 @@
    "type_secondaire": null,
    "type_source": "anapec_eregulations",
    "type_checked_on": "2026-12-29",
-   "type_note": "Exonération d'impôt sur le revenu et prise en charge de cotisations : la source ne décrit aucun des types de la liste."
+   "type_note": "Exonération d'impôt sur le revenu et prise en charge de cotisations : la source ne décrit aucun des types de la liste.",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "funding_min_mdh": 3,
@@ -4055,7 +4095,11 @@
    "type_principal": "pret",
    "type_secondaire": null,
    "type_source": "tamwilcom_capaccess",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": 144,
+   "duree_source": "tamwilcom_capaccess",
+   "duree_checked_on": "2026-12-29"
   },
   {
    "funding_min_mdh": null,
@@ -4407,7 +4451,11 @@
    "type_principal": "pret_honneur",
    "type_secondaire": null,
    "type_source": "tamwilcom_start_tpe",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": 60,
+   "duree_source": "tamwilcom_start_tpe",
+   "duree_checked_on": "2026-12-29"
   },
   {
    "funding_min_mdh": null,
@@ -4673,7 +4721,11 @@
    "type_principal": "pret",
    "type_secondaire": null,
    "type_source": "cri_kit_2026_08",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "istitmar_tpe",
@@ -4975,7 +5027,11 @@
    "type_principal": "subvention",
    "type_secondaire": null,
    "type_source": "marocpme_istitmar_tpe",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   },
   {
    "id": "istitmar_pme",
@@ -5279,7 +5335,11 @@
    "type_principal": "subvention",
    "type_secondaire": null,
    "type_source": "marocpme_istitmar_pme",
-   "type_checked_on": "2026-12-29"
+   "type_checked_on": "2026-12-29",
+   "duree_min_mois": null,
+   "duree_max_mois": null,
+   "duree_source": null,
+   "duree_checked_on": null
   }
  ]
 }

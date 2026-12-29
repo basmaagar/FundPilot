@@ -128,7 +128,7 @@ def business_plan(ctx):
     money_table(d, [(i["label"], i["amount_mad"]) for i in items] + ([("Besoin en fonds de roulement", fc["working_capital"])] if fc["working_capital"] else []) + [("Total des besoins", fc["uses_total"])])
     d.h("8. Plan de financement")
     money_table(d, [("Apport personnel", fc["own"]), ("Crédit bancaire", fc["loan"])] + ([("Autres financements", fc["other"])] if fc["other"] else []) + [("Total des ressources", fc["sources_total"])])
-    d.p(f"Le crédit de {mad(fc['loan'])} est remboursable sur {fc['months']} mois au taux annuel de {fmt(fc['rate_pct'], 2)} %, soit une mensualité d'environ {mad(fc['monthly_payment'])}." if fc["loan"] else prose.todo("crédit demandé"))
+    d.p(f"Le crédit de {mad(fc['loan'])} est remboursable sur {fc['months']} mois au taux annuel de {fmt(fc['rate_pct'], 2)} %, soit une mensualité d'environ {mad(fc['monthly_payment'])} (simulation)." if fc["loan"] else prose.todo("crédit demandé"))
     d.h("9. Prévisions financières")
     d.table([["Année"] + [str(r["year"]) for r in fc["rows"]],
              ["Chiffre d'affaires"] + [fmt(r["revenue"]) for r in fc["rows"]], ["Marge brute"] + [fmt(r["gross_margin"]) for r in fc["rows"]],
@@ -177,7 +177,7 @@ def financial_forecasts(ctx):
     d.p("Hypothèse : ventes et charges réparties régulièrement sur 12 mois (pas de saisonnalité ni de délais de paiement). À ajuster selon l'activité.", italic=True, size=18)
     d.h("5. Indicateurs")
     be, pb = fc["breakeven_revenue_year1"], fc["payback_year"]
-    d.kv_table([("Mensualité du crédit", mad(fc["monthly_payment"])),
+    d.kv_table([("Mensualité du crédit (simulation)", mad(fc["monthly_payment"])),
                 ("Couverture de la dette (année 1)", (fmt(fc["rows"][0]["dscr"], 2) if fc["rows"][0]["dscr"] is not None else "-")),
                 ("Seuil de rentabilité (année 1)", mad(be) if be else "-"),
                 ("Marge nette année 1", (fmt(fc["rows"][0]["net_margin_pct"], 1) + " %") if fc["rows"][0]["net_margin_pct"] is not None else "-"),
@@ -209,7 +209,7 @@ def financing_plan(ctx):
     d.h("4. Conditions du crédit sollicité")
     interest = fc["monthly_payment"] * fc["months"] - fc["loan"] if fc["loan"] else 0
     d.kv_table([("Montant", mad(fc["loan"])), ("Durée", f"{fc['months']} mois"), ("Taux annuel", f"{fmt(fc['rate_pct'], 2)} %" + (" (par défaut, à confirmer)" if "interest_rate_pct" in fc["assumed_defaults"] else "")),
-                ("Mensualité estimée", mad(fc["monthly_payment"])), ("Coût total des intérêts", mad(interest))])
+                ("Mensualité estimée (simulation)", mad(fc["monthly_payment"])), ("Coût total des intérêts", mad(interest))])
     d.h("Pièces justificatives à joindre")
     d.bullets([f"Facture pro forma : {i['label']} ({mad(i['amount_mad'])})" for i in items] + ["Contrat de bail ou promesse de bail du local (si un local est loué)", "Justificatif de l'apport personnel (relevé bancaire)"])
     pcs = ctx.get("pieces") or []

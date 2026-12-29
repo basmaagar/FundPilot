@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import programmes, { type Programme } from 'virtual:programmes'
 import { post, toNumber, useView } from '../api'
-import type { GoalResult, GoalView, Mail, Question } from '../types'
+import type { GoalResult, GoalView, Mail, Preference, Question } from '../types'
 import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, Select, Tabs, Text, Verdict, type Shown } from '../ui'
 
 type L = (fr: string, en: string) => string
@@ -53,7 +53,7 @@ export default function Goal() {
       {v.stage === 'numbers' && <Numbers {...part} />}
       {v.stage === 'priority' && <Choices {...part} title={L('Qu’est-ce qui compte le plus pour vous ?', 'What matters most to you?')} action="criterion"
         note={L('Cela ne change que l’ordre des pistes. Vous pourrez le modifier sur le dernier écran.', 'This only decides the order of the routes. You can change it on the last screen.')} />}
-      {v.stage === 'priority' && <Prefer {...part} besoin={v.besoin!} />}
+      {v.stage === 'priority' && <Prefer {...part} besoin={v.besoin!} duree={v.duree!} />}
       {v.stage === 'ask' && v.question && <Ask key={v.question.field + v.question.number} {...part} q={v.question} />}
       {result && v.result && <Result {...part} r={v.result} next={next} />}
       <div className="row end">
@@ -97,11 +97,13 @@ function Choices({ v, send, busy, title, action, note, two }: Part & { title: st
 }
 
 /** Préférence facultative, au même endroit que le tri : envoyée dès le choix, sans changer d’écran. */
-function Prefer({ L, send, busy, besoin }: Pick<Part, 'L' | 'send' | 'busy'> & { besoin: GoalView['besoin'] & object }) {
+function Prefer({ L, send, busy, besoin, duree }: Pick<Part, 'L' | 'send' | 'busy'> & { besoin: Preference; duree: Preference }) {
   return (
     <fieldset className="prefer" disabled={busy}>
       <legend>{L('Vos préférences (facultatif)', 'Your preferences (optional)')}</legend>
       <Select label={L('Besoin', 'Need')} empty={L('Peu importe', 'No preference')} value={besoin.value ?? ''} options={besoin.options} onChange={(x) => send('prefer', { besoin: x })} />
+      <Select label={L('Quelle durée visez-vous ?', 'What length are you aiming for?')} empty={L('Peu importe', 'No preference')} value={duree.value ?? ''} options={duree.options} onChange={(x) => send('prefer', { duree: x })}
+        help={L('Ces durées sont des repères de FundPilot, pas des catégories officielles. Une piste sans durée publiée reste affichée, après celles qui correspondent.', 'These lengths are FundPilot’s own markers, not official categories. A route with no published length stays on screen, after those that match.')} />
       <p className="muted">{L('Une préférence change l’ordre des pistes, jamais votre admissibilité.', 'A preference changes the order of the routes, never your eligibility.')}</p>
     </fieldset>
   )
@@ -198,7 +200,7 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
         <legend>{L('Trier par', 'Sorted by')}</legend>
         {r.sort.map((s) => <label key={s.value} className="check"><input type="radio" name="tri" checked={r.crit === s.value} onChange={() => send('sort', { value: s.value })} />{s.label}</label>)}
       </fieldset>
-      <Prefer L={L} send={send} busy={busy} besoin={r.besoin} />
+      <Prefer L={L} send={send} busy={busy} besoin={r.besoin} duree={r.duree} />
       {!r.besoin.matched && <Alert>{L('Aucune piste de ce type ne correspond à votre projet : toutes les pistes sont affichées.', 'No route of this type fits your project: all the routes are shown.')}</Alert>}
       {!r.lead && <Alert level="error">{L('Aucun programme de la base ne correspond à cet objectif et à vos réponses. Les raisons sont sur les cartes ci-dessous.', 'No programme in the knowledge base fits this goal and your answers. The reasons are on the cards below.')}</Alert>}
       {r.lead && (
@@ -224,6 +226,7 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
                 <div><dt>{L('Peut apporter', 'Can bring')}</dt><dd>{x.amount}</dd></div>
                 <div><dt>{L('Coût', 'Cost')}</dt><dd>{x.cost}</dd></div>
                 <div><dt>Documents</dt><dd>{x.docs}</dd></div>
+                {x.credit && <div><dt>{L('Durée du crédit', 'Credit length')}</dt><dd>{x.duree ?? L('non précisée', 'not stated')}</dd></div>}
                 {x.days !== null && <div><dt>{L('Délai', 'Speed')}</dt><dd>{L(`~${x.days} jours`, `~${x.days} days`)}</dd></div>}
               </dl>
               <Cite name={x.name} L={L} />
