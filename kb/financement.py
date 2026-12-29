@@ -7,6 +7,27 @@ TYPES = {"pret": ("Prêt", "Loan"), "garantie": ("Garantie de crédit", "Credit 
          "pret_honneur": ("Prêt d'honneur", "Honour loan"), "fonds_propres": ("Fonds propres", "Equity"), "concours": ("Concours", "Competition"),
          "appui_non_financier": ("Appui non financier", "Non-financial support")}
 
+# « Besoin » : ce que la personne cherche -> les types qui y répondent. Une préférence d'affichage, jamais une condition d'éligibilité.
+BESOINS = {"financement_bancaire": ("Financement bancaire", "Bank financing", ("pret", "garantie")),
+           "subvention": ("Subvention", "Grant", ("subvention",)),
+           "accompagnement": ("Accompagnement", "Support", ("appui_non_financier",)),
+           "pret_honneur": ("Prêt d'honneur", "Honour loan", ("pret_honneur",))}
+
+
+def besoins(programs, lang="fr"):
+    """Les réponses possibles. « Prêt d'honneur » n'est proposé que si la base contient au moins une fiche de ce type."""
+    return [{"value": k, "label": fr if lang == "fr" else en} for k, (fr, en, _) in BESOINS.items() if k != "pret_honneur" or any("pret_honneur" in types_of(p) for p in programs)]
+
+
+def answers(card, besoin):
+    return bool(set(BESOINS[besoin][2]) & set(card["types"]))
+
+
+def split(cards, besoin):
+    """-> (les cartes du besoin choisi, les autres), chacune dans l'ordre reçu. Sans besoin, ou si aucune carte n'y répond, tout est dans la première liste."""
+    match = [c for c in cards if besoin and answers(c, besoin)]
+    return (match, [c for c in cards if not answers(c, besoin)]) if match else (list(cards), [])
+
 
 def label(code, lang="fr"):
     return TYPES[code][0 if lang == "fr" else 1]

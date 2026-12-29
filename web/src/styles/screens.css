@@ -63,6 +63,9 @@ summary .cite { display: block; margin-top: .3rem; font-weight: 400; }
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
 .filters button { padding: .5rem 1.1rem; gap: .4rem; }
 .filters [aria-pressed=true] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.prefer { border: 1px solid var(--ligne); padding: 1rem 1.2rem; margin: 0 0 1.4rem; min-width: 0; }
+.prefer legend { font-weight: 600; padding: 0 .4rem; }
+.prefer p { margin: .4rem 0 0; }
 .routes { list-style: none; margin: 0 0 1.4rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .routes li { display: flex; flex-direction: column; border: 1px solid; padding: 1.3rem; min-width: 0; }
 .routes li.on { outline: 2px solid var(--encre); outline-offset: -2px; }

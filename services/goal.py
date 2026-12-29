@@ -91,7 +91,7 @@ def texts(lang):
 # ---------------------------------------------------------------- état de l'assistant
 def fresh():
     return {"stage": "goal", "goal": None, "legal": None, "cost": None, "own": None, "age_co": None, "turn": None, "band": None, "jobs": None,
-            "crit": "amount", "answers": {}, "skipped": [], "asked": 0, "hist": [], "pick": 0}
+            "crit": "amount", "besoin": None, "autres": False, "answers": {}, "skipped": [], "asked": 0, "hist": [], "pick": 0}
 
 
 def forward(w, stage, **upd):
@@ -189,9 +189,24 @@ def _num(v, lo=0, hi=1e12):
 def _result(ss):
     w, lang = _w(ss), ss.get("lang", "fr")
     res = G.rank_routes(goal_dict(w), base_profile(w), w["crit"], KB, lang=lang)
-    routes = res["eligible"] + res["to_confirm"]
+    routes, others = fin.split(res["eligible"] + res["to_confirm"], w.get("besoin"))      # d'abord les pistes du besoin choisi, « admissible » avant « à vérifier »
+    res["matched"] = not w.get("besoin") or any(fin.answers(r, w["besoin"]) for r in routes)
+    res["others"] = len(others)
+    if w.get("autres"):
+        routes = routes + others
     w["pick"] = min(w["pick"], max(len(routes) - 1, 0))
     return res, routes
+
+
+def _prefer(w, data, T):
+    """Préférences d'affichage : elles changent l'ordre des pistes et ce qui est montré d'abord, jamais un verdict."""
+    if "besoin" in data:
+        v = data["besoin"] or None
+        if v is not None and v not in {b["value"] for b in fin.besoins(KB["programs"])}:
+            raise ServiceError(T.L("Choix non valide.", "Invalid choice."))
+        w.update(besoin=v, autres=False, pick=0)
+    if "autres" in data:
+        w["autres"] = data["autres"] is True
 
 
 def act(ss, action, data, delivery=None):
@@ -200,6 +215,8 @@ def act(ss, action, data, delivery=None):
     stage, v = w["stage"], data.get("value")
     need = {"choose": "goal", "status": "status", "numbers": "numbers", "criterion": "priority", "answer": "ask", "results": "ask",
             "sort": "result", "pick": "result", "mail": "result", "continue": "result"}.get(action)
+    if action == "prefer" and stage not in ("priority", "result"):
+        need = "result"
     if need and need != stage:
         raise ServiceError(T.L("Cet écran a changé : la page a été actualisée.", "This screen has changed: the page was refreshed."))
     if action == "lang" and v in G.LANGS:
@@ -237,6 +254,8 @@ def act(ss, action, data, delivery=None):
         if err:
             raise ServiceError(T.L("Cette valeur n'est pas valide : ", "That value is not valid: ") + err)
         record_answer(w, q[0], val)
+    elif action == "prefer":
+        _prefer(w, data, T)
     elif action == "results":
         forward(w, "result")
     elif action == "sort" and v in G.CRITERIA:
@@ -289,6 +308,7 @@ def _result_view(ss, w, T, lang, delivery):
     for r in routes:
         out["routes"].append({"name": r["name"], "amount": money(r["amount"] * MAD, lang) if r["amount"] else "-", "cost": T.COST_TIER[r["cost_tier"]],
                               "docs": r["docs"], "days": r["days"], "eligible": r["verdict"] == "eligible", "types": fin.badges(r["types"], lang)})
+    out["besoin"] = {"value": w.get("besoin"), "options": fin.besoins(KB["programs"], lang), "matched": res["matched"], "others": res["others"], "open": bool(w.get("autres"))}
     if not routes:
         return out
     top, r = routes[0], routes[w["pick"]]
@@ -323,6 +343,7 @@ def view(ss, delivery=None):
                           "band": w.get("band"), "bands": [{"value": k, "label": v} for k, v in T.BAND.items()]}
     elif w["stage"] == "priority":
         out["options"] = [{"value": k, "label": v, "help": T.CRIT_HELP[k]} for k, v in T.CRITS.items()]
+        out["besoin"] = {"value": w.get("besoin"), "options": fin.besoins(KB["programs"], lang)}
     elif w["stage"] == "result":
         out["result"] = _result_view(ss, w, T, lang, delivery)
     return out

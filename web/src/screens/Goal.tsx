@@ -53,6 +53,7 @@ export default function Goal() {
       {v.stage === 'numbers' && <Numbers {...part} />}
       {v.stage === 'priority' && <Choices {...part} title={L('Qu’est-ce qui compte le plus pour vous ?', 'What matters most to you?')} action="criterion"
         note={L('Cela ne change que l’ordre des pistes. Vous pourrez le modifier sur le dernier écran.', 'This only decides the order of the routes. You can change it on the last screen.')} />}
+      {v.stage === 'priority' && <Prefer {...part} besoin={v.besoin!} />}
       {v.stage === 'ask' && v.question && <Ask key={v.question.field + v.question.number} {...part} q={v.question} />}
       {result && v.result && <Result {...part} r={v.result} next={next} />}
       <div className="row end">
@@ -92,6 +93,17 @@ function Choices({ v, send, busy, title, action, note, two }: Part & { title: st
         ))}
       </div>
     </>
+  )
+}
+
+/** Préférence facultative, au même endroit que le tri : envoyée dès le choix, sans changer d’écran. */
+function Prefer({ L, send, busy, besoin }: Pick<Part, 'L' | 'send' | 'busy'> & { besoin: GoalView['besoin'] & object }) {
+  return (
+    <fieldset className="prefer" disabled={busy}>
+      <legend>{L('Vos préférences (facultatif)', 'Your preferences (optional)')}</legend>
+      <Select label={L('Besoin', 'Need')} empty={L('Peu importe', 'No preference')} value={besoin.value ?? ''} options={besoin.options} onChange={(x) => send('prefer', { besoin: x })} />
+      <p className="muted">{L('Une préférence change l’ordre des pistes, jamais votre admissibilité.', 'A preference changes the order of the routes, never your eligibility.')}</p>
+    </fieldset>
   )
 }
 
@@ -186,6 +198,8 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
         <legend>{L('Trier par', 'Sorted by')}</legend>
         {r.sort.map((s) => <label key={s.value} className="check"><input type="radio" name="tri" checked={r.crit === s.value} onChange={() => send('sort', { value: s.value })} />{s.label}</label>)}
       </fieldset>
+      <Prefer L={L} send={send} busy={busy} besoin={r.besoin} />
+      {!r.besoin.matched && <Alert>{L('Aucune piste de ce type ne correspond à votre projet : toutes les pistes sont affichées.', 'No route of this type fits your project: all the routes are shown.')}</Alert>}
       {!r.lead && <Alert level="error">{L('Aucun programme de la base ne correspond à cet objectif et à vos réponses. Les raisons sont sur les cartes ci-dessous.', 'No programme in the knowledge base fits this goal and your answers. The reasons are on the cards below.')}</Alert>}
       {r.lead && (
         <section className="card lead zellige">
@@ -226,6 +240,8 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
           </li>
         ))}
       </ul>
+      {r.besoin.others > 0 && <button type="button" className="link" disabled={busy} aria-expanded={r.besoin.open} onClick={() => send('prefer', { autres: !r.besoin.open })}>
+        {r.besoin.open ? L('Masquer les autres types', 'Hide the other types') : L(`Voir aussi les autres types (${r.besoin.others})`, `See the other types too (${r.besoin.others})`)}</button>}
       {shown !== 'all' && !counts[shown] && <p className="muted">{L('Aucune piste avec ce statut.', 'No route with this status.')}</p>}
       {shown !== 'all' && !!counts[shown] && ![...r.routes.filter((x) => shown === (x.eligible ? 'eligible' : 'unknown')), ...(shown === 'ineligible' ? r.excluded : [])].some(ofKind)
         && <p className="muted">{L('Aucune piste de ce type avec ce statut.', 'No route of this type with this status.')}</p>}

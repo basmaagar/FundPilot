@@ -107,7 +107,7 @@ python -m unittest storage.test_storage storage.test_lien storage.test_images su
 python -m unittest submitter.test_injection submitter.test_domaine submitter.test_plafonds audit.test_audit submitter.test_journal submitter.test_controle
 python -m unittest tools.test_securite
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines identity.test_sans_reseau
-python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api api.test_barrieres api.test_envois api.test_controle api.test_duree
+python -m unittest services.test_services services.test_tracker services.test_snippets services.test_preferences api.test_api api.test_barrieres api.test_envois api.test_controle api.test_duree
 npm --prefix web run build; npm --prefix web run build:e2e
 python -m web.tests.parcours      # parcours complets dans un navigateur sans fenêtre, sans la page d'entrée « Le concept »
 python -m unittest web.tests.test_concept web.tests.test_telephone      # page d'entrée et page du téléphone

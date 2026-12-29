@@ -30,10 +30,14 @@ export interface GoalResult {
   /** Les types présents sur l’écran, avec leur nombre : jamais de type absent. */
   types: (Kind & { count: number })[]
   routes: { name: string; amount: string; cost: string; docs: number; days: number | null; eligible: boolean; types: Kind[] }[]
+  besoin: Besoin & { matched: boolean; others: number; open: boolean }
   lead: { name: string; eligible: boolean; amount: string | null; share: number; need: string; how: string; reasons: string[] } | null
   detail: { name: string; reasons: string[]; cost: string; time: string; documents: { label: string; tag: string }[]; mail: Mail } | null
 }
+/** Ce que la personne cherche : change l’ordre et ce qui est montré d’abord, jamais un verdict. */
+export interface Besoin { value: string | null; options: Option[] }
 export interface GoalView {
+  besoin?: Besoin
   lang: 'fr' | 'en'; stage: 'goal' | 'status' | 'numbers' | 'priority' | 'ask' | 'result'; step: number; can_back: boolean; goal_label: string | null; to_finance: string | null
   options?: Option[]; current?: string | null; question?: Question | null; result?: GoalResult
   numbers?: { company: boolean; hiring: boolean; cost: number | null; own: number | null; age_co: number | null; turn: number | null; jobs: number | null; band: string | null; bands: Option[] }
