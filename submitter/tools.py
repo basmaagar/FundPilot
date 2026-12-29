@@ -17,6 +17,7 @@ from . import valeurs
 from .actions import ACTIONS, valider
 from .browser import DomaineBloque, PortalError
 from .facts import plain
+from .plafonds import Compteur, PlafondAtteint
 
 DECLARATION = re.compile(r"atteste|conditions|accepte|certifie|connaissance", re.I)
 FILE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -32,7 +33,7 @@ MAX_FILE_ASKS = 3          # a document the person did not give (no answer, or a
 
 
 class Toolbox:
-    def __init__(self, portal, facts, ask=None, human=None, program=None):
+    def __init__(self, portal, facts, ask=None, human=None, program=None, plafonds=None):
         self.portal, self.facts = portal, facts
         self.ask = ask or (lambda q, kind, options, document: None)
         self.human = human or (lambda reason: portal.wait_for_human_robot_check())
@@ -43,6 +44,8 @@ class Toolbox:
         self.finished = None
         self.blocked_attempts = 0
         self.program, self.acteur = program, "code"
+        self.compteur = Compteur(plafonds, self.noter)
+        self.envoi_demande = False
         self.sans_question = ask is None
         self.trace = []                 # every action, refusal and suspicion, without any value: what the audit log receives
         self.injections = 0
@@ -88,10 +91,21 @@ class Toolbox:
     def call(self, name, args, acteur="code"):
         self.acteur = acteur
         try:
-            return self._modele(name, args) if acteur == "modele" else self._call(name, args)
+            cle, modele = self._cle(name, args), acteur == "modele"
+            if name != "ask_user":                          # the person may leave questions unanswered; files have their own limit
+                self.compteur.tentative(cle, modele)
+            out = self._modele(name, args) if modele else self._call(name, args)
+            if not out.get("ok"):
+                self.compteur.echec(cle, modele)
+            return out
         finally:
             self.acteur = "code"
             self.relever()
+
+    def _cle(self, name, args):
+        """What is being tried: the same action on the same control, whatever its reference became since."""
+        a = args if isinstance(args, dict) else {}
+        return (str(name)[:40], (self.snap or {}).get("h1", ""), str(self._control(a.get("ref")).get("label") or a.get("document") or a.get("ref") or "")[:200])
 
     def _refuser(self, name, code):
         """A proposal of the model that the program does not run."""
@@ -182,6 +196,8 @@ class Toolbox:
         except TypeError as e:
             self._log(name, False, error="bad arguments")
             return {"ok": False, "error": f"Bad arguments for {name}: {e}"}
+        except PlafondAtteint:
+            raise
         except Exception as e:                          # a browser hiccup must not crash the run
             self._log(name, False, error=type(e).__name__)
             return {"ok": False, "error": f"{type(e).__name__}: {str(e)[:200]}"}
@@ -263,6 +279,7 @@ class Toolbox:
                 return {"ok": False, "error": "upload_name may only contain letters, digits, . - _"}
             ext = name.rsplit(".", 1)[-1] if "." in name else ""
             name = upload_name if "." in upload_name else f"{upload_name}.{ext}"
+        self.compteur.fichier()
         self.portal.upload(ref, name, data)
         label = self._control(ref).get("label")
         page = self._page()
@@ -279,7 +296,8 @@ class Toolbox:
         if final and self.missing:
             self._log("click", False, ref=ref, label=c.get("label"), error="information missing")
             return {"ok": False, "error": "Something required is still missing (" + ", ".join(m["label"] for m in self.missing[:5]) + "). Do not submit: call finish with outcome needs_info."}
-        self.portal.click(ref)
+        self.portal.click(ref)                              # raises when the person does not approve the final submit
+        self.envoi_demande = self.envoi_demande or final
         self._log("click", True, ref=ref, label=c.get("label"), submit=final)
         return {"ok": True, "page": self._page()}
 
@@ -292,7 +310,8 @@ class Toolbox:
                              "summary": f"Document manquant : {document or question} (demandé {MAX_FILE_ASKS} fois sans fichier lisible)."[:300]}
             return {"ok": False, "error": "The user did not provide this document after several requests. The task is stopped: do not ask again."}
         self.asked += 1
-        ans = self.ask(question, kind, options or [], document)
+        with self.compteur.pause():
+            ans = self.ask(question, kind, options or [], document)
         if ans is None or ans == "":
             if fkey:
                 self.failed_files[fkey] = self.failed_files.get(fkey, 0) + 1
@@ -331,7 +350,8 @@ class Toolbox:
         return {"ok": True}
 
     def t_hand_to_human(self, reason):
-        ok = bool(self.human(reason))
+        with self.compteur.pause():
+            ok = bool(self.human(reason))
         self._log("hand_to_human", ok)
         return {"ok": ok, "page": self._page(), **({} if ok else {"error": "The person did not complete it in time."})}
 

@@ -501,19 +501,39 @@ class GeminiPolicy:
                 self.tb.suspecter("réponse du modèle", motifs, "modele")
             raise ReponseSuspecte("réponse du modèle suspecte")
 
+    def _envoyer(self, m, body):
+        """One request, counted BEFORE it leaves (plafonds.py) and written down without its content: model, duration, tokens."""
+        estime = len(json.dumps(body, ensure_ascii=False)) // 4
+        if self.tb is None:
+            return self.transport(f"models/{m}:generateContent", body)
+        self.tb.compteur.avant_appel(estime)
+        self.tb.noter("appel_modele", m, "engage", "modele")
+        t0 = time.monotonic()
+        try:
+            out = self.transport(f"models/{m}:generateContent", body)
+        except Exception as e:
+            http = re.match(r"HTTP (\d{3})", str(e))
+            self.tb.noter("appel_modele", m, "echec", "modele", duree_ms=round((time.monotonic() - t0) * 1000), erreur="HTTP " + http[1] if http else type(e).__name__)
+            raise
+        n = (out.get("usageMetadata") or {}).get("totalTokenCount")
+        jetons = n if isinstance(n, int) and n > 0 else estime
+        self.tb.compteur.apres_appel(jetons)
+        self.tb.noter("appel_modele", m, "ok", "modele", duree_ms=round((time.monotonic() - t0) * 1000), jetons=jetons)
+        return out
+
     def _call(self, body):
         models = [self.model] + [m for m in getattr(self.g, "FALLBACKS", []) if m != self.model]
         last = None
         for m in models:
             try:
-                return self.transport(f"models/{m}:generateContent", body)
+                return self._envoyer(m, body)
             except self.g.GeminiError as e:
                 last = e
                 if "HTTP 400" in str(e) and not self.upper and "type" in str(e).lower():
                     self.upper = True
                     body["tools"] = [{"functionDeclarations": _upper([dict(s) for s in self.specs])}]
                     try:
-                        return self.transport(f"models/{m}:generateContent", body)
+                        return self._envoyer(m, body)
                     except self.g.GeminiError as e2:
                         last = e2
                 if not str(e).startswith(getattr(self.g, "OVERLOADED", "\0overloaded")):

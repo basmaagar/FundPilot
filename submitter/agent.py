@@ -3,6 +3,7 @@ guardrails; the result goes back to the policy. It ends at the receipt, on `fini
 import re
 
 from .facts import digits, plain
+from .plafonds import PlafondAtteint, Plafonds, message
 from .tools import Toolbox
 
 
@@ -32,25 +33,35 @@ def verify_receipt(facts, receipt):
 REFUS_MODELE = 3          # after this many proposals refused in a row, the model is set aside and the rules go on
 
 
-def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=80, max_errors=8, on_event=None, program=None):
-    tb = Toolbox(portal, facts, ask=ask, human=human, program=program)
+def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=None, max_errors=8, on_event=None, program=None, plafonds=None):
+    """`plafonds`: the spending limits (plafonds.py, environment by default); `max_steps` can only lower the number of steps."""
+    tb = Toolbox(portal, facts, ask=ask, human=human, program=program, plafonds=plafonds or Plafonds.depuis_env(max_steps))
     portal.connus |= {str(facts.get(k)).lower() for k in ("portail.identifiant", "contact.email") if facts.get(k)}
     if hasattr(policy, "bind"):
         policy.bind(tb)
-    status, obs, errors = "stopped", None, 0
+    status, plafond, approuver = "stopped", None, portal.approve
+
+    def approuver_hors_temps(resume):
+        with tb.compteur.pause():
+            return approuver(resume)
+    portal.approve = approuver_hors_temps
     try:
-        status = _loop(policy, portal, tb, facts, on_event, max_steps, max_errors)
+        status = _loop(policy, portal, tb, facts, on_event, max_errors)
+    except PlafondAtteint as e:
+        plafond, status = e, "step_limit" if e.nom == "etapes" else "plafond_atteint"
     except Exception as e:
         if "closed" not in str(e).lower():
             raise
         status = "browser_closed"          # the person closed the window
+    finally:
+        portal.approve = approuver
     try:
         receipt = portal.read_receipt()
     except Exception:
         receipt = None
     if receipt:
         status = "submitted"
-    elif status == "not_approved":
+    elif status == "not_approved" or plafond:
         pass
     elif tb.finished and tb.finished["outcome"] == "cannot_continue":
         status = "cannot_continue"
@@ -59,21 +70,30 @@ def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=80, max_
     problems = verify_receipt(facts, receipt) if receipt else []
     return {"status": status, "reference": (receipt or {}).get("reference"), "steps": len(tb.events), "asked": tb.asked,
             "errors": sum(1 for e in tb.events if not e["ok"]), "problems": problems, "verified": bool(receipt) and not problems,
-            "blocked_requests": list(portal.blocked), "missing": list(tb.missing), "events": tb.events, "trace": tb.trace, "injections": tb.injections, "summary": (tb.finished or {}).get("summary")}
+            "blocked_requests": list(portal.blocked), "missing": list(tb.missing), "events": tb.events, "trace": tb.trace, "injections": tb.injections, "etat": tb.compteur.etat(),
+            "plafond": plafond.nom if plafond and not receipt else None,
+            "summary": message(plafond, tb.envoi_demande) if plafond and not receipt else (tb.finished or {}).get("summary")}
 
 
-def _loop(policy, portal, tb, facts, on_event, max_steps, max_errors):
+def _loop(policy, portal, tb, facts, on_event, max_errors):
     status, errors, refus = "stopped", 0, 0
     basculer = getattr(policy, "basculer", lambda raison: False)
     obs = tb.call("read_page", {})
-    for step in range(1, max_steps + 1):
+    while True:
+        tb.compteur.etape()
         if tb.injections:                                # the page, a file name or the model carries an order: the rules alone go on
             basculer("injection suspectée")
         action = policy.next(obs)
         if not action:
             break
         name, args = action["tool"], action.get("args", {})
-        obs = tb.call(name, args, getattr(policy, "acteur", "code"))
+        try:
+            obs = tb.call(name, args, getattr(policy, "acteur", "code"))
+        except PlafondAtteint as e:
+            if not (e.modele and basculer(str(e))):     # the model insists on one control: the rules take over
+                raise
+            obs, refus, errors = {"ok": True}, 0, 0
+            continue
         refus = refus + 1 if obs.get("refus") else 0
         if refus >= REFUS_MODELE and basculer("propositions refusées"):
             refus = errors = 0
@@ -91,6 +111,4 @@ def _loop(policy, portal, tb, facts, on_event, max_steps, max_errors):
         if errors >= max_errors:
             status = "too_many_errors"
             break
-    else:
-        status = "step_limit"
     return status

@@ -62,7 +62,7 @@ def sample_files(program="intelaka"):
 
 
 def run_submission(url, identity, profile, record, files, *, policy="rules", program="intelaka", headed=False, approve=None, ask=None,
-                   human=None, login=("demo@guichet-demo.example", "000000"), max_steps=80, key=None, on_event=None, answers=None, consent=False):
+                   human=None, login=("demo@guichet-demo.example", "000000"), max_steps=None, key=None, on_event=None, answers=None, consent=False):
     facts = build_facts(identity, profile, record, files)
     interactive = ask is not None
     facts.add("portail.identifiant", "Adresse e-mail du compte du portail", login[0])
@@ -89,7 +89,7 @@ def main():
     ap.add_argument("--policy", default="rules", choices=["rules", "gemini"])
     ap.add_argument("--headed", action="store_true")
     ap.add_argument("--yes", action="store_true", help="approve the final submit without asking (demo portal only)")
-    ap.add_argument("--max-steps", type=int, default=80)
+    ap.add_argument("--max-steps", type=int, default=None, help="lower the number of steps (FUNDPILOT_MAX_ETAPES, 90 by default)")
     a = ap.parse_args()
     from dossier import sample as S
 

@@ -96,10 +96,12 @@ def main(given, out):
     save()
     try:
         with Portal(job["url"], headed=os.environ.get("FUNDPILOT_HEADLESS") != "1", approve=approve) as portal:
-            res = run_agent(pol, portal, facts, ask=ask if interactive else None, human=human, max_steps=90, on_event=on_event, program=job["program"])
+            res = run_agent(pol, portal, facts, ask=ask if interactive else None, human=human, on_event=on_event, program=job["program"])
         res.pop("events", None)
         res.pop("trace", None)
         res["model_calls"] = getattr(pol, "calls", 0)
+        if res["plafond"]:
+            res["status"] = "stopped"                        # the word the page knows; the summary says which limit
         st["result"] = res
     except DomaineBloque as e:
         st["result"] = {"status": "refused", "summary": f"Rien n'a été envoyé : {e}. Les adresses permises se règlent avec FUNDPILOT_HOTES_AUTORISES."}
