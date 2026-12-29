@@ -1,6 +1,7 @@
 """Validate programs.json: structure, source ids, rule fields/operators, dates, verification status."""
 import json, os, re, sys
 from eligibility import load_kb, leaves, OPS, HERE
+from financement import TYPES
 FIELDS = {"annual_turnover_mdh","company_age_years","sector","amount_needed_mdh","project_cost_mdh","own_contribution_pct",
  "jobs_per_mdh","planned_stable_jobs","age","sex","woman_manager","women_majority_capital","residence_abroad","returned_resident",
  "has_received_public_support","employment_status","priority_groups","is_innovative_startup","stage","has_patent",
@@ -56,6 +57,13 @@ def main():
             d = p["response_delay_days"]
             if type(d) is not int or d < 1: errs.append(f"{pid}: response_delay_days must be a positive whole number of days")
             if p.get("response_delay_source") not in sids: errs.append(f"{pid}: response_delay_days needs a known response_delay_source")
+        for k in ("type_principal", "type_secondaire"):
+            if k not in p: errs.append(f"{pid}: missing {k} (null when no source settles it)")
+            elif p[k] is not None and p[k] not in TYPES: errs.append(f"{pid}: bad {k} {p[k]}")
+        if p.get("type_secondaire") and (not p.get("type_principal") or p["type_secondaire"] == p["type_principal"]): errs.append(f"{pid}: type_secondaire needs a different type_principal")
+        if not (SRC.get(p.get("type_source")) or {"reliability": ""})["reliability"].startswith("official") or not ISO.match(p.get("type_checked_on") or ""):
+            errs.append(f"{pid}: the funding type needs an official type_source and its type_checked_on date")
+        if p.get("type_principal") is None and not p.get("type_note"): errs.append(f"{pid}: a null type_principal needs a type_note")
         c = p["contact"]
         if c.get("email"):
             src = next((x for x in kb["sources"] if x["id"] == c.get("email_source")), None)

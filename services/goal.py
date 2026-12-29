@@ -8,6 +8,7 @@ from agents import schema
 from delivery import DeliveryError
 from delivery import note as dnote
 from kb import eligibility as elig
+from kb import financement as fin
 from kb import goal as G
 
 from . import ServiceError
@@ -283,10 +284,11 @@ def _result_view(ss, w, T, lang, delivery):
     res, routes = _result(ss)
     g = goal_dict(w)
     out = {"sort": [{"value": k, "label": v} for k, v in T.CRITS.items()], "crit": w["crit"], "pick": w["pick"], "excluded":
-           [{"name": e["name"], "reason": e["reason"]} for e in res["excluded"]], "checked_on": G.RESEARCHED_ON, "routes": [], "lead": None, "detail": None}
+           [{"name": e["name"], "reason": e["reason"], "types": fin.badges(e["types"], lang)} for e in res["excluded"]], "checked_on": G.RESEARCHED_ON, "routes": [], "lead": None, "detail": None,
+           "types": fin.facets([x["types"] for x in routes + res["excluded"]], lang)}
     for r in routes:
         out["routes"].append({"name": r["name"], "amount": money(r["amount"] * MAD, lang) if r["amount"] else "-", "cost": T.COST_TIER[r["cost_tier"]],
-                              "docs": r["docs"], "days": r["days"], "eligible": r["verdict"] == "eligible"})
+                              "docs": r["docs"], "days": r["days"], "eligible": r["verdict"] == "eligible", "types": fin.badges(r["types"], lang)})
     if not routes:
         return out
     top, r = routes[0], routes[w["pick"]]

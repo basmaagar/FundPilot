@@ -4,6 +4,7 @@ from agents import schema
 from dossier import templates as dtpl
 from kb import documents as kbdocs
 from kb import eligibility as elig
+from kb import financement as fin
 from kb import goal as kgoal
 
 KB = elig.load_kb()
@@ -86,7 +87,7 @@ def program_card(res, profile):
     prog = PROGS[res["program_id"]]
     ver = VER[prog["verification"]["status"]]
     c, dl = prog["contact"], prog["deadline"]
-    return {"id": prog["id"], "name": prog.get("name_fr") or res["name"], "verdict": res["verdict"], "verdict_label": VERDICT[res["verdict"]][0],
+    return {"id": prog["id"], "name": prog.get("name_fr") or res["name"], "types": fin.badges(fin.types_of(prog)), "type_note": prog.get("type_note") or "", "verdict": res["verdict"], "verdict_label": VERDICT[res["verdict"]][0],
             "verification": {"label": ver[0], "official": prog["verification"]["status"] == "verified_official", "notes": P(prog["verification"]["notes"])},
             "summary": P(prog["summary"]), "terms": [P(t) for t in prog["terms"][:4]],
             "benefits": [kgoal.kbtext("benefits", b, "fr") for b in res["benefits"]],

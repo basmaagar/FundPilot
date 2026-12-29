@@ -26,6 +26,7 @@ Optional: `derived` (field computed from the profile), `needs_check` (sources di
 | stage | enum | idea, poc_validated, prototype_mvp, launched, growing |
 | turnover_band | enum | lt_1, 1_10, 10_200, 200_500, gt_500 (MDH): used only when `annual_turnover_mdh` is missing; a rule is settled only if the whole bracket passes or fails it |
 | is_industry | derived | from `sector` (`INDUSTRY_YES`, `INDUSTRY_TO_CONFIRM` in `eligibility.py`): `industry` = yes; agri_food, textile_leather, crafts, energy_green, other = to confirm; the rest = no |
+| type_principal, type_secondaire | programme | `kb/financement.py` `TYPES`: pret, garantie, subvention (premium included), pret_honneur, fonds_propres, concours, appui_non_financier; null when the source does not settle it (then `type_note`). Always with `type_source` (official) and `type_checked_on` |
 | is_company | derived | true for sarl, sa, none_yet (company existing or being created); every other legal status = to confirm, never eligible by default |
 | legal_status | enum | none_yet, auto_entrepreneur, personne_physique, sarl, sa, cooperative, association, other |
 | purpose | enum | working_capital, equipment, expansion, creation, consulting_support |

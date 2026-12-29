@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { toNumber } from './api'
-import type { Card, Group, Level, Rule, Value } from './types'
+import type { Card, Group, Kind, Level, Rule, Value } from './types'
 
 export const STEPS = ['Choix', 'Piste', 'Identité', 'Dossier', 'Envoi']
 
@@ -247,6 +247,38 @@ export function Verdict({ value, en }: { value: keyof typeof STATUS; en?: boolea
   return <span className={`badge ${value}`}><span aria-hidden="true">{ICON[value]}</span> {STATUS[value][en ? 1 : 0]}</span>
 }
 
+/** Un dessin par type de financement ; le mot est toujours écrit à côté. */
+const KIND: Record<string, string> = {
+  pret: 'M2 5h9M8 2l3 3-3 3M14 11H5M8 8l-3 3 3 3',
+  garantie: 'M8 1.5 13.5 4v4c0 3.2-2.3 5.4-5.5 6.5C4.8 13.4 2.5 11.2 2.5 8V4zM5.5 8l2 2 3.2-3.6',
+  subvention: 'M2 6h12v8.5H2zM1.5 3.5h13V6h-13zM8 3.5v11M8 3.5C6 .8 3.6 1.6 4.8 3.5M8 3.5c2-2.7 4.4-1.9 3.2 0',
+  pret_honneur: 'M8 14S2 10.4 2 6.2C2 2.6 6.6 2 8 5c1.4-3 6-2.4 6 1.2C14 10.4 8 14 8 14z',
+  fonds_propres: 'M8 8V1.5A6.5 6.5 0 1 0 14.5 8zM10.5 1.8a6.5 6.5 0 0 1 3.7 3.7h-3.7z',
+  concours: 'M4.5 2h7v4a3.5 3.5 0 0 1-7 0zM4.5 3.5H2c0 2.4 1 3.5 2.7 3.5M11.5 3.5H14C14 5.9 13 7 11.3 7M8 9.5V12M5 14h6',
+  appui_non_financier: 'M2 2.5h12v8H8l-3.5 3.5v-3.5H2zM5 5.5h6M5 7.8h4',
+}
+
+export function KindIcon({ value }: { value: string }) {
+  return <svg className="kind" viewBox="0 0 16 16" aria-hidden="true"><path d={KIND[value] ?? 'M8 2v12M2 8h12'} /></svg>
+}
+
+/** Type de financement, lu dans la fiche. Le sens est dans le mot, jamais dans la couleur ; une fiche sans type sourcé le dit. */
+export function KindBadges({ types, en }: { types: Kind[]; en?: boolean }) {
+  if (!types.length) return <span className="badge type">{en ? 'Type not stated' : 'Type non précisé'}</span>
+  return <>{types.map((t) => <span key={t.value} className="badge type"><KindIcon value={t.value} /> {t.label}</span>)}</>
+}
+
+/** Filtre par type : seulement les types présents, avec leur nombre. */
+export function KindFilters({ types, value, onChange, en }: { types: (Kind & { count: number })[]; value: string; onChange: (v: string) => void; en?: boolean }) {
+  if (!types.length) return null
+  return (
+    <div className="filters" role="group" aria-label={en ? 'Filter by type of funding' : 'Filtrer par type de financement'}>
+      <button type="button" aria-pressed={!value} onClick={() => onChange('')}>{en ? 'All types' : 'Tous les types'}</button>
+      {types.map((t) => <button key={t.value} type="button" aria-pressed={value === t.value} onClick={() => onChange(t.value)}><KindIcon value={t.value} /> {t.label} ({t.count})</button>)}
+    </div>
+  )
+}
+
 /** Le viseur et une carte dessinée, marquée « SPÉCIMEN » : données inventées, jamais celles de la personne. Décoratif. */
 export function Finder({ reading, found }: { reading?: boolean; found?: boolean }) {
   return (
@@ -307,6 +339,7 @@ function Rules({ title, items }: { title: string; items: Rule[] }) {
 export function ProgramCard({ card, open }: { card: Card; open?: boolean }) {
   return (
     <Expander open={open} title={<><Verdict value={card.verdict} /> {card.name} <small>· {card.verification.label}</small>{card.sources[0] && <small className="cite">Source : {card.sources[0].title}, {card.sources[0].date}</small>}</>} tone={card.verdict}>
+      <p><KindBadges types={card.types} />{card.type_note && <span className="muted"> {card.type_note}</span>}</p>
       <p>{card.summary}</p>
       {card.verification.official ? <p className="muted">{card.verification.notes}</p> : <Alert level="warning">{card.verification.notes}</Alert>}
       <ul>{card.terms.map((t) => <li key={t}><Md text={t} /></li>)}</ul>

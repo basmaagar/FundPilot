@@ -3,6 +3,7 @@ import streamlit as st
 
 from agents.schema import BY_KEY, LABEL, SPEC
 from kb import documents as kbdocs
+from kb import financement as fin
 from kb import goal as kgoal
 from ui import labels as L
 
@@ -68,6 +69,7 @@ def program_card(res, prog, sources, profile):
     label, icon = VERDICT[res["verdict"]]
     vlabel, vicon = VER[prog["verification"]["status"]]
     with st.expander(f"{icon} {prog.get('name_fr') or res['name']} - {label}  ·  {vicon} {vlabel}", expanded=res["verdict"] == "eligible"):
+        st.markdown("**Type :** " + (", ".join(b["label"] for b in fin.badges(fin.types_of(prog))) or "non précisé. " + prog.get("type_note", "")))
         st.write(P(prog["summary"]))
         (st.caption if prog["verification"]["status"] == "verified_official" else st.warning)(P(prog["verification"]["notes"]))
         for t in prog["terms"][:4]:

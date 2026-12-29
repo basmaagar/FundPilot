@@ -24,6 +24,7 @@ from pathlib import Path
 
 from kb import documents as kbdocs
 from kb import eligibility as elig
+from kb import financement as fin
 
 LANGS = ("fr", "en")
 RESEARCHED_ON = "2026-12-21"            # when the processing times, combinations and notices below were last checked
@@ -374,7 +375,7 @@ def single_route(pid, program, result, goal, profile, today, lang="fr"):
             "cost_tier": m["cost_tier"], "cost": pick(m["cost"], lang), "docs": pw["count"], "doc_items": pw["docs"],
             "days": m.get("days"), "time": time, "reasons": reasons, "verification": result["verification"], "benefits": result["benefits"],
             "unknown_fields": sorted({n for x in result["unknown"] for n in x.get("needs", [])}),
-            "kind": m["kind"], "deadline_days": days, "parts": []}
+            "kind": m["kind"], "deadline_days": days, "parts": [], "types": fin.types_of(program)}
 
 
 def merge_routes(r1, r2, combo, goal, lang="fr"):
@@ -401,7 +402,7 @@ def merge_routes(r1, r2, combo, goal, lang="fr"):
             "time": " / ".join(f"{x['name']}{colon}{x['time']}" for x in (r1, r2)), "reasons": reasons,
             "verification": max((r1["verification"], r2["verification"]), key=lambda v: TRUST.index(v) if v in TRUST else len(TRUST)),
             "benefits": r1["benefits"] + r2["benefits"], "unknown_fields": unknown, "kind": "combo", "deadline_days": None,
-            "parts": [r1, r2]}
+            "parts": [r1, r2], "types": list(dict.fromkeys(r1["types"] + r2["types"]))}
 
 
 def sort_key(route, criterion):
@@ -435,9 +436,9 @@ def candidates(goal, base_profile=None, kb=None, today=None, lang="fr"):
         days = _days_left(progs[pid], today)
         name = pname(progs[pid], lang)
         if r["verdict"] == "ineligible":
-            out.append({"program_id": pid, "name": name, "reason": " ; ".join(kbtext("rules", x["text"], lang) for x in r["unmet"])})
+            out.append({"program_id": pid, "name": name, "reason": " ; ".join(kbtext("rules", x["text"], lang) for x in r["unmet"]), "types": fin.types_of(progs[pid])})
         elif days is not None and days < 0:
-            out.append({"program_id": pid, "name": name, "reason": t("passed", lang, d=progs[pid]["deadline"]["date"])})
+            out.append({"program_id": pid, "name": name, "reason": t("passed", lang, d=progs[pid]["deadline"]["date"]), "types": fin.types_of(progs[pid])})
         else:
             keep[pid] = r
     return keep, out

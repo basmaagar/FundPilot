@@ -408,6 +408,33 @@
    "date": "2026-12-29",
    "reliability": "official_operator",
    "note": "Read on the check date: calls for projects with preset deadlines."
+  },
+  {
+   "id": "tamwilcom_tech_boost",
+   "title": "Tech Boost",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/nos-solutions/fonds-innov-invest/tech-boost",
+   "date": "2026-12-29",
+   "reliability": "official_operator",
+   "note": "Read on the check date."
+  },
+  {
+   "id": "tamwilcom_capaccess",
+   "title": "Cap Access",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/nos-solutions/petites-et-moyennes-entreprises-accueil/cap-access",
+   "date": "2026-12-29",
+   "reliability": "official_operator",
+   "note": "Read on the check date."
+  },
+  {
+   "id": "tamwilcom_start_tpe",
+   "title": "Start-TPE",
+   "publisher": "Tamwilcom (operator, official site)",
+   "url": "https://www.tamwilcom.ma/nos-solutions/tres-petites-entreprises-accueil/start-tpe",
+   "date": "2026-12-29",
+   "reliability": "official_operator",
+   "note": "Read on the check date, with its product sheet."
   }
  ],
  "programs": [
@@ -798,7 +825,11 @@
      ]
     }
    },
-   "funding_type": "guaranteed_loan"
+   "funding_type": "guaranteed_loan",
+   "type_principal": "garantie",
+   "type_secondaire": null,
+   "type_source": "tamwilcom_intelak",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "damane_express",
@@ -1158,7 +1189,11 @@
      ]
     }
    },
-   "funding_type": "guaranteed_loan"
+   "funding_type": "guaranteed_loan",
+   "type_principal": "garantie",
+   "type_secondaire": null,
+   "type_source": "tamwilcom_damane_express",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "ilayki_invest",
@@ -1484,7 +1519,11 @@
      ]
     }
    },
-   "funding_type": "loan"
+   "funding_type": "loan",
+   "type_principal": "pret",
+   "type_secondaire": null,
+   "type_source": "cri_kit_2026_08",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "indh_entrepreneurship",
@@ -1726,7 +1765,11 @@
      ]
     }
    },
-   "funding_type": "grant"
+   "funding_type": "grant",
+   "type_principal": "subvention",
+   "type_secondaire": "appui_non_financier",
+   "type_source": "cri_kit_2026_08",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "tech_start",
@@ -2045,7 +2088,11 @@
      ]
     }
    },
-   "funding_type": "grant"
+   "funding_type": "grant",
+   "type_principal": "subvention",
+   "type_secondaire": null,
+   "type_source": "tamwilcom_tech_start",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "charte_tpme",
@@ -2553,7 +2600,11 @@
      ]
     }
    },
-   "funding_type": "investment_premium"
+   "funding_type": "investment_premium",
+   "type_principal": "subvention",
+   "type_secondaire": null,
+   "type_source": "decree_2_25_342",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "tech_boost",
@@ -2802,7 +2853,11 @@
      ]
     }
    },
-   "funding_type": "honour_loan"
+   "funding_type": "honour_loan",
+   "type_principal": "pret_honneur",
+   "type_secondaire": null,
+   "type_source": "tamwilcom_tech_boost",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "mdm_invest",
@@ -3143,7 +3198,11 @@
      ]
     }
    },
-   "funding_type": "investment_premium"
+   "funding_type": "investment_premium",
+   "type_principal": "subvention",
+   "type_secondaire": null,
+   "type_source": "tamwilcom_mdm_invest",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "pact_maroc_pme",
@@ -3382,7 +3441,11 @@
      ]
     }
    },
-   "funding_type": "subsidy"
+   "funding_type": "subsidy",
+   "type_principal": "subvention",
+   "type_secondaire": "appui_non_financier",
+   "type_source": "cri_kit_2026_08",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "tahfiz_anapec",
@@ -3640,7 +3703,12 @@
      ]
     }
    },
-   "funding_type": "hiring_incentive"
+   "funding_type": "hiring_incentive",
+   "type_principal": null,
+   "type_secondaire": null,
+   "type_source": "anapec_eregulations",
+   "type_checked_on": "2026-12-29",
+   "type_note": "Exonération d'impôt sur le revenu et prise en charge de cotisations : la source ne décrit aucun des types de la liste."
   },
   {
    "funding_min_mdh": 3,
@@ -3983,7 +4051,11 @@
      ]
     }
    },
-   "funding_type": "loan"
+   "funding_type": "loan",
+   "type_principal": "pret",
+   "type_secondaire": null,
+   "type_source": "tamwilcom_capaccess",
+   "type_checked_on": "2026-12-29"
   },
   {
    "funding_min_mdh": null,
@@ -4331,7 +4403,11 @@
      ]
     }
    },
-   "funding_type": "honour_loan"
+   "funding_type": "honour_loan",
+   "type_principal": "pret_honneur",
+   "type_secondaire": null,
+   "type_source": "tamwilcom_start_tpe",
+   "type_checked_on": "2026-12-29"
   },
   {
    "funding_min_mdh": null,
@@ -4593,7 +4669,11 @@
      ]
     }
    },
-   "funding_type": "loan"
+   "funding_type": "loan",
+   "type_principal": "pret",
+   "type_secondaire": null,
+   "type_source": "cri_kit_2026_08",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "istitmar_tpe",
@@ -4891,7 +4971,11 @@
      ]
     }
    },
-   "funding_type": "investment_premium"
+   "funding_type": "investment_premium",
+   "type_principal": "subvention",
+   "type_secondaire": null,
+   "type_source": "marocpme_istitmar_tpe",
+   "type_checked_on": "2026-12-29"
   },
   {
    "id": "istitmar_pme",
@@ -5191,7 +5275,11 @@
      ]
     }
    },
-   "funding_type": "investment_premium"
+   "funding_type": "investment_premium",
+   "type_principal": "subvention",
+   "type_secondaire": null,
+   "type_source": "marocpme_istitmar_pme",
+   "type_checked_on": "2026-12-29"
   }
  ]
 }

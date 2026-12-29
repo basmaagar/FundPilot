@@ -6,7 +6,10 @@ export interface Rule { text: string; check: string; needs: string[] }
 export type Verdict = 'eligible' | 'unknown' | 'ineligible'
 export interface Session { route: string | null; verified: boolean }
 
+export interface Kind { value: string; label: string }
+
 export interface Card {
+  types: Kind[]; type_note: string
   id: string; name: string; verdict: Verdict; verdict_label: string; verification: { label: string; official: boolean; notes: string }
   summary: string; terms: string[]; benefits: string[]; unmet: Rule[]; unknown: Rule[]; met: Rule[]; soft: string[]
   documents_published: boolean; documents: { label: string; tag: string }[]; how_to_apply: string; website: string; phone: string; deadline: string
@@ -23,8 +26,10 @@ export interface Question {
 }
 export interface Mail { enabled: boolean; subject: string; body: string; status: string | null; detail: string }
 export interface GoalResult {
-  sort: Option[]; crit: string; pick: number; excluded: { name: string; reason: string }[]; checked_on: string
-  routes: { name: string; amount: string; cost: string; docs: number; days: number | null; eligible: boolean }[]
+  sort: Option[]; crit: string; pick: number; excluded: { name: string; reason: string; types: Kind[] }[]; checked_on: string
+  /** Les types présents sur l’écran, avec leur nombre : jamais de type absent. */
+  types: (Kind & { count: number })[]
+  routes: { name: string; amount: string; cost: string; docs: number; days: number | null; eligible: boolean; types: Kind[] }[]
   lead: { name: string; eligible: boolean; amount: string | null; share: number; need: string; how: string; reasons: string[] } | null
   detail: { name: string; reasons: string[]; cost: string; time: string; documents: { label: string; tag: string }[]; mail: Mail } | null
 }

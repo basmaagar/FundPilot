@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import programmes, { type Programme } from 'virtual:programmes'
 import { post, toNumber, useView } from '../api'
 import type { GoalResult, GoalView, Mail, Question } from '../types'
-import { Alert, Check, Checks, Expander, Filters, Loading, Md, Profile, Screen, Select, Tabs, Text, Verdict, type Shown } from '../ui'
+import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, Select, Tabs, Text, Verdict, type Shown } from '../ui'
 
 type L = (fr: string, en: string) => string
 type Send = (action: string, data?: Record<string, unknown>) => Promise<boolean>
@@ -173,6 +173,9 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
   const d = r.detail
   const en = L('fr', 'en') === 'en'
   const [shown, setShown] = useState<Shown>('all')
+  const [picked, setKind] = useState('')
+  const kind = r.types.some((t) => t.value === picked) ? picked : '' // un type disparu des pistes ne laisse pas un filtre fantôme
+  const ofKind = (x: { types: { value: string }[] }) => !kind || x.types.some((t) => t.value === kind)
   const detail = useRef<HTMLHeadingElement>(null)
   const counts = { eligible: r.routes.filter((x) => x.eligible).length, unknown: r.routes.filter((x) => !x.eligible).length, ineligible: r.excluded.length }
   const open = async (i: number) => { if (await send('pick', { value: i })) detail.current?.focus() }
@@ -195,12 +198,13 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
       )}
       <h2>{L('Toutes les pistes', 'All routes')}</h2>
       <Filters counts={counts} value={shown} onChange={setShown} en={en} />
+      <KindFilters types={r.types} value={kind} onChange={setKind} en={en} />
       <ul className="routes">
         {r.routes.map((x, i) => {
           const status = x.eligible ? 'eligible' : 'unknown'
-          return (shown === 'all' || shown === status) && (
+          return (shown === 'all' || shown === status) && ofKind(x) && (
             <li key={x.name} className={`tone ${status}${i === r.pick ? ' on' : ''}`}>
-              <p><Verdict value={status} en={en} /></p>
+              <p><Verdict value={status} en={en} /> <KindBadges types={x.types} en={en} /></p>
               <h3>{x.name}</h3>
               <dl>
                 <div><dt>{L('Peut apporter', 'Can bring')}</dt><dd>{x.amount}</dd></div>
@@ -213,9 +217,9 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
             </li>
           )
         })}
-        {(shown === 'all' || shown === 'ineligible') && r.excluded.map((x) => (
+        {(shown === 'all' || shown === 'ineligible') && r.excluded.filter(ofKind).map((x) => (
           <li key={x.name} className="tone ineligible">
-            <p><Verdict value="ineligible" en={en} /></p>
+            <p><Verdict value="ineligible" en={en} /> <KindBadges types={x.types} en={en} /></p>
             <h3>{x.name}</h3>
             <p><Md text={x.reason} /></p>
             <Cite name={x.name} L={L} />
@@ -223,6 +227,8 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
         ))}
       </ul>
       {shown !== 'all' && !counts[shown] && <p className="muted">{L('Aucune piste avec ce statut.', 'No route with this status.')}</p>}
+      {shown !== 'all' && !!counts[shown] && ![...r.routes.filter((x) => shown === (x.eligible ? 'eligible' : 'unknown')), ...(shown === 'ineligible' ? r.excluded : [])].some(ofKind)
+        && <p className="muted">{L('Aucune piste de ce type avec ce statut.', 'No route of this type with this status.')}</p>}
       {d && (
         <>
           <h2 ref={detail} tabIndex={-1}>{L('Piste ouverte : ', 'Open route: ')}{d.name}</h2>
