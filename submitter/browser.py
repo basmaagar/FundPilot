@@ -2,15 +2,17 @@
 
 What the agent sees is a short text description of the page (headings, alerts, and every control with a reference like r7).
 It acts through these references only. Safety rules are enforced here, not left to the model:
-  - requests to any host other than the portal's own are blocked;
+  - any address outside the allow-list (domaine.py) is blocked: navigation, redirect, tab, form, link, sub-resource;
   - the final submit button is only clicked after `approve()` says yes;
   - uploads come from the facts' files, never from a path the model invents."""
 import hashlib
 import os
 import re
-from urllib.parse import urlparse
+import urllib.request
 
 from agents.garde import detecter, nettoyer
+
+from .domaine import Verrou, hote_affichable
 
 SNAP_JS = r"""
 () => {
@@ -85,18 +87,18 @@ SNAP_JS = r"""
 """
 
 
-def launch(p, headed=False):
+def launch(p, headed=False, args=()):
     spec = os.environ.get("PORTAL_BROWSER", "")
     if spec.startswith("/") or spec.lower().endswith(".exe"):
-        return p.chromium.launch(executable_path=spec, headless=not headed)
+        return p.chromium.launch(executable_path=spec, headless=not headed, args=list(args))
     for ch in ([spec] if spec else ["msedge", "chrome"]):
         try:
-            return p.chromium.launch(channel=ch, headless=not headed)
+            return p.chromium.launch(channel=ch, headless=not headed, args=list(args))
         except Exception:
             continue
     for path in ("/usr/bin/google-chrome", "/usr/bin/chromium"):
         if os.path.exists(path):
-            return p.chromium.launch(executable_path=path, headless=not headed)
+            return p.chromium.launch(executable_path=path, headless=not headed, args=list(args))
     raise RuntimeError("No Edge or Chrome found: install one, or set PORTAL_BROWSER to its path")
 
 
@@ -104,37 +106,123 @@ class PortalError(Exception):
     pass
 
 
+class DomaineBloque(PortalError):
+    """An address outside the allow-list. The message gives the reason, never the address."""
+
+    def __init__(self, motif):
+        super().__init__(f"adresse hors de la liste autorisée ({motif})")
+
+
+# where a click on this element would lead, as the browser itself resolves it
+DESTINATIONS_JS = r"""
+(e) => {
+  const attr = (x, n) => Element.prototype.getAttribute.call(x, n), out = [];
+  const abs = (v, base) => { try { return new URL(v, base).href; } catch (_) { return 'adresse-invalide:'; } };
+  const a = e.closest('a[href], area[href]');
+  if (a) out.push(['lien', abs(attr(a, 'href'), document.baseURI)]);
+  const b = e.closest('button, input');
+  if (b && b.form && (b.type === 'submit' || b.type === 'image')) {
+    const v = attr(b, 'formaction') || attr(b.form, 'action');
+    out.push(['formulaire', v ? abs(v, document.baseURI) : location.href]);
+  }
+  return out;
+}
+"""
+
+
 class Portal:
-    def __init__(self, url, headed=False, approve=None, extra_hosts=(), slow_ms=0):
+    def __init__(self, url, headed=False, approve=None, slow_ms=0):
         self.url = url
-        self.host = urlparse(url).netloc
-        self.allowed = {self.host, *extra_hosts}
+        self.verrou = Verrou(url)
         self.headed = headed
         self.approve = approve or (lambda summary: False)       # the final submit needs a yes
-        self.blocked = []
-        self.connus = {urlparse(url).hostname or ""}            # hosts and addresses the page may legitimately show
+        self.blocked, self.blocages = [], []                    # what was refused: for the result, and (host, reason, what) still to be written down
+        self.connus = {h for _, h, _ in self.verrou.permis}            # hosts and addresses the page may legitimately show
         self.suspects, self._vus = [], set()                    # planted instructions found on the pages: [(where, [patterns])]
         self.pw = self.browser = self.page = None
         self.slow = slow_ms
 
     # ---------------------------------------------------------------- lifecycle
     def start(self):
+        self._controler(self.url, "départ")
         from playwright.sync_api import sync_playwright
         self.pw = sync_playwright().start()
-        self.browser = launch(self.pw, self.headed)
-        ctx = self.browser.new_context(locale="fr-FR", viewport={"width": 1100, "height": 900})
-        ctx.route("**/*", self._gate)
-        self.page = ctx.new_page()
-        self.page.goto(self.url)
-        self.page.wait_for_selector("h1")
+        try:
+            self._ouvrir()
+        except Exception as e:
+            self.close()
+            if self.blocages and not isinstance(e, DomaineBloque):       # the portal's own address led somewhere else
+                raise DomaineBloque(self.blocages[-1][1]) from None
+            raise
         return self
 
+    def _ouvrir(self):
+        args = ["--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
+        if not urllib.request.getproxies():                               # behind a proxy the browser must be able to resolve it
+            args.append("--host-resolver-rules=" + self.verrou.regles_dns())
+        self.browser = launch(self.pw, self.headed, args)
+        ctx = self.browser.new_context(locale="fr-FR", viewport={"width": 1100, "height": 900}, service_workers="block", accept_downloads=False)
+        ctx.route("**/*", self._gate)
+        ctx.route_web_socket("**/*", self._socket)
+        self.page = ctx.new_page()
+        ctx.on("page", self._onglet)
+        self.cdp = ctx.new_cdp_session(self.page)                         # `route` does not see the hops of a redirect; this does
+        self.cdp.on("Fetch.requestPaused", self._saut)
+        self.cdp.send("Fetch.enable", {"patterns": [{"urlPattern": "*"}]})
+        self.page.goto(self.url)
+        self.page.wait_for_selector("h1")
+
+    # ---------------------------------------------------------------- the lock
+    def _bloquer(self, url, motif, quoi):
+        hote = hote_affichable(url)
+        self.blocages.append((hote, motif, quoi))
+        self.blocked.append(f"{hote} ({motif})")
+
+    def _controler(self, url, quoi):
+        motif = self.verrou.motif(url)
+        if motif:
+            self._bloquer(url, motif, quoi)
+            raise DomaineBloque(motif)
+
+    def _refuse(self, url, navigation, quoi):
+        """-> True when this request must not leave. data: and blob: hold their own content and reach no host: fine for an image, not for a page."""
+        if not navigation and url.startswith(("data:", "blob:")):
+            return False
+        motif = self.verrou.motif(url)
+        if motif:
+            self._bloquer(url, motif, quoi)
+        return bool(motif)
+
     def _gate(self, route):
-        u = route.request.url
-        if u.startswith(("data:", "blob:", "about:")) or urlparse(u).netloc in self.allowed:
-            return route.continue_()
-        self.blocked.append(u[:120])
-        return route.abort()
+        q = route.request
+        if self._refuse(q.url, q.is_navigation_request(), "navigation" if q.is_navigation_request() else "ressource"):
+            return route.abort("aborted")                                 # « aborted » : the page we were on stays
+        return route.continue_()
+
+    def _saut(self, e):
+        refuse = self._refuse(e["request"]["url"], e.get("resourceType") == "Document", "redirection" if e.get("redirectedRequestId") else "ressource")
+        try:
+            if refuse:
+                self.cdp.send("Fetch.failRequest", {"requestId": e["requestId"], "errorReason": "Aborted"})
+            else:
+                self.cdp.send("Fetch.continueRequest", {"requestId": e["requestId"]})
+        except Exception:                                                 # the request was cancelled, or the browser is closing: nothing left
+            pass
+
+    def _socket(self, ws):
+        self._bloquer(ws.url, "schema", "websocket")
+        ws.close()
+
+    def _onglet(self, page):
+        """The agent works in one tab: any other is closed (its requests go through _gate like the rest)."""
+        self._bloquer(page.url, "nouvel_onglet", "onglet")
+        page.close()
+
+    def _sur_place(self):
+        """The page we are about to read or act on is still the portal."""
+        if self.page.url.startswith("chrome-error:"):
+            raise PortalError("la page du portail ne répond plus")
+        self._controler(self.page.url, "page")
 
     def close(self):
         for o in (self.browser,):
@@ -156,6 +244,7 @@ class Portal:
     # ---------------------------------------------------------------- reading
     def snapshot(self):
         self.page.wait_for_timeout(120 + self.slow)
+        self._sur_place()
         return self._assainir(self.page.evaluate(SNAP_JS))
 
     # ---------------------------------------------------------------- untrusted text
@@ -239,6 +328,7 @@ class Portal:
     def _loc(self, ref):
         if not re.fullmatch(r"r\d+", str(ref)):
             raise PortalError(f"'{ref}' is not a control reference (like r7).")
+        self._sur_place()
         loc = self.page.locator(f'[data-ref="{ref}"]')
         if loc.count() != 1:
             raise PortalError(f"The reference {ref} is no longer on the page: read the page again.")
@@ -280,6 +370,8 @@ class Portal:
         return self.page.evaluate("() => (document.querySelector('main')||document.body).innerText")[:4000]
 
     def click(self, ref):
+        for quoi, url in self._loc(ref).evaluate(DESTINATIONS_JS):
+            self._controler(url, quoi)
         if self.is_final_submit(ref):
             if not self.approve(self.recap_text()):
                 raise PortalError("The user has not approved the submission. Do not submit.")
@@ -299,7 +391,7 @@ class Portal:
 
     def read_receipt(self):
         """-> {'reference': str, 'pairs': {label: value}} read from the page, or None when it is not the receipt."""
-        if not self.page.locator("#reference").count():
+        if self.verrou.motif(self.page.url) or not self.page.locator("#reference").count():
             return None
         pairs = self.page.evaluate("() => Array.from(document.querySelectorAll('main dl')).flatMap(dl => Array.from(dl.children).reduce((a,x,i,arr)=> x.tagName==='DT' ? a.concat([[x.textContent.trim(), (arr[i+1]||{}).textContent?.trim()||'']]) : a, []))")
         return {"reference": self.page.inner_text("#reference").strip(), "pairs": dict(pairs)}

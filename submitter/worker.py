@@ -8,7 +8,7 @@ import threading
 import traceback
 
 from .agent import run_agent
-from .browser import Portal
+from .browser import DomaineBloque, Portal
 from . import needs as N
 from .facts import build_facts
 from .policy import FailoverPolicy, GeminiPolicy, rule_policy
@@ -101,6 +101,8 @@ def main(given, out):
         res.pop("trace", None)
         res["model_calls"] = getattr(pol, "calls", 0)
         st["result"] = res
+    except DomaineBloque as e:
+        st["result"] = {"status": "refused", "summary": f"Rien n'a été envoyé : {e}. Les adresses permises se règlent avec FUNDPILOT_HOTES_AUTORISES."}
     except Exception as e:
         st["result"] = {"status": "error", "summary": f"{type(e).__name__}: {e}"}
         traceback.print_exc()

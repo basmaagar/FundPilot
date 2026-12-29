@@ -15,7 +15,7 @@ from agents.garde import detecter
 
 from . import valeurs
 from .actions import ACTIONS, valider
-from .browser import PortalError
+from .browser import DomaineBloque, PortalError
 from .facts import plain
 
 DECLARATION = re.compile(r"atteste|conditions|accepte|certifie|connaissance", re.I)
@@ -67,6 +67,9 @@ class Toolbox:
         """Write down what the browser noticed on its own since the last call."""
         while getattr(self.portal, "suspects", None):
             self.suspecter(*self.portal.suspects.pop(0))
+        while getattr(self.portal, "blocages", None):
+            hote, motif, quoi = self.portal.blocages.pop(0)
+            self.noter("domaine_bloque", hote, "bloque", "code", motif=motif, quoi=quoi)
 
     def _control(self, ref):
         for c in (self.snap or {}).get("controls", []):
@@ -174,7 +177,7 @@ class Toolbox:
         try:
             out = getattr(self, "t_" + name)(**{k: v for k, v in args.items()})
         except PortalError as e:
-            self._log(name, False, error=str(e)[:160], ref=args.get("ref"))
+            self._log(name, False, error=str(e)[:160], ref=args.get("ref"), refus=isinstance(e, DomaineBloque))
             return {"ok": False, "error": str(e)}
         except TypeError as e:
             self._log(name, False, error="bad arguments")
