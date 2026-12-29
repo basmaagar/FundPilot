@@ -1,0 +1,3 @@
+# Un script sh avec des fins de ligne Windows ne démarre pas.
+*.sh text eol=lf
+tools/hooks/* text eol=lf

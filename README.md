@@ -103,6 +103,7 @@ python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_piece
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
 python -m unittest storage.test_storage storage.test_lien storage.test_images submitter.test_submitter
 python -m unittest submitter.test_injection submitter.test_domaine submitter.test_plafonds audit.test_audit submitter.test_journal submitter.test_controle
+python -m unittest tools.test_securite
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines identity.test_sans_reseau
 python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api api.test_barrieres api.test_envois api.test_controle
 npm --prefix web run build; npm --prefix web run build:e2e
@@ -111,6 +112,22 @@ python -m unittest web.tests.test_concept web.tests.test_telephone      # page d
 ```
 
 `storage.test_storage` demande `moto[s3]` pour ses tests S3 ; les autres tests n'ont besoin ni de réseau ni de clé.
+
+## Secrets et dépendances
+
+```powershell
+winget install Gitleaks.Gitleaks ; pipx install pip-audit                # une fois
+powershell -ExecutionPolicy Bypass -File tools\securite.ps1              # ou : sh tools/securite.sh
+git config core.hooksPath tools/hooks                                    # facultatif : refuse un commit qui contient un secret
+```
+
+Le script cherche des secrets dans tout l'historique (gitleaks), des paquets Python vulnérables (pip-audit) et des paquets npm vulnérables (`npm audit`, jamais `--force`), puis affiche un résumé. **Il liste, il ne corrige rien** : une mise à jour se décide et se teste à la main. Un secret trouvé n'est jamais affiché. Les noms et versions des paquets sont envoyés à PyPI et à npm ; rien d'autre ne sort.
+
+> **À faire à la main : le secret n8n.** Considérez tout secret n8n déjà écrit dans un workflow, un commit ou un message comme connu.
+> 1. Changez-le : une nouvelle longue valeur aléatoire dans `FUNDPILOT_N8N_SECRET` (`.env`) et dans les nœuds des deux workflows de n8n ; l'ancien ne doit plus être accepté.
+> 2. Nettoyez l'historique de chaque dépôt où il a été écrit, après une copie de sauvegarde : `git filter-repo --replace-text remplacements.txt` (une ligne `ancien-secret==>SUPPRIME`), puis `git push --force` et un nouveau clone partout. Ne commitez pas `remplacements.txt`.
+>
+> Nettoyer l'historique ne suffit pas : une copie a pu être faite avant. C'est le changement de l'étape 1 qui protège.
 
 ## Envoi d'e-mails avec n8n
 
