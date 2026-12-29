@@ -2,6 +2,8 @@
 import json
 import unittest
 
+from dossier import test_env  # noqa: F401 - never the real audit log of data/
+
 from dossier import agent as A, finance, prose, sample as S, templates as T
 from kb import eligibility as elig
 

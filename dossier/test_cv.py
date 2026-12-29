@@ -1,6 +1,8 @@
 import copy
 import re
 import unittest
+
+from dossier import test_env  # noqa: F401 - never the real audit log of data/
 import zipfile
 from io import BytesIO
 

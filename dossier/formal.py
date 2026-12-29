@@ -196,8 +196,9 @@ def check(raw, out):
     return p
 
 
-def model_rewrite(items, llm, tries=2):
-    """items: {key: raw}. One JSON call for all fields; each field is checked separately; failed ones get one retry. -> {key: text}."""
+def model_rewrite(items, llm, tries=2, refused=None):
+    """items: {key: raw}. One JSON call for all fields; each field is checked separately; failed ones get one retry. -> {key: text}.
+    refused: a dict that receives {key: problems} for the rewrites that were not kept."""
     if llm is None or not getattr(llm, "available", False) or not items:
         return {}
     accepted, pending, feedback = {}, dict(items), {}
@@ -223,10 +224,12 @@ def model_rewrite(items, llm, tries=2):
                     feedback.pop(k, None)
                 else:
                     feedback[k] = probs
+    if refused is not None:
+        refused.update(feedback)
     return accepted
 
 
-def make_formal(record, llm=None, validated=()):
+def make_formal(record, llm=None, validated=(), refused=None):
     """-> (formal {key: sentence(s)}, origin {key: 'model'|'rules'}, review [keys still in first person]).
     validated: keys whose text the person has already validated; they are never sent to the model."""
     formal, origin, review = {}, {}, []
@@ -237,7 +240,7 @@ def make_formal(record, llm=None, validated=()):
         if rv:
             review.append(k)
     todo = {k: clean(v) for k, v in raw.items() if k in FORMAL_KEYS and k not in validated and not (k == "team_description" and clean(v).lower() in ("seul", "seule"))}
-    for k, text in model_rewrite(todo, llm).items():
+    for k, text in model_rewrite(todo, llm, refused=refused).items():
         formal[k], origin[k] = cap(text.rstrip(".")) + ".", "model"
         if k in review:
             review.remove(k)

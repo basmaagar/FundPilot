@@ -4,7 +4,7 @@ Une base SQLite locale qui dit ce que l'agent de dépôt a fait, refusé, bloqu�
 
 - **Chemin** : `data/audit/journal.sqlite` (jamais versionné), ou `FUNDPILOT_AUDIT_DB`. En mode WAL, évitez un dossier synchronisé (OneDrive, Dropbox) : la synchronisation peut verrouiller ou abîmer la base, et l'enverrait dans le nuage.
 - **Écriture** : `Journal.ajouter`, et rien d'autre. Un évènement est durable avant que l'agent n'agisse ; si l'écriture échoue, l'agent s'arrête.
-- **Schéma** : `migrations/0001_journal.sql`, puis `0002_...` ; la version appliquée est dans `PRAGMA user_version`.
+- **Schéma** : `migrations/0001_journal.sql`, `0002_controles_et_arret.sql`, puis la suivante ; la version appliquée est dans `PRAGMA user_version`.
 
 ## Ce qui est noté
 
@@ -19,8 +19,10 @@ Une base SQLite locale qui dit ce que l'agent de dépôt a fait, refusé, bloqu�
 | `consentement` | `lancement`, `declarations`, `envoi_final`, `reprise` | `accorde` ou `refuse` |
 | `envoi` | hôte du portail | `engage`, `demande`, `recu` |
 | `erreur` | `agent` | `arret` |
+| `texte_refuse` | section ou champ du dossier | `texte_deterministe` (motifs : `nombre_non_calcule`, `promesse`, `cin_hors_dossier`...) |
+| `arret_utilisateur` | `agent` | `arret`, ou `envoi_incertain` si l'envoi était déjà parti |
 
-`id_depot` et `id_session` sont des pseudonymes tirés au hasard. Les échanges avec l'assistant sont sous un pseudonyme `assistant_...`, un par lancement de l'application ; leurs jetons sont estimés.
+`id_depot` et `id_session` sont des pseudonymes tirés au hasard. Les échanges avec l'assistant sont sous un pseudonyme `assistant_...`, un par lancement de l'application ; leurs jetons sont estimés. Les textes refusés pendant la construction d'un dossier sont sous un pseudonyme `dossier_...`.
 
 ## La chaîne d'empreintes
 

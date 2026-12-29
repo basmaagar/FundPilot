@@ -14,6 +14,7 @@ import unicodedata
 import zipfile
 from io import BytesIO
 
+from . import controles
 from . import cv as cvmod
 from . import fields as F
 from . import formal as formalmod
@@ -264,6 +265,17 @@ def check_text(text, section, ctx):
     return problems
 
 
+def _problems(text, section, ctx):
+    """(what to tell the model, codes for the audit log); both empty = accepted."""
+    codes = controles.controler(text, ctx)
+    drafting = check_text(text, section, ctx)
+    return drafting + controles.consignes(codes), codes or ([controles.REDACTION] if drafting else [])
+
+
+def _refuse(ctx, section, codes):
+    ctx.setdefault("refus", []).append((section, codes))
+
+
 def draft(section, ctx, llm, max_tries=2):
     """-> (text, origin) with origin 'model' or 'template'. The model sees only the facts of this section."""
     base = prose.fallback(section, ctx["record"], ctx)
@@ -271,7 +283,7 @@ def draft(section, ctx, llm, max_tries=2):
         return base, "template"
     facts = prose.facts_for(section, ctx["record"], ctx.get("formal"))
     spec = prose.SECTIONS[section]
-    feedback = ""
+    feedback, codes = "", []
     for _ in range(max_tries):
         out = llm.write(f"Rédige en français la section « {spec['title']} » d'un dossier de financement, en un ou deux paragraphes de {spec['words'][0]} à {spec['words'][1]} mots, "
                         "ton professionnel et sobre. Utilise UNIQUEMENT les faits JSON ci-dessous : n'invente aucun chiffre, nom, date, client ou promesse ; "
@@ -279,10 +291,12 @@ def draft(section, ctx, llm, max_tries=2):
                         system="Tu es un conseiller qui rédige des dossiers de financement pour des très petites entreprises marocaines.")
         if not out:
             break
-        problems = check_text(out, section, ctx)
+        problems, codes = _problems(out, section, ctx)
         if not problems:
             return out.strip(), "model"
         feedback = "\nCorrige ces problèmes de ta version précédente : " + " ; ".join(problems)
+    if codes:
+        _refuse(ctx, section, codes)
     return base, "template"
 
 
@@ -306,7 +320,7 @@ def draft_many(sections, ctx, llm, workers=4):
     keys = {s: _cache_key(s, ctx) for s in todo}
     with _CACHE_LOCK:
         for s in list(todo):
-            if keys[s] in _CACHE:
+            if keys[s] in _CACHE and not controles.controler(_CACHE[keys[s]], ctx):
                 out[s] = (_CACHE[keys[s]], "model")
                 todo.remove(s)
     pending = list(todo)
@@ -320,7 +334,7 @@ def draft_many(sections, ctx, llm, workers=4):
         if isinstance(got, dict):
             for s in list(pending):
                 t = got.get(s)
-                if isinstance(t, str) and t.strip() and not check_text(t, s, ctx):
+                if isinstance(t, str) and t.strip() and not _problems(t, s, ctx)[0]:
                     out[s] = (t.strip(), "model")
                     pending.remove(s)
     if pending:                                                  # refused or not answered: one by one, in parallel
@@ -364,7 +378,7 @@ def suggest_texts(record, keys, llm):
         if not isinstance(t, str) or not 40 <= len(t.strip()) <= 700:
             continue
         nums = {round(F.to_number(m.group(0)) or -1) for m in re.finditer(r"\d[\d\s .,]*\d|\d", t)}
-        if nums - known - SAFE_NUMBERS or re.search(r"https?://|www\.|@|\[|\*\*", t):
+        if nums - known - SAFE_NUMBERS or re.search(r"https?://|www\.|@|\[|\*\*", t) or controles.promesse(t) or controles.personnels(t, record):
             continue
         out[k] = t.strip()
     return out
@@ -462,14 +476,29 @@ def build_all(dossier, program, identity, profile, llm=None, today=None, progres
     validated: fields holding a reused text the person has validated: no model call rewrites them."""
     tick = progress or (lambda f, t: None)
     tick(0.05, "Mise en forme des textes du porteur")
-    formal_texts, forigin, review = formalmod.make_formal(dossier.record, llm, validated)
+    refused = {}
+    formal_texts, forigin, review = formalmod.make_formal(dossier.record, llm, validated, refused)
     ctx = templates.make_context(dossier.record, program, identity, profile, today=today, formal_texts=formal_texts)
+    ctx["refus"] = [(k, [controles.NOMBRE if any("nombres" in p for p in v) else controles.REDACTION]) for k, v in refused.items()]
+    known = controles.permis(ctx)
+    for k in [k for k, o in forigin.items() if o == "model"]:                        # the last word on every rewritten field
+        codes = controles.controler(formal_texts[k], ctx, known)
+        if codes:
+            formal_texts[k], still_first_person = formalmod.rules(k, dossier.record[k])
+            forigin[k] = "rules"
+            review += [k] if still_first_person and k not in review else []
+            _refuse(ctx, k, codes)
     ctx["pieces"] = list(pieces or [])
     tick(0.25, "Rédaction des sections")
     wanted = []
     for d in dossier.doc_ids:
         wanted += [x for x in DOC_SECTIONS.get(d, []) if x not in wanted]
     drafted = draft_many(wanted, ctx, llm)
+    for s, (text, origin) in drafted.items():                                        # and on every section, wherever it comes from (cache included)
+        codes = controles.controler(text, ctx, known) if origin == "model" else []
+        if codes:
+            drafted[s] = (prose.fallback(s, ctx["record"], ctx), "template")
+            _refuse(ctx, s, codes)
     narr = {k: v[0] for k, v in drafted.items()}
     ctx["narr"] = narr
     origins = {d: "model" for d in dossier.doc_ids for x in DOC_SECTIONS.get(d, []) if drafted[x][1] == "model"}
@@ -483,6 +512,17 @@ def build_all(dossier, program, identity, profile, llm=None, today=None, progres
             files[templates.FILENAMES["cv_promoters"] + ".pdf"] = pdf
     rep = report(dossier, ctx, origins, review)
     rep["formal_origin"] = forigin
+    rep["refus"] = [{"texte": s, "motifs": codes} for s, codes in ctx["refus"]]
+    name = lambda s: prose.SECTIONS[s]["title"] if s in prose.SECTIONS else F.BY_KEY[s]["label"]
+    if ctx["refus"]:
+        logged = controles.journaliser(ctx["refus"])
+        rep["findings"].append(("warning", "Textes proposés par le modèle et refusés par les contrôles ; le texte standard les remplace : " +
+                                ", ".join(dict.fromkeys(name(s) for s, _ in ctx["refus"])) + "." + ("" if logged else " Ce refus n'a pas pu être noté dans le journal d'audit.")))
+    promises = [name(k) for k, t in formal_texts.items() if controles.promesse(t)]
+    if controles.promesse((dossier.record.get("cv") or {}).get("profile") or ""):
+        promises.append("Profil du CV")
+    if promises:                                                                     # the person's own words: never rewritten, but said
+        rep["findings"].append(("warning", "Une promesse de résultat ou d'obtention est écrite dans : " + ", ".join(promises) + ". Reformulez : personne ne peut la garantir."))
     files["Rapport_de_preparation.docx"] = report_docx(rep, ctx).to_bytes()
     tick(1.0, "Terminé")
     return {"files": files, "report": rep}

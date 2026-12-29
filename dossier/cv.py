@@ -12,6 +12,8 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from . import controles
+
 EMPTY = {"profile": "", "experiences": [], "education": [], "skills": [], "languages": [], "tools": [], "achievements": []}
 LEVELS = ("langue maternelle", "courant", "bon niveau", "intermédiaire", "notions", "débutant")
 DIPLOMA = re.compile(r"\b(licence|master|bac|baccalaur|dipl[oô]m|doctorat|ing[ée]nieur|certificat|bts|dut|dts|technicien|formation|ofppt|cycle|mba)", re.I)
@@ -176,7 +178,8 @@ def propose_profile(record, cv, llm):
                       system="Tu rédiges le résumé d'un CV. Le candidat relira et corrigera.")
     t = (got or {}).get("profile") if isinstance(got, dict) else None
     known = _numbers(json.dumps(facts, ensure_ascii=False))
-    if not isinstance(t, str) or not 120 <= len(t.strip()) <= 600 or _numbers(t) - known or re.search(r"https?://|www\.|@|\[|\*\*", t):
+    if not isinstance(t, str) or not 120 <= len(t.strip()) <= 600 or _numbers(t) - known or re.search(r"https?://|www\.|@|\[|\*\*", t) \
+            or controles.promesse(t) or controles.personnels(t, facts):
         return base, "template"
     return _clean(t), "model"
 
