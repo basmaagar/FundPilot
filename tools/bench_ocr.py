@@ -2,13 +2,12 @@
 
     python -m tools.bench_ocr --in data/warped --gt data/ground_truth.json
     python -m tools.bench_ocr --variants tesseract,rapidocr,ensemble
-    python -m tools.bench_ocr --variants ensemble,ensemble+gemini      (needs GEMINI_API_KEY; sends field crops)
 
-Variants: tesseract, rapidocr, paddle, ensemble (= rapidocr + tesseract, best reading per field),
-and any of them with "+gemini" (single low-confidence crops go to Gemini vision, capped per card side).
+Variants: tesseract, rapidocr, paddle, ensemble (= rapidocr + tesseract, best reading per field).
+Everything runs on this computer: no image leaves it.
 
-Prints one table (exact-match rate per field and variant), the MRZ check-digit pass rate, seconds per
-card and Gemini calls. Saves data/ocr/benchmark.json and data/ocr/errors_<variant>.txt, so the
+Prints one table (exact-match rate per field and variant), the MRZ check-digit pass rate and seconds per
+card. Saves data/ocr/benchmark.json and data/ocr/errors_<variant>.txt, so the
 mistakes of each variant can be compared (send me errors_<variant>.txt to tune the next step).
 """
 import argparse
@@ -31,32 +30,22 @@ def load_cards(src, limit):
     return cards
 
 
-def run_variant(variant, cards, layout):
-    engine, _, extra = variant.partition("+")
-    fallback = None
-    if extra == "gemini":
-        from identity import ocr_fallback
-        fallback = ocr_fallback.Fallback()
-        if not fallback.key:
-            raise SystemExit("Variant with +gemini needs GEMINI_API_KEY in the environment.")
-    results, t0, calls = [], time.time(), 0
+def run_variant(engine, cards, layout):
+    results, t0 = [], time.time()
     for side, reader in (("front", ocr.read_front), ("back", ocr.read_back)):
         for name, img in cards[side]:
-            if fallback:
-                fallback.calls = 0
             try:
-                res = reader(img, engine, layout, fallback)
+                res = reader(img, engine, layout)
             except Exception as e:                                  # one broken card must not stop the run
-                print(f"  {variant}: {name} failed ({type(e).__name__}: {e})")
+                print(f"  {engine}: {name} failed ({type(e).__name__}: {e})")
                 res = {"side": side, "fields": {}, "flags": [f"failed: {e}"], "regions": {}}
             res["file"] = name
             results.append(res)
-            calls += fallback.calls if fallback else 0
     ocr.crosscheck_with_mrz(results)
     n = max(1, sum(len(v) for v in cards.values()))
     backs = [r for r in results if r["side"] == "back"]
     mrz_ok = sum(1 for r in backs if r.get("mrz", {}).get("checks", {}).get("all"))
-    return {"results": results, "seconds_per_card": (time.time() - t0) / n, "gemini_calls": calls,
+    return {"results": results, "seconds_per_card": (time.time() - t0) / n,
             "mrz_all_ok": mrz_ok, "backs": len(backs)}
 
 
@@ -90,7 +79,7 @@ def main():
             continue
         if gt:
             stats[v], misses = ocr.score(runs[v]["results"], gt)
-            (out / f"errors_{v.replace('+', '_')}.txt").write_text("\n".join(misses), encoding="utf-8")
+            (out / f"errors_{v}.txt").write_text("\n".join(misses), encoding="utf-8")
     if not runs:
         return
 
@@ -113,15 +102,13 @@ def main():
         sim = sum(x["sim"] for x in s.values())
         summary[n] = {"exact": exact / total if total else None, "similarity": sim / total if total else None,
                       "mrz_all_ok": runs[n]["mrz_all_ok"], "backs": runs[n]["backs"],
-                      "seconds_per_card": round(runs[n]["seconds_per_card"], 2),
-                      "gemini_calls": runs[n]["gemini_calls"]}
+                      "seconds_per_card": round(runs[n]["seconds_per_card"], 2)}
     print("-" * (28 + w * len(names)))
     for label, fmt, getter in (
             ("all fields exact", "{:.0%}", lambda m: m["exact"]),
             ("all fields similarity", "{:.2f}", lambda m: m["similarity"]),
             ("MRZ fully valid", None, lambda m: f"{m['mrz_all_ok']}/{m['backs']}"),
-            ("seconds per card", "{:.1f}", lambda m: m["seconds_per_card"]),
-            ("Gemini calls", "{}", lambda m: m["gemini_calls"])):
+            ("seconds per card", "{:.1f}", lambda m: m["seconds_per_card"])):
         row = f"{label:<28}"
         for n in names:
             v = getter(summary[n])

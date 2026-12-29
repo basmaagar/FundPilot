@@ -1,8 +1,6 @@
-"""Offline tests for the OCR engines, the ensemble and the Gemini crop fallback.
-No key, no network: Gemini is replaced by a fake. Run:  python -m unittest identity.test_ocr_engines -v
+"""Offline tests for the OCR engines, the ensemble and the unread fields.
+No key, no network. Run:  python -m unittest identity.test_ocr_engines -v
 """
-import base64
-import json
 import unittest
 from unittest import mock
 
@@ -10,14 +8,6 @@ import cv2
 import numpy as np
 
 from identity import ocr_extract as ocr
-from identity import ocr_fallback
-from rag import gemini
-
-KEY = "test-key"
-
-
-def reply(text):
-    return {"candidates": [{"content": {"parts": [{"text": text}]}, "finishReason": "STOP"}]}
 
 
 def text_image(text, w=700, h=90, scale=1.0):
@@ -113,124 +103,40 @@ class TestEnsemble(unittest.TestCase):
         self.assertIsNotNone(parsed)       # plumbing only: line 1 alone is read three times here
 
 
-class TestFallbackClient(unittest.TestCase):
-    def crop(self):
-        return text_image("AB123456", w=300, h=60)
+class TestUnreadFields(unittest.TestCase):
+    """What the local OCR cannot read stays empty: nothing else is asked, the person takes the photo again or types the field."""
 
-    def test_sends_one_png_crop_and_the_transcription_comes_back(self):
-        seen = {}
-
-        def post(path, body, key, **kw):
-            seen.update(path=path, body=body, key=key)
-            return reply('{"text": "AB123456"}')
-        with mock.patch.object(gemini, "_post", side_effect=post):
-            fb = ocr_fallback.Fallback(key=KEY)
-            self.assertEqual(fb.read(self.crop(), "cin"), "AB123456")
-        parts = seen["body"]["contents"][0]["parts"]
-        self.assertEqual(len(parts), 2)                                   # one image + the prompt
-        png = base64.b64decode(parts[0]["inline_data"]["data"])
-        self.assertTrue(png.startswith(b"\x89PNG"))
-        self.assertEqual(cv2.imdecode(np.frombuffer(png, np.uint8), 1).shape[:2], (60, 300))
-        self.assertNotIn(KEY, seen["path"])
-        self.assertEqual(fb.calls, 1)
-
-    def test_large_crops_are_shrunk(self):
-        fb = ocr_fallback.Fallback(key=KEY)
-        png = fb._png(np.zeros((1200, 2400, 3), np.uint8))
-        self.assertLessEqual(max(cv2.imdecode(np.frombuffer(png, np.uint8), 1).shape[:2]), ocr_fallback.MAX_SIDE)
-
-    def test_unreadable_errors_and_missing_key_return_none(self):
-        with mock.patch.object(gemini, "_post", return_value=reply('{"text": "AB1?3456"}')):
-            self.assertIsNone(ocr_fallback.Fallback(key=KEY).read(self.crop(), "cin"))
-        with mock.patch.object(gemini, "_post", side_effect=gemini.GeminiError("HTTP 429")):
-            fb = ocr_fallback.Fallback(key=KEY)
-            self.assertIsNone(fb.read(self.crop(), "cin"))
-            self.assertEqual(fb.log[-1][2], "GeminiError")
-        with mock.patch.object(gemini, "_post", return_value=reply("not json")):
-            self.assertIsNone(ocr_fallback.Fallback(key=KEY).read(self.crop(), "cin"))
-        with mock.patch.dict("os.environ", {}, clear=True):
-            with mock.patch.object(gemini, "_post") as post:
-                self.assertIsNone(ocr_fallback.Fallback().read(self.crop(), "cin"))
-                post.assert_not_called()
-
-    def test_call_cap_and_mrz_reserve(self):
-        fb = ocr_fallback.Fallback(key=KEY, max_calls=8)
-        self.assertTrue(fb.can("field") and fb.can("mrz"))
-        fb.calls = 5
-        self.assertFalse(fb.can("field"))              # 3 calls stay reserved for the MRZ
-        self.assertTrue(fb.can("mrz"))
-        fb.calls = 6
-        self.assertFalse(fb.can("mrz"))
-
-
-class TestFallbackInReading(unittest.TestCase):
     def setUp(self):
         self.img = np.full((200, 400, 3), 255, np.uint8)
 
-    def fb(self, answer):
-        return mock.patch.object(gemini, "_post", return_value=reply(json.dumps({"text": answer})))
-
-    def test_weak_field_is_filled_and_marked(self):
-        with FakeEngines(a=("", 0)), self.fb("25-12-2001"):
-            f, raw = ocr.read_fields(self.img, "a", BOXES, ocr_fallback.Fallback(key=KEY))
-        d = f["birth_date"]
-        self.assertEqual((d["value"], d["source"], d["engine"]), ("2001-12-25", "gemini_vision", "gemini_vision"))
-        self.assertIn("fallback", d["flags"][0])
-        self.assertEqual(raw["birth_date"]["fallback"], "2001-12-25")
-
-    def test_invalid_answer_is_ignored(self):
-        with FakeEngines(a=("", 0)), self.fb("99-99-9999"):
-            f, _ = ocr.read_fields(self.img, "a", BOXES, ocr_fallback.Fallback(key=KEY))
-        self.assertNotIn("birth_date", f)
-        with FakeEngines(a=("", 0)), self.fb("1850-01-01"):               # implausible year
-            f, _ = ocr.read_fields(self.img, "a", BOXES, ocr_fallback.Fallback(key=KEY))
-        self.assertNotIn("birth_date", f)
-
-    def test_confident_fields_never_reach_gemini(self):
-        with FakeEngines(a=("25-12-2001", 0.95)), mock.patch.object(gemini, "_post") as post:
-            f, _ = ocr.read_fields(self.img, "a", {"birth_date": BOXES["birth_date"]},
-                                   ocr_fallback.Fallback(key=KEY))
-        post.assert_not_called()
-        self.assertEqual(f["birth_date"]["source"], "region")
-
-    def test_low_confidence_value_is_replaced_and_the_ocr_reading_is_noted(self):
-        with FakeEngines(a=("25-12-2001", 0.3)), self.fb("26-12-2001"):
-            f, _ = ocr.read_fields(self.img, "a", {"birth_date": BOXES["birth_date"]},
-                                   ocr_fallback.Fallback(key=KEY))
-        self.assertEqual(f["birth_date"]["value"], "2001-12-26")
-        self.assertIn("OCR read", f["birth_date"]["flags"][0])
-
-    def test_no_fallback_object_means_no_call(self):
-        with FakeEngines(a=("", 0)), mock.patch.object(gemini, "_post") as post:
-            f, _ = ocr.read_fields(self.img, "a", BOXES, None)
-        post.assert_not_called()
+    def test_an_unread_field_stays_unread(self):
+        with FakeEngines(a=("", 0)):
+            f, raw = ocr.read_fields(self.img, "a", BOXES)
         self.assertEqual(f, {})
+        self.assertEqual(raw["birth_date"]["text"], "")
 
-    def test_fields_stop_before_the_mrz_reserve(self):
-        many = {f"f{i}": {"box": [0.1, 0.1, 0.9, 0.3], "kind": "name"} for i in range(10)}
-        with FakeEngines(a=("", 0)), self.fb("ALAMI") as post:
-            fb = ocr_fallback.Fallback(key=KEY, max_calls=8)
-            f, _ = ocr.read_fields(self.img, "a", many, fb)
-        self.assertEqual(len(f), 5)
-        self.assertEqual(post.call_count, 5)
+    def test_an_invalid_reading_is_not_a_value(self):
+        with FakeEngines(a=("99-99-9999", 0.9)):
+            f, _ = ocr.read_fields(self.img, "a", {"birth_date": BOXES["birth_date"]})
+        self.assertNotIn("birth_date", f)
 
-    def test_mrz_fallback_is_used_only_when_check_digits_pass(self):
-        l1, l2, l3 = valid_mrz()
+    def test_a_low_confidence_reading_is_kept_as_it_is(self):
+        with FakeEngines(a=("25-12-2001", 0.3)):
+            f, _ = ocr.read_fields(self.img, "a", {"birth_date": BOXES["birth_date"]})
+        d = f["birth_date"]
+        self.assertEqual((d["value"], d["conf"], d["source"], d["engine"]), ("2001-12-25", 0.3, "region", "a"))
+
+    def test_the_mrz_is_read_locally_and_garbage_is_not_an_exception(self):
+        lines = valid_mrz()
         boxes = {f"mrz_line{i}": {"box": [0.0, 0.1 + 0.2 * i, 1.0, 0.25 + 0.2 * i], "kind": "mrz"} for i in (1, 2, 3)}
-        answers = iter([l1, l2, l3])
-        with FakeEngines(a=("", 0)), mock.patch.object(
-                gemini, "_post", side_effect=lambda *a, **k: reply(json.dumps({"text": next(answers)}))):
-            m = ocr.best_mrz(self.img, "a", boxes, ocr_fallback.Fallback(key=KEY))
+        with FakeEngines(a=("", 0)), mock.patch.object(ocr, "mrz_from_boxes", return_value=ocr.parse_mrz(list(lines), 0.8)):
+            m = ocr.best_mrz(self.img, "a", boxes)
         self.assertTrue(m["mrz"]["checks"]["all"])
-        self.assertTrue(m["mrz"]["fallback"])
-        self.assertEqual(m["last_name"]["value"], "BENNANI")
-        self.assertEqual(m["cin_number"]["value"], "AB123456")
-        # garbage from Gemini: nothing better than "no MRZ", but never an exception
-        junk = iter(["X" * 30] * 3)
-        with FakeEngines(a=("", 0)), mock.patch.object(
-                gemini, "_post", side_effect=lambda *a, **k: reply(json.dumps({"text": next(junk)}))):
-            m = ocr.best_mrz(self.img, "a", boxes, ocr_fallback.Fallback(key=KEY))
-        self.assertFalse(m["mrz"]["checks"]["all"])
+        self.assertEqual((m["last_name"]["value"], m["cin_number"]["value"]), ("BENNANI", "AB123456"))
+        with FakeEngines(a=("", 0)), mock.patch.object(ocr, "mrz_from_boxes", return_value=ocr.parse_mrz(["X" * 30] * 3, 0.8)):
+            self.assertFalse(ocr.best_mrz(self.img, "a", boxes)["mrz"]["checks"]["all"])
+        with FakeEngines(a=("", 0)):
+            self.assertIsNone(ocr.best_mrz(self.img, "a", boxes))
 
 
 class TestScore(unittest.TestCase):

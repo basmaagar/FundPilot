@@ -22,21 +22,19 @@ export default function Identity() {
   const next = async () => { if (await run(() => post('/identity/continue'))) go('/dossier') }
   const read = async () => { setReading(true); await send('read'); setReading(false) }
   const save = () => run(async () => setSaved((await post<{ path: string }>('/identity/save')).path))
-  // dit seulement quand c'est vrai : application ouverte sur cet ordinateur, pas de stockage distant, pas d'envoi à Gemini autorisé
-  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname) && v.store !== 'S3Store' && !v.consent_gemini
+  // dit seulement quand c'est vrai : application ouverte sur cet ordinateur, pas de stockage distant
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname) && v.store !== 'S3Store'
   const s = v.settings
   const set = (json: object) => void send('settings', json)
 
   return (
     <Screen step={2} eyebrow="Étape 3 · Identité" title="Vérifier votre identité"
-      lede="Votre CIN et votre visage sont comparés sur cet ordinateur. Les images restent locales et sont effacées après usage ; seul le secours Gemini, désactivé par défaut et soumis à votre consentement, enverrait des extraits.">
+      lede="Votre CIN et votre visage sont comparés sur cet ordinateur. Les images sont lues ici, jamais par un modèle en ligne, et effacées après usage.">
       {v.route ? <p className="muted"><strong>Programme retenu :</strong> {v.route}. La vérification d’identité est nécessaire pour créer le dossier complet.</p>
         : <Alert>Aucun programme n’est encore retenu. Vous pouvez vérifier votre identité maintenant, mais choisissez un programme ou un objectif depuis l’accueil pour créer votre dossier.</Alert>}
       <Expander title="Réglages avancés (lecture de la carte, reconnaissance faciale)">
         <Select label="Moteur OCR" value={s.engine} options={v.engines.map((e) => ({ value: e, label: e }))} onChange={(engine) => set({ engine })}
           help="ensemble = RapidOCR + Tesseract, meilleure lecture par champ. Lancez python -m tools.bench_ocr pour comparer." />
-        <Check checked={s.use_gemini} onChange={(use_gemini) => set({ use_gemini })}>Secours Gemini vision (un champ à la fois). Seuls les champs peu fiables sont envoyés, et seulement si vous y consentez plus bas.</Check>
-        {s.use_gemini && !v.gemini_key && <p className="muted">Aucune clé Gemini configurée (<code>GEMINI_API_KEYS</code> dans <code>.env</code>) : le secours reste désactivé.</p>}
         <Select label="Moteur de reconnaissance faciale" value={s.backend} options={v.backends.map((e) => ({ value: e, label: e }))} onChange={(backend) => set({ backend })} />
         <Check checked={s.cropped} onChange={(cropped) => set({ cropped })}>Les photos sont déjà recadrées sur la carte</Check>
         <p className="muted">Astuce : lancez d’abord face_match.py pour que le seuil vienne de vos propres mesures FAR/FRR.</p>
@@ -44,13 +42,10 @@ export default function Identity() {
 
       <h2>Confidentialité et consentement</h2>
       <Check checked={v.consent} disabled={busy} onChange={(agree) => send('consent', { agree })}>{v.consent_text}</Check>
-      <Check checked={v.consent_gemini} disabled={busy || !v.consent} onChange={(gemini) => send('consent', { agree: true, gemini })}>
-        J’autorise aussi l’envoi de recadrages de champs à Google Gemini quand l’OCR hésite (uniquement si activé dans les réglages avancés).</Check>
       <button disabled={busy} onClick={() => { setSaved(''); void send('forget') }}>Supprimer mes données maintenant</button>
       <p className="muted" style={{ marginTop: '.6rem' }}>Stockage : {v.store}{v.encrypted && ' (chiffré)'} - images supprimées après traitement, au plus {v.minutes} min.</p>
-      {s.use_gemini && !v.consent_gemini && <Alert level="warning">Le secours Gemini est activé mais vous ne l’avez pas autorisé plus haut : il ne sera pas utilisé.</Alert>}
 
-      <h2>Votre CIN</h2>
+      <h2 id="cin">Votre CIN</h2>
       <p>{local && 'Votre CIN reste chez vous. '}<a className="why" href="/concept#preuve" target="_blank" rel="noreferrer">Pourquoi ce scan ?<span className="sr"> (nouvel onglet)</span></a></p>
       <Scanner v={v} reading={reading} />
       <Tabs label="Comment fournir votre CIN" tabs={[
@@ -239,6 +234,9 @@ function Phone({ v, busy, send }: Part) {
 function Correction({ v, busy, send }: Part) {
   const [form, setForm] = useState<Record<string, string>>(() => Object.fromEntries(v.fields!.map((f) => [f.key, f.value])))
   const [shown, setShown] = useState(false)
+  const [checked, setChecked] = useState(false)
+  const missing = v.fields!.filter((f) => !f.read)
+  const typed = missing.some((f) => form[f.key].trim())
   // une remarque de lecture cite parfois la valeur lue, entre guillemets
   const note = (t: string) => (shown ? t : t.replace(/'[^']*'|"[^"]*"/g, HIDDEN))
   return (
@@ -246,13 +244,18 @@ function Correction({ v, busy, send }: Part) {
       <h2>Vérifiez et corrigez les données</h2>
       {v.flags.map((f) => <Alert key={f} level="warning">{f}</Alert>)}
       {v.mrz && <Alert level={v.mrz.ok ? 'success' : 'warning'}>Chiffres de contrôle MRZ : {v.mrz.ok ? 'tous valides' : `certains échouent (${v.mrz.failed.join(', ')})`}</Alert>}
+      {missing.length > 0 && <Alert level="warning">
+        Champs non lus : {missing.map((f) => f.label.replace(' (non lu)', '')).join(', ')}. Reprenez la photo de la carte (bien à plat, sans reflet), ou saisissez ces champs à la main ci-dessous.{' '}
+        <button type="button" disabled={busy} onClick={() => { void send('clear'); document.getElementById('cin')?.scrollIntoView() }}>Reprendre la photo</button>
+      </Alert>}
       <p>Les valeurs sont masquées. Affichez-les, à l’abri des regards, le temps de les comparer à votre carte.</p>
       <button type="button" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? 'Masquer les valeurs' : 'Afficher les valeurs pour les vérifier'}</button>
-      <form className={shown ? '' : 'masked'} onSubmit={(e) => { e.preventDefault(); setShown(false); void send('confirm', form) }}>
+      <form className={shown ? '' : 'masked'} onSubmit={(e) => { e.preventDefault(); setShown(false); void send('confirm', { ...form, manual_ok: checked }) }}>
         <div className="grid2" style={{ gap: '0 1.2rem' }}>
           {v.fields!.map((f) => <Text key={f.key} label={f.label} value={form[f.key]} help={f.sure ? note(f.note) || undefined : undefined} warn={f.sure ? undefined : note(f.note)} onChange={(x) => setForm({ ...form, [f.key]: x })} />)}
         </div>
-        <button className="primary" disabled={busy}>Confirmer les données</button>
+        {typed && <Check checked={checked} onChange={setChecked}>J’ai comparé à ma carte les champs que j’ai saisis à la main.</Check>}
+        <button className="primary" disabled={busy || (typed && !checked)}>Confirmer les données</button>
       </form>
       {v.confirmed && <div style={{ marginTop: '1rem' }}><Alert level="success">Données confirmées.</Alert></div>}
     </>

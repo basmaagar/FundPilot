@@ -14,8 +14,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))      # les modules d'identité sont à la racine du projet
 
 from identity import face_match
-from identity import ocr_fallback
-from rag.gemini import api_key as gemini_api_key
+from services import ServiceError
 from services import identity as idsvc
 from services.identity import FORM_ORDER, LOW_CONF, POSE, SIDE, SLOT
 import storage
@@ -83,7 +82,7 @@ def run_live(side, source, holder, timeout=90):
 # ---------------------------------------------------------------- UI
 theme.stepper(2)
 theme.heading("Étape III · Identité", "Vérifier votre identité", "Votre CIN et votre visage sont comparés sur cet ordinateur. "
-              "Les images restent locales et sont effacées après usage ; seul le secours Gemini, désactivé par défaut et soumis à votre consentement, enverrait des extraits.")
+              "Les images sont lues ici, jamais par un modèle en ligne, et effacées après usage.")
 from ui import persist as _persist
 _persist.restore(st.session_state)                      # après un rafraîchissement : retrouver le programme retenu
 if ss_route := st.session_state.get("goal_route"):
@@ -94,11 +93,6 @@ else:
 with st.expander("Réglages avancés (lecture de la carte, reconnaissance faciale)"):
     engine = st.selectbox("Moteur OCR", ["tesseract", "rapidocr", "ensemble", "paddle"],
                           help="ensemble = RapidOCR + Tesseract, meilleure lecture par champ. Lancez python -m tools.bench_ocr pour comparer.")
-    use_gemini = st.checkbox("Secours Gemini vision (un champ à la fois)", value=False,
-                             help="Seuls les champs peu fiables sont envoyés, et seulement si vous y consentez plus bas.")
-    gem_key = (gemini_api_key() or "") if use_gemini else ""      # clé lue dans .env, jamais saisie ici
-    if use_gemini and not gem_key:
-        st.caption("Aucune clé Gemini configurée (`GEMINI_API_KEYS` dans `.env`) : le secours reste désactivé.")
     backend_name = st.selectbox("Moteur de reconnaissance faciale", list(face_match.BACKENDS))
     cropped = st.checkbox("Les photos sont déjà recadrées sur la carte", value=False)
     st.caption("Astuce : lancez d'abord face_match.py pour que le seuil vienne de vos propres mesures FAR/FRR.")
@@ -116,13 +110,9 @@ if not ss.get("_id_opened"):                               # page rechargée : l
 # ---- 0. privacy and consent
 st.header("Confidentialité et consentement")
 agree = st.checkbox(vault.consent_text(), value=vault.has_consent(sid), key="consent_box")
-gemini_ok = st.checkbox("J'autorise aussi l'envoi de recadrages de champs à Google Gemini quand l'OCR hésite "
-                        "(uniquement si activé dans le menu latéral).", value=vault.has_consent(sid, "gemini_crop_fallback"),
-                        key="consent_gemini", disabled=not agree)
 if agree:
-    purposes = ("identity_check", "gemini_crop_fallback") if gemini_ok else ("identity_check",)
-    if not vault.has_consent(sid) or vault.has_consent(sid, "gemini_crop_fallback") != gemini_ok:
-        vault.record_consent(sid, purposes)
+    if not vault.has_consent(sid):
+        vault.record_consent(sid)
 elif vault.has_consent(sid):
     vault.withdraw(sid)
     st.info("Consentement retiré : vos photos ont été supprimées.")
@@ -134,8 +124,6 @@ if st.button("Supprimer mes données maintenant"):
     st.rerun()
 st.caption(f"Stockage : {type(vault.store).__name__}" + (" (chiffré)" if getattr(vault.store, "encrypted", False) else "")
            + f" - images supprimées après traitement, au plus {vault.max_age_s // 60} min.")
-if use_gemini and not vault.has_consent(sid, "gemini_crop_fallback"):
-    st.warning("Le secours Gemini est activé mais vous ne l'avez pas autorisé plus haut : il ne sera pas utilisé.")
 
 # ---- 1. capture or upload
 st.header("Votre CIN")
@@ -250,10 +238,7 @@ if "front" in live and "back" in live:                  # live capture wins over
 
 if up_front and up_back and st.button("Lire la carte", type="primary"):
     with st.spinner("Détection et lecture de la carte..."):
-        fallback = None
-        if use_gemini and vault.has_consent(sid, "gemini_crop_fallback"):
-            fallback = ocr_fallback.Fallback(gem_key or None)
-        ss.cards, ss.reports, result, err = idsvc.read_card(up_front.getvalue(), up_back.getvalue(), cropped, engine, fallback)
+        ss.cards, ss.reports, result, err = idsvc.read_card(up_front.getvalue(), up_back.getvalue(), cropped, engine)
         ss.pop("ocr", None)
         if result:
             ss.ocr = result
@@ -282,6 +267,10 @@ if "ocr" in ss:
     if mrz:
         ok = mrz["checks"]["all"]
         (st.success if ok else st.warning)("Chiffres de contrôle MRZ : " + ("tous valides" if ok else f"certains échouent {mrz['checks']}"))
+    missing = idsvc.unread(ss)
+    if missing:
+        st.warning("Champs non lus : " + ", ".join(label for k, label in FORM_ORDER if k in missing) + ". Reprenez la photo de la carte ci-dessus "
+                   "(bien à plat, sans reflet), ou saisissez ces champs à la main.")
     form = {}
     with st.form("correction"):
         for key, label in FORM_ORDER:
@@ -296,11 +285,15 @@ if "ocr" in ss:
             form[key] = st.text_input(f"{label}" + ("" if sure else " (!)"), value=f["value"], help=note, key=f"fld_{key}")
             if not sure:
                 st.caption(f":orange[{label}: {note}]")
+        by_hand = st.checkbox("J'ai comparé à ma carte les champs que j'ai saisis à la main", key="manual_ok") if missing else False
         confirmed = st.form_submit_button("Confirmer les données")
     if confirmed:
-        ss.confirmed = {k: v.strip() for k, v in form.items() if v.strip()}
-        persist.save(ss)
-        st.success("Données confirmées.")
+        try:
+            idsvc.confirm(ss, {**form, "manual_ok": by_hand})
+            persist.save(ss)
+            st.success("Données confirmées.")
+        except ServiceError as e:
+            st.error(str(e))
 
 # ---- 3. face match
 if "confirmed" in ss and ss.cards.get("front") is not None:

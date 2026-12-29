@@ -16,14 +16,13 @@ import numpy as np
 
 from .base import MAX_IMAGE_BYTES, SLOTS, StoreError, image_type, session_key
 
-CONSENT_VERSION = "2026-12-23-fr"
+CONSENT_VERSION = "2026-12-29-fr"
 CONSENT_TEXT = (
     "J'accepte que FundPilot traite les photos de ma carte d'identité et mon selfie pour vérifier mon identité. "
     "Les photos sont conservées uniquement le temps de la vérification, supprimées juste après (et automatiquement au bout de "
-    "{minutes} minutes au plus tard). Si le texte d'un champ ne peut pas être lu de façon fiable, un petit recadrage de ce seul "
-    "champ (jamais la carte entière ni ma photo de visage) peut être envoyé à Google Gemini, si cette option est activée, pour le "
-    "lire. Je peux retirer mon consentement et supprimer mes données à tout moment.")
-PURPOSES = ("identity_check", "gemini_crop_fallback")
+    "{minutes} minutes au plus tard). Elles sont lues par cet ordinateur et ne sont jamais envoyées à un modèle "
+    "d'intelligence artificielle en ligne : si un champ n'est pas lu, je reprends la photo ou je le saisis moi-même. Je peux retirer mon consentement et supprimer mes données à tout moment.")
+PURPOSES = ("identity_check",)
 
 
 class ConsentError(StoreError):

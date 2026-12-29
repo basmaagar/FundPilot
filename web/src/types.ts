@@ -36,15 +36,15 @@ export interface GoalView {
 
 export type Side = 'front' | 'back'
 export interface IdentityView {
-  route: string | null; consent_text: string; consent: boolean; consent_gemini: boolean; encrypted: boolean; store: string; minutes: number
-  settings: { engine: string; use_gemini: boolean; backend: string; cropped: boolean }; engines: string[]; backends: string[]; gemini_key: boolean
+  route: string | null; consent_text: string; consent: boolean; encrypted: boolean; store: string; minutes: number
+  settings: { engine: string; backend: string; cropped: boolean }; engines: string[]; backends: string[]
   live: { captured: Side[]; running: boolean; side: Side | null; error: string }; uploaded: Side[]
   phone: {
     taken: boolean; hosts: { ip: string; label: string }[]; host: string; link: string | null; qr: string | null; received: string[]; card_ready: boolean
     ping: string; ping_qr: string | null; firewall: string
   }
   ready: boolean; cards: { side: Side; label: string; found: boolean; ok: boolean; problems: string[] }[] | null; flags: string[]
-  mrz: { ok: boolean; failed: string[] } | null; fields: { key: string; label: string; value: string; sure: boolean; note: string }[] | null
+  mrz: { ok: boolean; failed: string[] } | null; fields: { key: string; label: string; value: string; read: boolean; sure: boolean; note: string }[] | null
   confirmed: boolean; can_compare: boolean; phone_selfie: boolean; face: { score: number; threshold: number; match: boolean; backend: string } | null
   poses: { name: string; result: { ok: boolean; text: string } | null }[]; verified: boolean; decision: unknown
 }

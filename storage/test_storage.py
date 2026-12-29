@@ -106,11 +106,16 @@ class TestVault(unittest.TestCase):
 
     def test_consent_validation(self):
         with self.assertRaises(ConsentError):
-            self.vault.record_consent(self.sid, ("gemini_crop_fallback",))      # identity_check is required
+            self.vault.record_consent(self.sid, ())      # identity_check is required
         with self.assertRaises(ConsentError):
             self.vault.record_consent(self.sid, ("identity_check", "ads"))
-        self.vault.record_consent(self.sid, ("identity_check", "gemini_crop_fallback"))
-        self.assertTrue(self.vault.has_consent(self.sid, "gemini_crop_fallback"))
+        with self.assertRaises(ConsentError):                                    # the Gemini reading of the card no longer exists
+            self.vault.record_consent(self.sid, ("identity_check", "gemini_crop_fallback"))
+        self.assertFalse(self.vault.has_consent(self.sid))
+        self.vault.record_consent(self.sid)
+        self.assertTrue(self.vault.has_consent(self.sid))
+        self.assertFalse(self.vault.has_consent(self.sid, "gemini_crop_fallback"))
+        self.assertNotIn("gemini", self.vault.consent_text().lower())
 
     def test_get_image_decodes_and_purge_deletes(self):
         self.vault.record_consent(self.sid)

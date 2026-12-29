@@ -8,7 +8,7 @@ The API keys are read from GEMINI_API_KEYS (several, separated by commas), GEMIN
 and sent in the x-goog-api-key header, never in a URL. With several keys the calls rotate between them, a key that hits its quota (429) rests for a minute
 and a key the API rejects is dropped for the session. Keys are never shown anywhere.
 Note: Google counts the free quota per Cloud PROJECT, so keys of the same project share one limit."""
-import base64, json, os, re, threading, time, urllib.error, urllib.request
+import json, os, re, threading, time, urllib.error, urllib.request
 from pathlib import Path
 
 
@@ -42,7 +42,6 @@ MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 FAST_MODEL = os.environ.get("GEMINI_FAST_MODEL", "gemini-3.5-flash-lite")
 EMBED_MODEL = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-2")
 EMBED_DIM = int(os.environ.get("GEMINI_EMBED_DIM", "768"))
-VISION_MODEL = os.environ.get("GEMINI_VISION_MODEL", MODEL)   # reads single field crops (OCR fallback)
 
 
 class GeminiError(Exception):
@@ -145,20 +144,15 @@ def _text(out):
     return text
 
 
-def generate(prompt, *, system=None, model=None, json_mode=False, key=None, max_tokens=2048, temperature=None,
-             images=None):
-    """images: optional list of (mime_type, bytes) sent inline before the prompt (vision)."""
+def generate(prompt, *, system=None, model=None, json_mode=False, key=None, max_tokens=2048, temperature=None):
+    """Text only: this client has no way to send an image (identity photos never leave the computer)."""
     key = api_key(key)
     if not key:
         raise GeminiError("no Gemini API key")
     cfg = {"maxOutputTokens": max_tokens}
     if json_mode: cfg["responseMimeType"] = "application/json"
     if temperature is not None: cfg["temperature"] = temperature
-    parts = []
-    for mime, data in images or []:
-        parts.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode("ascii")}})
-    parts.append({"text": prompt})
-    body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": cfg}
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": cfg}
     if system: body["systemInstruction"] = {"parts": [{"text": system}]}
     return _text(_post(f"models/{model or MODEL}:generateContent", body, key))
 

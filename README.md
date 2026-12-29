@@ -16,7 +16,7 @@ Assistant de financement pour les entreprises au Maroc : il **trouve le programm
 
 ## Principes
 
-- **Le modèle de langage ne décide jamais** de l'éligibilité, ne calcule aucun chiffre et ne voit jamais les images d'identité.
+- **Le modèle de langage ne décide jamais** de l'éligibilité, ne calcule aucun chiffre et ne voit jamais les images d'identité : la carte est lue par un OCR local, et un champ non lu se reprend en photo ou se saisit à la main, avec confirmation.
 - **Chaque appel à un modèle a un repli déterministe** : sans clé d'API, tout fonctionne.
 - **Les données restent locales.** Les images d'identité, les pièces justificatives et les réponses au portail restent dans la mémoire du serveur, jamais sur disque ni dans le navigateur ; recharger la page les efface. Pour que les photos de CIN ne quittent jamais votre machine, ne mettez pas `FUNDPILOT_STORE=s3` dans `.env` : ce réglage facultatif les envoie chez AWS. Les traces masquent les valeurs des champs.
 - **Deux petits fichiers restent d'une session à l'autre**, dans `data/` : `suivi.json` (où en est chaque demande : statut, dates, numéro de récépissé, note ; toute donnée d'identité reconnue est refusée) et `textes.json` (les textes que vous choisissez d'enregistrer pour les réutiliser). Les deux s'exportent et s'effacent depuis l'interface React.
@@ -98,7 +98,7 @@ python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_piece
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
 python -m unittest storage.test_storage submitter.test_submitter
 python -m unittest submitter.test_injection submitter.test_domaine submitter.test_plafonds audit.test_audit submitter.test_journal
-python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines
+python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines identity.test_sans_reseau
 python -m unittest services.test_services services.test_tracker services.test_snippets api.test_api
 npm --prefix web run build; npm --prefix web run build:e2e
 python -m web.tests.parcours      # parcours complets dans un navigateur sans fenêtre, sans la page d'entrée « Le concept »

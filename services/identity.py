@@ -15,10 +15,9 @@ import cv2
 import numpy as np
 
 import storage
-from identity import card_detect, face_match, live_capture, ocr_fallback
+from identity import card_detect, face_match, live_capture
 from identity import ocr_extract as ocr
 from identity import pose_challenge as pose
-from rag.gemini import api_key
 from storage import net
 from storage.base import MAX_IMAGE_BYTES, image_type
 from storage.handoff import Handoff, qr_png
@@ -103,7 +102,7 @@ def capture_side(side, source, on_view, timeout=90, stopped=lambda: False):
     return card, ""
 
 
-def read_card(front, back, cropped, engine, fallback=None):
+def read_card(front, back, cropped, engine):
     """Deux photos -> (cartes redressées, rapports de qualité, lecture ou None, erreur ou '')."""
     cards, reports = {}, {}
     for side, data in (("front", front), ("back", back)):
@@ -112,10 +111,8 @@ def read_card(front, back, cropped, engine, fallback=None):
         return cards, reports, None, ""
     try:
         layout = ocr.load_layout()
-        f = ocr.read_front(cards["front"], engine, layout, fallback)
-        if fallback:
-            fallback.calls = 0
-        b = ocr.read_back(cards["back"], engine, layout, fallback)
+        f = ocr.read_front(cards["front"], engine, layout)
+        b = ocr.read_back(cards["back"], engine, layout)
         ocr.crosscheck_with_mrz([f, b])
     except Exception as e:                              # moteur absent, plantage du moteur...
         return cards, reports, None, f"Échec de l'OCR : {e}"
@@ -198,7 +195,7 @@ def purge_images(ss, max_age_s=None):
 
 
 def settings(ss):
-    return ss.setdefault("id_settings", {"engine": ENGINES[0], "use_gemini": False, "backend": next(iter(face_match.BACKENDS)), "cropped": False})
+    return ss.setdefault("id_settings", {"engine": ENGINES[0], "backend": next(iter(face_match.BACKENDS)), "cropped": False})
 
 
 def set_settings(ss, data):
@@ -207,9 +204,8 @@ def set_settings(ss, data):
         s["engine"] = data["engine"]
     if data.get("backend") in face_match.BACKENDS:
         s["backend"] = data["backend"]
-    for k in ("use_gemini", "cropped"):
-        if isinstance(data.get(k), bool):
-            s[k] = data[k]
+    if isinstance(data.get("cropped"), bool):
+        s["cropped"] = data["cropped"]
 
 
 def _vault(ss):
@@ -217,11 +213,11 @@ def _vault(ss):
     return get_handoff().vault
 
 
-def consent(ss, agree, gemini=False):
+def consent(ss, agree):
     vault = _vault(ss)
     sid = ss["sid"]
     if agree:
-        vault.record_consent(sid, ("identity_check", "gemini_crop_fallback") if gemini else ("identity_check",))
+        vault.record_consent(sid)
     elif vault.has_consent(sid):
         vault.withdraw(sid)
         drop_images(ss)
@@ -338,10 +334,7 @@ def read(ss):
     src = _sources(ss)
     if not src:
         raise ServiceError("Il faut le recto et le verso de la carte.")
-    s, fallback = settings(ss), None
-    if s["use_gemini"] and _vault(ss).has_consent(ss["sid"], "gemini_crop_fallback"):
-        fallback = ocr_fallback.Fallback(api_key())
-    cards, reports, result, err = read_card(*src, s["engine"], fallback)
+    cards, reports, result, err = read_card(*src, settings(ss)["engine"])
     _pop(ss, "ocr", *RESULTS)                           # une nouvelle carte se vérifie depuis le début
     ss["cards"], ss["reports"] = cards, reports
     if err:
@@ -350,12 +343,24 @@ def read(ss):
         ss["ocr"] = result
 
 
+def unread(ss):
+    """Les champs que la lecture locale n'a pas trouvés : la photo est à reprendre, ou le champ à saisir à la main."""
+    if "ocr" not in ss:
+        return []
+    got = ocr.merge_sides(ss["ocr"]["front"], ss["ocr"]["back"])
+    return [k for k, _ in FORM_ORDER if k not in got]
+
+
 def confirm(ss, form):
+    """`form["manual_ok"]` : la personne a comparé à sa carte les champs non lus qu'elle a saisis. Exigé dès qu'il y en a un."""
     if "ocr" not in ss and "confirmed" not in ss:
         raise ServiceError("Lisez d'abord la carte.")
     data = {k: str(form[k]).strip()[:300] for k, _ in FORM_ORDER if str(form.get(k) or "").strip()}
     if not data:
         raise ServiceError("Aucune donnée à confirmer.")
+    by_hand = [label for k, label in FORM_ORDER if k in data and k in unread(ss)]
+    if by_hand and form.get("manual_ok") is not True:
+        raise ServiceError("Confirmez que vous avez comparé à votre carte les champs saisis à la main : " + ", ".join(by_hand) + ".")
     ss["confirmed"] = data
 
 
@@ -399,13 +404,13 @@ def _fields(ss):
     for key, label in FORM_ORDER:
         f = merged.get(key)
         if f is None:
-            out.append({"key": key, "label": f"{label} (non lu)", "value": "", "sure": True, "note": ""})
+            out.append({"key": key, "label": f"{label} (non lu)", "value": "", "read": False, "sure": True, "note": ""})
             continue
         sure = bool(f["conf"] >= LOW_CONF and not f.get("flags"))
         note = f"source {f['source']}, confiance {f['conf']:.0%}" + ("" if sure else "  -  VÉRIFIEZ CE CHAMP")
         if f.get("flags"):
             note += "  |  " + "; ".join(f["flags"])
-        out.append({"key": key, "label": label + ("" if sure else " (!)"), "value": str(f["value"]), "sure": sure, "note": note})
+        out.append({"key": key, "label": label + ("" if sure else " (!)"), "value": str(f["value"]), "read": True, "sure": sure, "note": note})
     saved = ss.get("confirmed")
     return [{**f, "value": saved.get(f["key"], "")} for f in out] if saved else out
 
@@ -440,9 +445,8 @@ def view(ss):
     poses = [{"name": POSE[p], "result": (ss.get("pose_ok") or {}).get(i)} for i, p in enumerate(ss.get("poses") or [])]
     can_decide = "confirmed" in ss and "face" in ss
     return {"route": (ss.get("goal_route") or {}).get("name"), "consent_text": vault.consent_text(), "consent": vault.has_consent(sid),
-            "consent_gemini": vault.has_consent(sid, "gemini_crop_fallback"), "encrypted": bool(getattr(vault.store, "encrypted", False)),
+            "encrypted": bool(getattr(vault.store, "encrypted", False)),
             "store": "mémoire du serveur" if type(vault.store).__name__ == "MemoryStore" else type(vault.store).__name__, "minutes": vault.max_age_s // 60, "settings": s, "engines": ENGINES, "backends": list(face_match.BACKENDS),
-            "gemini_key": bool(api_key()),
             "live": {"captured": [k for k in SIDE if k in live], "running": bool(job and job["running"]), "side": job["side"] if job else None,
                      "error": job["error"] if job and not job["running"] else ""},
             "uploaded": [k for k in SIDE if k in up], "phone": phone, "ready": _sources(ss) is not None, "cards": cards,

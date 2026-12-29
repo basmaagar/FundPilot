@@ -210,6 +210,20 @@ class TestIdentity(unittest.TestCase):
         self.assertEqual(ss["confirmed"], {"last_name": "ALAMI"})
         json.dumps(v)
 
+    def test_an_unread_field_asks_for_a_new_photo_or_a_checked_typing(self):
+        ss = {}
+        identity.set_photo(ss, "front", self.jpg)
+        identity.set_photo(ss, "back", self.jpg)
+        self.read(ss)
+        fields = {f["key"]: f for f in identity.view(ss)["fields"]}
+        self.assertEqual((fields["last_name"]["read"], fields["cin_number"]["read"], fields["cin_number"]["value"]), (True, False, ""))
+        for ok in ({}, {"manual_ok": False}, {"manual_ok": "true"}):
+            with self.assertRaisesRegex(ServiceError, "saisis à la main : Numéro de CIN"):
+                identity.confirm(ss, {"last_name": "ALAMI", "cin_number": "AB123456", **ok})
+        self.assertNotIn("confirmed", ss)
+        identity.confirm(ss, {"last_name": "ALAMI", "cin_number": "AB123456", "manual_ok": True})
+        self.assertEqual(ss["confirmed"], {"last_name": "ALAMI", "cin_number": "AB123456"})
+
     def test_a_new_card_cancels_the_old_verification(self):
         ss = {}
         self.verify(ss)

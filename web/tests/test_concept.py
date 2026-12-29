@@ -157,8 +157,9 @@ class TestConcept(unittest.TestCase):
             expect(other.get_by_text("Votre CIN reste chez vous.")).to_have_count(shown)
             other.close()
         self.assertEqual(state(), ["front"])                 # la photo déjà fournie est toujours là
-        p.get_by_label(re.compile("^J’autorise aussi l’envoi")).click()
-        expect(p.get_by_text("Votre CIN reste chez vous.")).to_have_count(0)     # plus promis si l'envoi à Gemini est accepté
+        expect(p.get_by_label(re.compile("^J’autorise aussi l’envoi"))).to_have_count(0)     # plus aucun envoi à Gemini n'est proposé
+        self.assertNotIn("Gemini", p.inner_text("body"))
+        expect(p.get_by_text("Votre CIN reste chez vous.")).to_have_count(1)
         self.quiet()
 
     def test_the_sending_step_reminds_of_the_approval(self):

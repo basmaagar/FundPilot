@@ -225,7 +225,7 @@ def _reset_thread(s):
 def identity_action(s: S, action: str, data: Annotated[dict[str, Any] | None, Body()] = None):
     ss, data = s.ss, data or {}
     if action == "consent":
-        identity.consent(ss, data.get("agree") is True, data.get("gemini") is True)
+        identity.consent(ss, data.get("agree") is True)
     elif action == "forget":
         identity.forget(ss)
         _reset_thread(s)

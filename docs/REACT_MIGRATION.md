@@ -49,13 +49,13 @@ navigateur ── React (web/dist) ── /api/* (FastAPI, 127.0.0.1:8000) ─�
 ### Identité (`pages/4_Identite.py`) : étape III
 | Bloc | Widgets | Action |
 |---|---|---|
-| Réglages avancés | moteur OCR, secours Gemini, moteur facial, photos déjà recadrées | options de lecture |
-| Consentement | `consent_box`, `consent_gemini`, « Supprimer mes données maintenant » | `Vault.record_consent`, `withdraw`, nouvelle session d'images |
+| Réglages avancés | moteur OCR, moteur facial, photos déjà recadrées | options de lecture |
+| Consentement | `consent_box`, « Supprimer mes données maintenant » | `Vault.record_consent`, `withdraw`, nouvelle session d'images |
 | Caméra en direct | indice, capturer recto / verso, effacer | caméra de l'ordinateur avec cadre (`SideCapturer`), 90 s |
 | Téléverser | recto, verso (jpg, png, webp) | |
 | Téléphone | adresse (si plusieurs réseaux), QR code, photos reçues, sans selfie, code de test `/ping`, commande pare-feu | `Handoff`, relevé toutes les 2 s |
 | Lire la carte | | détection, OCR, contrôle croisé MRZ |
-| Correction | 12 champs avec source, confiance, alerte sous 80 % | `confirmed` |
+| Correction | 12 champs avec source, confiance, alerte sous 80 % ; un champ non lu : reprendre la photo ou le saisir, avec confirmation | `confirmed` |
 | Visage | selfie : caméra, fichier ou téléphone | `face` |
 | Présence | 2 poses au hasard, « Nouvelles poses au hasard » | `liveness` |
 | Résultat | verdict, JSON, Enregistrer, Continuer | `data/applications/*.json` sur demande |

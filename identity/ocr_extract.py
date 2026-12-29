@@ -46,7 +46,7 @@ import numpy as np
 os.environ.setdefault("FLAGS_use_mkldnn", "0")
 os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")   # skip the startup web check
 
-VERSION = "ocr_extract v5 (field map + MRZ cross-check + RapidOCR + Gemini crop fallback)"   # v4.1: line-3 repair, 180 retry
+VERSION = "ocr_extract v5 (field map + MRZ cross-check + RapidOCR, local only)"   # v4.1: line-3 repair, 180 retry
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 LAYOUT_FILE = Path("layout.json")
 
@@ -325,7 +325,7 @@ def prep_crop(crop, target=90.0):
 
 
 def region_crop(img, box, kind):
-    """The tight crop of one field (None if the box is empty). Used by every engine and the fallback."""
+    """The tight crop of one field (None if the box is empty). Used by every engine."""
     crop = crop_box(img, box)
     if crop.size == 0:
         return None
@@ -470,38 +470,7 @@ def clean_value(kind, text):
     return (v or None), []
 
 
-FALLBACK_CONF = 0.60                 # below this (or empty / flagged) a field goes to the vision fallback
-FALLBACK_KINDS = {"name", "parent", "place", "text", "date", "cin", "number", "civil"}
-
-
-def plausible(kind, value):
-    """Sanity limits for a value that came from the fallback (it is also checked by clean_value)."""
-    if kind == "date":
-        return 1900 <= int(value[:4]) <= 2100
-    if kind in ("name", "parent", "place"):
-        return len(value) >= 2
-    return bool(value)
-
-
-def fallback_field(fb, img, spec, current):
-    """Ask the vision fallback about this one crop. Returns a field, or None if it did not help."""
-    kind = spec["kind"]
-    crop = region_crop(img, spec["box"], kind)
-    text = fb.read(prep_crop(crop), kind) if crop is not None else None
-    if not text:
-        return None
-    value, flags = clean_value(kind, text)
-    if not value or flags or not plausible(kind, value):
-        return None
-    note = "read by the Gemini vision fallback: please check"
-    if current and current["value"] and norm(str(current["value"])) != norm(str(value)):
-        note += f" (OCR read {current['value']!r})"
-    f = field(value, 0.75, "gemini_vision", [note])
-    f["engine"] = "gemini_vision"
-    return f
-
-
-def read_fields(img, engine, boxes, fallback=None):
+def read_fields(img, engine, boxes):
     """Read every non-MRZ box. Returns (fields, raw) where raw keeps the text as the OCR gave it.
     With several engines the better valid reading wins and agreement raises the confidence."""
     fields, raw = {}, {}
@@ -526,12 +495,6 @@ def read_fields(img, engine, boxes, fallback=None):
             conf = min(1.0, best["conf"] + 0.1 * (agree - 1))
             current = field(best["value"], conf, "region", best["flags"])
             current["engine"] = best["engine"]
-        weak = current is None or current["conf"] < FALLBACK_CONF or current["flags"]
-        if weak and fallback is not None and fallback.can("field") and spec["kind"] in FALLBACK_KINDS:
-            alt = fallback_field(fallback, img, spec, current)
-            if alt:
-                raw[key]["fallback"] = alt["value"]
-                current = alt
         if current:
             fields[key] = current
     return fields, raw
@@ -723,26 +686,9 @@ def _mrz_score(m):
     return (bool(c["all"]), sum(bool(v) for v in c.values()))
 
 
-def mrz_from_fallback(img, boxes, fallback):
-    """Ask the vision fallback to transcribe the three MRZ line crops; the check digits decide."""
-    lines = []
-    for i in (1, 2, 3):
-        spec = boxes.get(f"mrz_line{i}")
-        crop = region_crop(img, spec["box"], "mrz") if spec else None
-        text = fallback.read(prep_crop(crop), "mrz") if crop is not None else None
-        line = clean_mrz_line(text or "")
-        if len(line) < 20:
-            return None
-        lines.append(line)
-    m = parse_mrz(lines, 0.75)
-    m["mrz"]["fallback"] = True
-    return m
-
-
-def best_mrz(img, engine, boxes, fallback=None):
+def best_mrz(img, engine, boxes):
     """Use the box reading of each engine (and the block reading if the check digits do not all pass);
-    keep the reading with the most valid check digits. If none is fully valid, the vision fallback may
-    transcribe the lines, and its result is used only if the check digits improve."""
+    keep the reading with the most valid check digits."""
     def good(m):
         c = m["mrz"]["checks"]
         return c["all"] and c["birth_date"] and c["expiry_date"]
@@ -758,12 +704,7 @@ def best_mrz(img, engine, boxes, fallback=None):
             cands.append(b)
         if b and good(b):
             break
-    best = max(cands, key=_mrz_score) if cands else None
-    if (best is None or not good(best)) and fallback is not None and fallback.can("mrz"):
-        fb = mrz_from_fallback(img, boxes, fallback)
-        if fb and (best is None or _mrz_score(fb) > _mrz_score(best)):
-            best = fb
-    return best
+    return max(cands, key=_mrz_score) if cands else None
 
 
 # ================================================================ reconcile two readings
@@ -787,16 +728,16 @@ def reconcile(primary: dict, mrz: dict) -> dict:
     return out
 
 
-def read_front(img, engine, layout, fallback=None):
-    fields, raw = read_fields(img, engine, layout["front"], fallback)
+def read_front(img, engine, layout):
+    fields, raw = read_fields(img, engine, layout["front"])
     return {"side": "front", "fields": fields, "regions": raw, "flags": []}
 
 
-def _read_back_once(img, engine, layout, fallback=None):
+def _read_back_once(img, engine, layout):
     out = {"side": "back", "flags": []}
-    fields, raw = read_fields(img, engine, layout["back"], fallback)
+    fields, raw = read_fields(img, engine, layout["back"])
     out["regions"] = raw
-    mrz = best_mrz(img, engine, layout["back"], fallback)
+    mrz = best_mrz(img, engine, layout["back"])
     if mrz:
         out["mrz"] = mrz.pop("mrz")
         fields = reconcile(fields, mrz)
@@ -811,10 +752,9 @@ def _back_score(r):
     return (sum(bool(v) for v in checks.values()), len(r["fields"]))
 
 
-def read_back(img, engine, layout, fallback=None):
-    """Read the back; if its MRZ does not fully check out, the card may be upside down: try 180 degrees.
-    (The vision fallback is only used on the straight reading, so an upside-down card costs no extra calls.)"""
-    out = _read_back_once(img, engine, layout, fallback)
+def read_back(img, engine, layout):
+    """Read the back; if its MRZ does not fully check out, the card may be upside down: try 180 degrees."""
+    out = _read_back_once(img, engine, layout)
     if _back_score(out)[0] < 4:
         turned = _read_back_once(cv2.rotate(img, cv2.ROTATE_180), engine, layout)
         if _back_score(turned) > _back_score(out):
@@ -993,8 +933,6 @@ def main():
     ap.add_argument("--gt", default=None, help="ground_truth.json to score against")
     ap.add_argument("--engine", choices=list(ENGINES) + ["ensemble"], default="tesseract",
                     help="tesseract (default), rapidocr, paddle, or ensemble = rapidocr + tesseract")
-    ap.add_argument("--gemini-fallback", action="store_true",
-                    help="send single low-confidence field crops to Gemini vision (needs GEMINI_API_KEY)")
     ap.add_argument("--layout", default=None, help="field map file (default: layout.json if present)")
     ap.add_argument("--show-layout", action="store_true", help="draw the boxes on your cards and stop")
     ap.add_argument("--write-layout", action="store_true", help="save the built-in map as layout.json")
@@ -1020,13 +958,6 @@ def main():
         return
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    fallback = None
-    if args.gemini_fallback:
-        from identity import ocr_fallback
-        fallback = ocr_fallback.Fallback()
-        if not fallback.key:
-            print("--gemini-fallback needs GEMINI_API_KEY: running without it.")
-            fallback = None
     results = []
     for side, reader in (("front", read_front), ("back", read_back)):
         if not (src / side).exists():
@@ -1036,9 +967,7 @@ def main():
             img = cv2.imread(str(p))
             if img is None:
                 continue
-            if fallback:
-                fallback.calls = 0                      # the cap applies per card side
-            res = reader(img, args.engine, layout, fallback)
+            res = reader(img, args.engine, layout)
             res["file"] = f"{side}/{p.name}"
             results.append(res)
             print(f"{res['file']:<28}{len(res['fields'])} fields read  {' '.join(res['flags'])}")
