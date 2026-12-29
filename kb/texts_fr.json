@@ -43,7 +43,8 @@
   "Must qualify for Intelak: annual turnover of 10 MDH or less.": "Doit être éligible à Intelak : chiffre d'affaires annuel de 10 MDH au plus.",
   "Must qualify for Intelak: company created at most 5 years ago.": "Doit être éligible à Intelak : entreprise créée depuis 5 ans au plus.",
   "Linked bank credit of at most 300,000 DH (0.3 MDH).": "Crédit bancaire associé de 300 000 DH au plus (0,3 MDH).",
-  "Renewable energy project.": "Projet d'énergie renouvelable."
+  "Renewable energy project.": "Projet d'énergie renouvelable.",
+  "Reserved for companies: a sole proprietor, an auto-entrepreneur, a cooperative or an association must confirm with the operator.": "Réservé aux entreprises : une personne physique, un auto-entrepreneur, une coopérative ou une association doit le faire confirmer par l'organisme."
  },
  "benefits": {
   "Guarantee rises from 80% to 85%.": "La garantie passe de 80 % à 85 %.",
@@ -83,10 +84,11 @@
   "purpose": "Objet du financement",
   "project_cost_mdh": "Coût du projet",
   "amount_needed_mdh": "Montant à financer",
-  "own_contribution_pct": "Apport personnel",
+  "own_contribution_pct": "Apport en fonds propres",
   "planned_stable_jobs": "Emplois stables prévus",
   "jobs_per_mdh": "Emplois prévus et coût du projet",
-  "province_category": "Province ou préfecture"
+  "province_category": "Province ou préfecture",
+  "turnover_band": "Tranche de chiffre d'affaires"
  },
  "programs": {
   "Free Tamwilcom guarantee on bank credits for young businesses, self-employed people and small enterprises; honour loans are also covered.": "Garantie gratuite de Tamwilcom sur les crédits bancaires pour les jeunes entreprises, les indépendants et les petites entreprises ; les prêts d'honneur sont aussi couverts.",

@@ -8,22 +8,25 @@ FORM = {
     "has_received_public_support": "Soutien public déjà reçu", "priority_groups": "Groupes prioritaires",
     "legal_status": "Statut juridique", "company_age_years": "Âge de l'entreprise (années, 0 si non créée)",
     "company_creation_year": "Année de création", "sector": "Secteur", "province": "Province ou préfecture du projet",
-    "annual_turnover_mdh": "Chiffre d'affaires annuel (MDH)", "employees": "Salariés aujourd'hui", "cnss_registered": "Déclarée à la CNSS",
+    "annual_turnover_mdh": "Chiffre d'affaires annuel (MDH)",
+    "turnover_band": "Ou une tranche de chiffre d'affaires, si vous n'avez pas le montant exact", "employees": "Salariés aujourd'hui", "cnss_registered": "Déclarée à la CNSS",
     "women_majority_capital": "Les femmes détiennent la majorité du capital", "woman_manager": "Une femme dirige l'entreprise",
     "large_company_capital_pct": "Capital détenu par une entreprise de plus de 200 MDH de chiffre d'affaires (%)",
     "has_public_shareholder": "Un organisme ou une entreprise publique est actionnaire",
     "debt_ratio": "Ratio d'endettement (dettes / fonds propres) avant le nouveau crédit",
     "is_innovative_startup": "Startup innovante", "stage": "Stade du projet", "has_patent": "Détient un brevet",
     "purpose": "À quoi sert l'argent", "project_cost_mdh": "Coût total du projet (MDH)",
-    "amount_needed_mdh": "Montant à emprunter ou recevoir (MDH)", "own_contribution_pct": "Votre apport (% du coût)",
+    "amount_needed_mdh": "Montant à emprunter ou recevoir (MDH)", "own_contribution_pct": "Votre apport en fonds propres (% du plan de financement, facultatif)",
     "planned_stable_jobs": "Emplois stables que vous prévoyez de créer"}
 OPT = {
     "sex": {"F": "Femme", "M": "Homme"},
     "employment_status": {"employed": "Salarié(e)", "student": "Étudiant(e)", "unemployed": "Sans emploi", "self_employed": "Indépendant(e)"},
     "priority_groups": {"rural": "Zone rurale", "young_woman": "Jeune femme", "no_diploma": "Sans diplôme", "disability": "Handicap",
                         "neet": "Ni en emploi ni en études"},
-    "legal_status": {"none_yet": "Pas encore créée", "auto_entrepreneur": "Auto-entrepreneur", "sarl": "SARL", "sa": "SA",
+    "legal_status": {"none_yet": "Pas encore créée", "auto_entrepreneur": "Auto-entrepreneur",
+                     "personne_physique": "Personne physique (entreprise individuelle)", "sarl": "SARL", "sa": "SA",
                      "cooperative": "Coopérative", "association": "Association", "other": "Autre"},
+    "turnover_band": {"lt_1": "Moins de 1 MDH", "1_10": "De 1 à 10 MDH", "10_200": "De 10 à 200 MDH", "200_500": "De 200 à 500 MDH", "gt_500": "Plus de 500 MDH"},
     "sector": {"real_estate": "Immobilier", "fishing_deep_sea": "Pêche hauturière", "agri_food": "Agriculture et agroalimentaire",
                "textile_leather": "Textile et cuir", "tourism": "Tourisme", "ict_digital": "Numérique et informatique",
                "energy_green": "Énergie et environnement", "health": "Santé", "education": "Éducation", "crafts": "Artisanat",
@@ -54,9 +57,10 @@ QUESTION = {
     "priority_groups": "L'une de ces situations vous concerne-t-elle ? (plusieurs possibles)",
     "employees": "Combien de salariés l'entreprise compte-t-elle aujourd'hui ?", "company_creation_year": "En quelle année l'entreprise a-t-elle été créée ?",
     "legal_status": "Quel est le statut juridique de l'entreprise ?", "company_age_years": "Quel est l'âge de l'entreprise, en années (0 si elle n'est pas créée) ?",
-    "annual_turnover_mdh": "Quel est le chiffre d'affaires annuel, en MDH ?", "purpose": "À quoi doit servir l'argent ?",
+    "annual_turnover_mdh": "Quel est le chiffre d'affaires annuel, en MDH ?",
+    "turnover_band": "Dans quelle tranche se situe le chiffre d'affaires annuel ?", "purpose": "À quoi doit servir l'argent ?",
     "project_cost_mdh": "Quel est le coût total du projet, en MDH ?", "amount_needed_mdh": "Quel montant devez-vous emprunter ou recevoir, en MDH ?",
-    "own_contribution_pct": "Quelle part du coût (%) financez-vous vous-même ?"}
+    "own_contribution_pct": "Quelle part du plan de financement (%) apportez-vous en fonds propres ?"}
 
 
 def label(key, default=None):

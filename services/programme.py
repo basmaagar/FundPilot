@@ -21,7 +21,19 @@ def needed_fields(ss, pid):
     for profile in ({}, answers):
         for it in elig.evaluate(PROGS[pid], profile)["unknown"]:
             known.extend(n for n in dict.fromkeys(it.get("needs", [])) if n not in known)
+        for it in elig.evaluate(PROGS[pid], profile)["soft_notes"]:                # une condition obligatoire restée sans réponse
+            if it["result"] == "to_confirm":
+                known.extend(n for n in it["needs"] if n not in known)
+    if "annual_turnover_mdh" in known and "turnover_band" not in known:            # une seule question, deux façons d'y répondre
+        known.insert(known.index("annual_turnover_mdh") + 1, "turnover_band")
     return list(known)
+
+
+def questions(answers, needs):
+    """Les questions à compter : le montant exact et la tranche de chiffre d'affaires n'en font qu'une."""
+    if "turnover_band" not in needs:
+        return needs
+    return [n for n in needs if n != ("annual_turnover_mdh" if answers.get("turnover_band") and answers.get("annual_turnover_mdh") is None else "turnover_band")]
 
 
 def count_done(answers, needs):
@@ -62,5 +74,6 @@ def view(ss):
     return {"programmes": [{"id": p, "name": pname(p)} for p in PROGS], "pick": pid,
             "intro": {"name": pname(pid), "summary": P(prog["summary"]), "terms": [P(t) for t in prog["terms"][:4]],
                       "documents": [d.get("label_fr") or d.get("label", d["id"]) for d in docs[:8]], "more_documents": len(docs) > 8},
-            "groups": form_groups(answers, set(needs)), "done": count_done(answers, needs), "total": len(needs),
+            "groups": form_groups(answers, set(needs)), "done": count_done(answers, questions(answers, needs)),
+            "total": len(questions(answers, needs)),
             "verdict": res["verdict"], "verdict_label": VERDICT[res["verdict"]][0], "card": program_card(res, answers), "has_dossier": has_dossier(pid)}

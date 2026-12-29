@@ -1,6 +1,9 @@
 """Offline tests: Gemini is replaced by a fake, so no key or network is needed. python -m unittest rag.test_rag"""
-import json, unittest
+import json, os, unittest
 from unittest import mock
+
+for _k in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY"):      # avant l'import de rag : une clé du fichier .env ferait partir de vraies requêtes
+    os.environ[_k] = ""
 import numpy as np
 from rag import gemini, answer
 from rag.search import Retriever

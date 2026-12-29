@@ -5,6 +5,21 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPS = {"<", "<=", ">", ">=", "between", "in", "not_in", "is_true", "is_false", "intersects"}
 
+# --- Réponses du profil -> notions des règles ---------------------------------------------------------------------------------
+# Quelle réponse à « Secteur » vaut « industrie » (règles qui disent « opérant dans l'industrie », comme Istitmar) :
+#   - oui : « Industrie » seulement ;
+#   - à confirmer : les secteurs qui mêlent fabrication et autre chose (l'agroalimentaire transforme ou cultive, le textile fabrique
+#     ou vend, l'artisanat et l'énergie aussi) et « Autre ». Aucune source lue ne tranche : c'est à l'organisme de le faire ;
+#   - non : tous les autres secteurs de la liste.
+INDUSTRY_YES = ("industry",)
+INDUSTRY_TO_CONFIRM = ("agri_food", "textile_leather", "crafts", "energy_green", "other")
+# Un programme « réservé aux entreprises » : une société, existante ou en création, remplit la condition. Une personne physique, un
+# auto-entrepreneur, une coopérative ou une association ne sont jamais déclarés éligibles d'office : à confirmer par l'organisme.
+COMPANY_FORMS = ("sarl", "sa", "none_yet")
+# Le chiffre d'affaires par tranche, quand le montant exact n'est pas donné (MDH hors taxes ; le montant exact l'emporte toujours).
+# Une règle n'est tranchée que si toute la tranche la remplit, ou aucune partie ; les bornes seules ne comptent pas.
+TURNOVER_BANDS = {"lt_1": (0, 1), "1_10": (1, 10), "10_200": (10, 200), "200_500": (200, 500), "gt_500": (500, float("inf"))}
+
 def load_kb(path=None):
     with open(path or os.path.join(HERE, "programs.json"), encoding="utf-8") as f:
         return json.load(f)
@@ -24,12 +39,26 @@ def derive(p):
     if p.get("province"):
         t = load_territories()
         p["province_category"] = "A" if p["province"] in t["A"] else "B" if p["province"] in t["B"] else "none"
+    if p.get("sector") and p["sector"] not in INDUSTRY_TO_CONFIRM:
+        p["is_industry"] = p["sector"] in INDUSTRY_YES
+    if p.get("legal_status") in COMPANY_FORMS:
+        p["is_company"] = True
     return p
+
+def check_band(band, op, val):
+    """Three-valued comparison of a whole turnover bracket with a threshold: None when the bracket straddles it."""
+    lo, hi = TURNOVER_BANDS[band]
+    if op in ("<", "<="): return True if hi <= val else False if lo >= val else None
+    if op in (">", ">="): return True if lo >= val else False if hi <= val else None
+    if op == "between": return True if val[0] <= lo and hi <= val[1] else False if hi <= val[0] or lo >= val[1] else None
+    return None
 
 def check(c, p):
     """True / False / None (unknown) for a leaf."""
     v = p.get(c["field"])
     if v is None:
+        if c["field"] == "annual_turnover_mdh" and p.get("turnover_band") in TURNOVER_BANDS:
+            return check_band(p["turnover_band"], c["op"], c.get("value"))
         return None
     op, val = c["op"], c.get("value")
     if op == "<": return v < val
@@ -63,7 +92,8 @@ def leaves(n):
     if "all_of" in n: return [l for x in n["all_of"] for l in leaves(x)]
     return [n]
 
-DERIVED_FROM = {"jobs_per_mdh": ["planned_stable_jobs", "project_cost_mdh"], "woman_manager": ["sex"], "province_category": ["province"]}
+DERIVED_FROM = {"jobs_per_mdh": ["planned_stable_jobs", "project_cost_mdh"], "woman_manager": ["sex"], "province_category": ["province"],
+                "is_industry": ["sector"], "is_company": ["legal_status"]}
 
 def missing_fields(r, p):
     """Profile fields that would have to be given to evaluate this rule (derived fields expanded)."""
@@ -82,6 +112,8 @@ def evaluate(program, profile):
         if r.get("needs_check"): item["needs_check"] = r["needs_check"]
         if res is None: item["needs"] = missing_fields(r, p)
         if res is True: met.append(item)
+        elif res is None and r.get("if_missing") == "note" and item["needs"]:      # not answered yet: said, without changing the verdict
+            soft_notes.append({**item, "result": "to_confirm"})
         elif r["hard"]:
             (unmet if res is False else unknown).append(item)
         else:

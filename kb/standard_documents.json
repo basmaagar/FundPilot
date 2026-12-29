@@ -16,6 +16,7 @@
   "all",
   "company",
   "auto_entrepreneur",
+  "personne_physique",
   "cooperative",
   "association"
  ],
@@ -163,7 +164,8 @@
    "label": "Tax ID (IF) and common company identifier (ICE)",
    "applies_to": [
     "company",
-    "auto_entrepreneur"
+    "auto_entrepreneur",
+    "personne_physique"
    ],
    "made_by": "applicant",
    "template": null

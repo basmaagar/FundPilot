@@ -13,7 +13,7 @@ from pathlib import Path
 CONFIDENCE_ORDER = {"official": 0, "partner_or_secondary": 1, "typical": 2}
 CONFIDENCE_LABEL = {"official": "official", "partner_or_secondary": "reported (bank, partner or press)",
                     "typical": "standard list: not confirmed by the operator"}
-GROUP_OF_STATUS = {"auto_entrepreneur": "auto_entrepreneur", "sarl": "company", "sa": "company", "none_yet": "company",
+GROUP_OF_STATUS = {"auto_entrepreneur": "auto_entrepreneur", "sarl": "company", "sa": "company", "none_yet": "company", "personne_physique": "personne_physique",
                    "cooperative": "cooperative", "association": "association"}
 
 _CAT = None
@@ -28,7 +28,7 @@ def catalogue():
 
 
 def applicant_group(legal_status):
-    """'company', 'auto_entrepreneur', 'cooperative', 'association', or None (unknown: nothing is filtered out)."""
+    """'company', 'auto_entrepreneur', 'personne_physique', 'cooperative', 'association', or None (unknown: nothing is filtered out)."""
     return GROUP_OF_STATUS.get(legal_status)
 
 

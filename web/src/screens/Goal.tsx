@@ -99,6 +99,7 @@ function Numbers({ v, L, send, busy }: Part) {
   const n = v.numbers!
   const show = (x: number | null) => (x === null ? '' : String(x))
   const [f, setF] = useState({ cost: show(n.cost), own: show(n.own), age_co: show(n.age_co), turn: show(n.turn), jobs: show(n.jobs) })
+  const [band, setBand] = useState(n.band ?? '')
   const field = (k: keyof typeof f, label: string, placeholder: string, whole = true) => {
     const x = toNumber(f[k])
     const bad = Number.isNaN(x) || (whole && x !== null && !Number.isInteger(x))
@@ -107,13 +108,15 @@ function Numbers({ v, L, send, busy }: Part) {
   const nums = Object.fromEntries(Object.entries(f).map(([k, t]) => [k, toNumber(t)]))
   const bad = Object.entries(nums).some(([k, x]) => Number.isNaN(x) || (k !== 'age_co' && x !== null && !Number.isInteger(x)))
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (!bad) void send('numbers', nums) }}>
+    <form onSubmit={(e) => { e.preventDefault(); if (!bad) void send('numbers', { ...nums, band }) }}>
       <h2>{L('Les chiffres', 'The figures')}</h2>
       <p className="muted">{L('Des montants exacts en MAD, s’il vous plaît : les règles ont des seuils précis, un chiffre approximatif pourrait donner une mauvaise réponse.', 'Exact amounts in MAD, please: the rules have precise limits, so a rough figure could give a wrong answer.')}</p>
       {field('cost', L('Coût total du projet (MAD)', 'Total cost of the project (MAD)'), L('par exemple 1500000', 'for example 1500000'))}
       {field('own', L('Part que vous financez vous-même (MAD)', 'How much of it you will pay yourself (MAD)'), L('0 si rien', '0 if nothing'))}
       {n.company && field('age_co', L('Il y a combien d’années l’entreprise a-t-elle été créée ? (0 si cette année)', 'How many years ago was the company created? (0 if this year)'), L('par exemple 2', 'for example 2'), false)}
       {n.company && field('turn', L('Chiffre d’affaires annuel, hors taxes (MAD)', 'Annual turnover, excluding tax (MAD)'), L('0 si aucun', '0 if none yet'))}
+      {n.company && nums.turn === null && <Select label={L('Ou une tranche, si vous n’avez pas le montant exact', 'Or a bracket, if you do not have the exact figure')} empty={L('(je ne sais pas : à confirmer)', '(not known: to be confirmed)')}
+        value={band} options={n.bands} onChange={setBand} help={L('Facultatif. À exactement 10, 200 ou 500 MDH, indiquez plutôt le montant.', 'Optional. At exactly 10, 200 or 500 MDH, enter the figure instead.')} />}
       {n.hiring && field('jobs', L('Combien d’emplois stables allez-vous créer ?', 'How many permanent jobs will you create?'), '')}
       <button className="primary" disabled={busy || bad}>{L('Continuer', 'Continue')}</button>
     </form>

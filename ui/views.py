@@ -84,7 +84,7 @@ def program_card(res, prog, sources, profile):
             st.markdown("**Conditions remplies**")
             _rules(res["met"])
         for n in res["soft_notes"]:
-            st.caption(("Souhaité, non rempli : " if n["result"] == "not_met" else "Souhaité, inconnu : ") + kgoal.kbtext("rules", n["text"], "fr"))
+            st.caption({"not_met": "Souhaité, non rempli : ", "to_confirm": "À confirmer : "}.get(n["result"], "Souhaité, inconnu : ") + kgoal.kbtext("rules", n["text"], "fr"))
         docs = kbdocs.resolve(prog, profile)
         status = prog["application_requirements"]["documents_status"]
         st.markdown("**Documents** " + ("(liste officielle)" if status == "published" else "(pas de liste officielle complète : documents rapportés et usuels, à confirmer auprès de l'organisme)"))

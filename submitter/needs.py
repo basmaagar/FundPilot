@@ -82,7 +82,7 @@ PROGRAM_KEYS = {
 LEGAL_KEYS = {"sarl": ["entreprise.rc", "entreprise.ice", "portail.tribunal_rc", "portail.date_creation"], "ae": ["portail.numero_ae"], "pp": ["entreprise.ice"]}
 
 STATUS = "entreprise.statut_juridique"
-KNOWN_STATUS = ("auto_entrepreneur", "sarl", "sa")          # the profile's codes the agent can match to a portal status by itself
+KNOWN_STATUS = ("auto_entrepreneur", "personne_physique", "sarl", "sa")          # the profile's codes the agent can match to a portal status by itself
 STATUS_KEYS = dict(zip(CATALOGUE[STATUS]["options"], ("ae", "pp", "sarl", None)))
 
 
@@ -96,6 +96,8 @@ def keys_for(program, profile=None, answers=None):
         ks += LEGAL_KEYS["sarl"]
     elif legal == "auto_entrepreneur":
         ks += LEGAL_KEYS["ae"]
+    elif legal == "personne_physique":
+        ks += LEGAL_KEYS["pp"]
     ks += ["contact.telephone", "contact.email", "entreprise.effectif"]
     return list(dict.fromkeys(ks))
 

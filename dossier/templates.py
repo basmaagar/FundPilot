@@ -12,7 +12,7 @@ from .docx_writer import Docx
 from .finance import fmt
 
 MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-LEGAL = {"sarl": "SARL", "sa": "société anonyme", "auto_entrepreneur": "auto-entrepreneur", "cooperative": "coopérative",
+LEGAL = {"sarl": "SARL", "sa": "société anonyme", "auto_entrepreneur": "auto-entrepreneur", "personne_physique": "personne physique (entreprise individuelle)", "cooperative": "coopérative",
          "association": "association", "none_yet": "entreprise en cours de création", "other": "autre forme juridique"}
 SEX = {"M": "Masculin", "F": "Féminin"}
 

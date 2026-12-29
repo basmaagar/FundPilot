@@ -36,7 +36,8 @@ def texts(lang):
         "hiring": L("Des salariés en CDI", "Permanent employees"),
         "consulting": L("Diagnostic, qualité, organisation, gestion", "Diagnosis, quality, organisation, management"),
         "green": L("Solaire, éolien, autres énergies renouvelables", "Solar, wind, other renewable energy")}
-    STATUS = {"none_yet": L("Pas encore créée", "Not created yet"), "auto_entrepreneur": "Auto-entrepreneur", "sarl": L("Société (SARL)", "Company (SARL)"),
+    STATUS = {"none_yet": L("Pas encore créée", "Not created yet"), "auto_entrepreneur": "Auto-entrepreneur",
+              "personne_physique": L("Personne physique (entreprise individuelle)", "Sole proprietor"), "sarl": L("Société (SARL)", "Company (SARL)"),
               "sa": L("Société (SA)", "Company (SA)"), "cooperative": L("Coopérative", "Cooperative"), "association": "Association"}
     CRIT_HELP = {"amount": L("Apporter le plus d'argent pour mon objectif", "Bring the most money toward my goal"),
                  "cost": L("Me coûter le moins : subventions d'abord, puis prêts sans intérêt", "Cost me the least: grants first, then free loans"),
@@ -77,16 +78,18 @@ def texts(lang):
          "priority_groups": L("L'une de ces situations vous concerne-t-elle ? (cochez toutes celles qui s'appliquent)", "Do any of these apply to you? (pick all that do)"),
          "employees": L("Combien de salariés l'entreprise compte-t-elle aujourd'hui ?", "How many employees does the business have today?"),
          "company_creation_year": L("En quelle année l'entreprise a-t-elle été créée ?", "In which year was the company created?")}
+    BAND = {"lt_1": L("Moins de 1 MDH", "Below 1 MDH"), "1_10": L("De 1 à 10 MDH", "1 to 10 MDH"), "10_200": L("De 10 à 200 MDH", "10 to 200 MDH"),
+            "200_500": L("De 200 à 500 MDH", "200 to 500 MDH"), "gt_500": L("Plus de 500 MDH", "Above 500 MDH")}
     COST_TIER = [L("Non remboursé", "Not repaid"), L("Sans intérêt", "Interest-free"), L("Garantie gratuite", "Free guarantee"),
                  L("Crédit à taux", "Priced credit"), L("Frais ou taux non précisés", "Fee or rate unclear")]
 
     return SimpleNamespace(L=L, GOALS=G.GOALS_FR if lang == "fr" else G.GOALS, CRITS=G.CRITERIA_FR if lang == "fr" else G.CRITERIA,
-                           STAGE_NAME=STAGE_NAME, GOAL_HELP=GOAL_HELP, STATUS=STATUS, CRIT_HELP=CRIT_HELP, SECTOR=SECTOR, OPT=OPT, Q=Q, COST_TIER=COST_TIER)
+                           STAGE_NAME=STAGE_NAME, GOAL_HELP=GOAL_HELP, STATUS=STATUS, CRIT_HELP=CRIT_HELP, SECTOR=SECTOR, OPT=OPT, Q=Q, COST_TIER=COST_TIER, BAND=BAND)
 
 
 # ---------------------------------------------------------------- état de l'assistant
 def fresh():
-    return {"stage": "goal", "goal": None, "legal": None, "cost": None, "own": None, "age_co": None, "turn": None, "jobs": None,
+    return {"stage": "goal", "goal": None, "legal": None, "cost": None, "own": None, "age_co": None, "turn": None, "band": None, "jobs": None,
             "crit": "amount", "answers": {}, "skipped": [], "asked": 0, "hist": [], "pick": 0}
 
 
@@ -118,6 +121,8 @@ def base_profile(w):
         p["company_age_years"] = w["age_co"]
     if w["turn"] is not None:
         p["annual_turnover_mdh"] = w["turn"] / MAD
+    elif w.get("band") and w["legal"] != "none_yet":
+        p["turnover_band"] = w["band"]
     p.update(w["answers"])
     return {k: v for k, v in p.items() if v is not None}
 
@@ -135,15 +140,15 @@ def numbers_errors(w, cost, own, age_co, turn, jobs, L):
     if cost and own is not None and own >= cost:
         errs.append(L("Votre apport couvre tout le projet : il n'y a rien à financer. Il doit être inférieur au coût.",
                       "Your own contribution covers the whole project, so there is nothing to finance. It must be below the cost."))
-    if w["legal"] != "none_yet" and (age_co is None or turn is None):
-        errs.append(L("Indiquez l'âge de l'entreprise et son chiffre d'affaires.", "Enter the company age and the turnover."))
+    if w["legal"] != "none_yet" and age_co is None:                    # le chiffre d'affaires est facultatif : sans lui, « à confirmer »
+        errs.append(L("Indiquez l'âge de l'entreprise.", "Enter the company age."))
     if w["goal"] == "hiring" and not jobs:
         errs.append(L("Indiquez le nombre d'emplois.", "Enter the number of jobs."))
     return errs
 
 
-def set_numbers(w, cost, own, age_co, turn, jobs):
-    forward(w, "priority", cost=int(cost), own=int(own), age_co=age_co, turn=None if turn is None else int(turn), jobs=None if jobs is None else int(jobs))
+def set_numbers(w, cost, own, age_co, turn, jobs, band=None):
+    forward(w, "priority", band=band if turn is None else None, cost=int(cost), own=int(own), age_co=age_co, turn=None if turn is None else int(turn), jobs=None if jobs is None else int(jobs))
 
 
 def next_question(w):
@@ -212,10 +217,13 @@ def act(ss, action, data, delivery=None):
         exists = w["legal"] != "none_yet"
         nums = (_num(data.get("cost")), _num(data.get("own")), _num(data.get("age_co"), hi=200) if exists else None,
                 _num(data.get("turn")) if exists else None, _num(data.get("jobs"), 1, 1000) if w["goal"] == "hiring" else None)
+        band = data.get("band") or None
+        if band is not None and band not in elig.TURNOVER_BANDS:
+            raise ServiceError(T.L("Choix non valide.", "Invalid choice."))
         errs = numbers_errors(w, *nums, T.L)
         if errs:
             raise ServiceError(" ".join(errs))
-        set_numbers(w, *nums)
+        set_numbers(w, *nums, band=band if exists else None)
     elif action == "criterion" and v in G.CRITERIA:
         forward(w, "ask", crit=v)
     elif action == "answer":
@@ -309,7 +317,8 @@ def view(ss, delivery=None):
         out["options"] = [{"value": k, "label": v} for k, v in T.STATUS.items()]
         out["current"] = w["legal"]
     elif w["stage"] == "numbers":
-        out["numbers"] = {"company": w["legal"] != "none_yet", "hiring": w["goal"] == "hiring", **{k: w[k] for k in ("cost", "own", "age_co", "turn", "jobs")}}
+        out["numbers"] = {"company": w["legal"] != "none_yet", "hiring": w["goal"] == "hiring", **{k: w[k] for k in ("cost", "own", "age_co", "turn", "jobs")},
+                          "band": w.get("band"), "bands": [{"value": k, "label": v} for k, v in T.BAND.items()]}
     elif w["stage"] == "priority":
         out["options"] = [{"value": k, "label": v, "help": T.CRIT_HELP[k]} for k, v in T.CRITS.items()]
     elif w["stage"] == "result":

@@ -83,7 +83,9 @@ class TestSchema(unittest.TestCase):
 
     def test_every_kb_rule_field_is_in_the_schema(self):
         fields = {leaf["field"] for p in KB["programs"] for r in p["eligibility_rules"] for leaf in elig.leaves(r)}
-        derived = {"jobs_per_mdh", "province_category", "woman_manager"}
+        derived = {"jobs_per_mdh", "province_category", "woman_manager", "is_industry", "is_company"}
+        for d in derived & set(elig.DERIVED_FROM):                       # une notion calculée doit venir de questions que l'on pose
+            self.assertEqual(set(elig.DERIVED_FROM[d]) - set(schema.BY_KEY), set(), d)
         self.assertEqual(fields - set(schema.BY_KEY) - derived, set())
 
     def test_parse_answer_skip(self):

@@ -232,6 +232,8 @@ class RulePolicy:
             code, age = F.get("entreprise.statut_juridique"), F.get("entreprise.age_annees")
             if code == "auto_entrepreneur":
                 return pick("Auto-entrepreneur", "entreprise.statut_juridique")
+            if code == "personne_physique":
+                return pick("Personne physique (entreprise individuelle)", "entreprise.statut_juridique")
             if code in ("sarl", "sa") and (age in (0, "0") or age is None):
                 return pick("Société en cours de création", "entreprise.statut_juridique", "entreprise.age_annees")
             if code in ("sarl", "sa"):

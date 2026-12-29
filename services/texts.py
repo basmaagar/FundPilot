@@ -91,7 +91,7 @@ def program_card(res, profile):
             "summary": P(prog["summary"]), "terms": [P(t) for t in prog["terms"][:4]],
             "benefits": [kgoal.kbtext("benefits", b, "fr") for b in res["benefits"]],
             "unmet": _rules(res["unmet"]), "unknown": _rules(res["unknown"]), "met": _rules(res["met"]),
-            "soft": [("Souhaité, non rempli : " if n["result"] == "not_met" else "Souhaité, inconnu : ") + kgoal.kbtext("rules", n["text"], "fr")
+            "soft": [{"not_met": "Souhaité, non rempli : ", "to_confirm": "À confirmer : "}.get(n["result"], "Souhaité, inconnu : ") + kgoal.kbtext("rules", n["text"], "fr")
                      for n in res["soft_notes"]],
             "documents_published": prog["application_requirements"]["documents_status"] == "published",
             "documents": [{"label": d.get("label_fr") or d["label"], "tag": TAG[d["confidence"]]} for d in kbdocs.resolve(prog, profile)],

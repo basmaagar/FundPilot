@@ -5,7 +5,7 @@ FIELDS = {"annual_turnover_mdh","company_age_years","sector","amount_needed_mdh"
  "jobs_per_mdh","planned_stable_jobs","age","sex","woman_manager","women_majority_capital","residence_abroad","returned_resident",
  "has_received_public_support","employment_status","priority_groups","is_innovative_startup","stage","has_patent",
  "legal_status","purpose","employees","cnss_registered","company_creation_year","province","province_category",
- "large_company_capital_pct","has_public_shareholder","debt_ratio"}
+ "large_company_capital_pct","has_public_shareholder","debt_ratio","turnover_band","is_industry","is_company"}
 REQ = ["id","tier","name","institution","instrument","applicant_types","summary","terms","eligibility_rules","required_documents",
        "how_to_apply","deadline","contact","sources","conflicts","to_verify","last_checked","verification","application_requirements","funding_type"]
 CHANNELS = {"partner_bank", "operator", "accredited_structure", "public_agency", "local_authority"}
@@ -46,6 +46,7 @@ def main():
             if r["id"] in rids: errs.append(f"{pid}: duplicate rule {r['id']}")
             rids.add(r["id"])
             if r["source"] not in sids: errs.append(f"{pid}.{r['id']}: unknown source")
+            if r.get("if_missing", "note") != "note": errs.append(f"{pid}.{r['id']}: bad if_missing")
             for c in leaves(r): chk(c, f"{pid}.{r['id']}")
         for m in p.get("benefit_modifiers", []):
             if m["source"] not in sids: errs.append(f"{pid}.modifier: unknown source")

@@ -37,7 +37,7 @@ with st.container(border=True, key="card_prog"):
                    + (" …" if len(docs) > 8 else ""))
 
 answers = ss.setdefault("prog_answers", {})
-needs = programme.needed_fields(ss, pid)                  # une question posée reste affichée
+needs = [n for n in programme.needed_fields(ss, pid) if n != "turnover_band"]      # une question posée reste affichée ; la tranche se choisit dans l'interface React
 
 st.markdown("### Votre situation")
 if needs:

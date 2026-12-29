@@ -31,7 +31,7 @@ export interface GoalResult {
 export interface GoalView {
   lang: 'fr' | 'en'; stage: 'goal' | 'status' | 'numbers' | 'priority' | 'ask' | 'result'; step: number; can_back: boolean; goal_label: string | null; to_finance: string | null
   options?: Option[]; current?: string | null; question?: Question | null; result?: GoalResult
-  numbers?: { company: boolean; hiring: boolean; cost: number | null; own: number | null; age_co: number | null; turn: number | null; jobs: number | null }
+  numbers?: { company: boolean; hiring: boolean; cost: number | null; own: number | null; age_co: number | null; turn: number | null; jobs: number | null; band: string | null; bands: Option[] }
 }
 
 export type Side = 'front' | 'back'
