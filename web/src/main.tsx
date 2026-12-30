@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState, type ReactNode } from 'react'
+import { StrictMode, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './styles/tokens.css'
@@ -52,7 +52,18 @@ function StopBar() {
   const runs = useRuns()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
+  const bar = useRef<HTMLElement>(null)
   const on = runs.length > 0
+  // la page garde libre, en bas, la hauteur réelle de la barre : elle change avec le nombre de dépôts et la largeur
+  useLayoutEffect(() => {
+    if (!on || !bar.current) return
+    const page = document.documentElement
+    const fit = () => page.style.setProperty('--barre', `${Math.ceil(bar.current?.getBoundingClientRect().height ?? 0)}px`)
+    const watch = new ResizeObserver(fit)
+    watch.observe(bar.current, { box: 'border-box' })
+    fit()
+    return () => { watch.disconnect(); page.style.removeProperty('--barre') }
+  }, [on])
   useEffect(() => {
     if (!on) return
     const t = window.setInterval(() => void refresh().catch(() => {}), 2000)
@@ -61,9 +72,9 @@ function StopBar() {
   if (!on) return null
   const halt = (r: Active) => { setBusy(r.id); setError(''); stop(r.id).catch((e: Error) => setError(e.message)).finally(() => setBusy('')) }
   return (
-    <aside className="stopbar" aria-label="Agent de dépôt en cours">
+    <aside ref={bar} className="stopbar" aria-label="Agent de dépôt en cours">
       {runs.map((r) => (
-        <p key={r.id}><span>L’agent dépose votre dossier : {r.name}</span>
+        <p key={r.id}><span>{r.relecture ? <><b>À relire, rien n’est encore envoyé</b> : </> : 'L’agent travaille sur votre dépôt : '}{r.name}</span>
           <button className="stop" disabled={busy === r.id} aria-label={`Arrêter l’agent : ${r.name}`} onClick={() => halt(r)}>{busy === r.id ? 'Arrêt…' : 'Arrêter'}</button></p>
       ))}
       {error && <p role="alert">{error}</p>}

@@ -79,7 +79,10 @@ def receive(name, data, docx=False):
 
 def slug(text, limit=40):
     s = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    return re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_")[:limit] or "piece"
+    s = re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_")
+    if len(s) > limit:                                       # des mots entiers : « ..._associes », pas « ..._associes_porte »
+        s = s[:limit + 1].rpartition("_")[0] or s[:limit]
+    return s or "piece"
 
 
 def numbered(needs, provided):

@@ -15,6 +15,7 @@ from audit import lecture
 from dossier import sample
 from services import identity
 from services import test_services as T
+from web.tests import mesures
 
 
 @unittest.skipUnless((E.ROOT / "web" / "dist-e2e" / "index.html").exists(), "interface non construite (cd web ; npm run build:e2e)")
@@ -79,7 +80,16 @@ class TestControle(unittest.TestCase):
         for width in (1280, 390):
             p.set_viewport_size({"width": width, "height": 850})
             self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), width)
+            self.assertEqual(p.evaluate(mesures.COUPES, ".review, .stopbar"), [])      # ni mot coupé, ni nom de fichier tronqué
             self.shot(f"c2-relecture-{width}")
+        for i in range(liste.locator("tbody tr").count()):     # à 390 px : le libellé, puis la valeur dessous, sur toute la largeur
+            libelle, valeur = (liste.locator("tbody tr").nth(i).locator(x).bounding_box() for x in ("th", "td:last-child"))
+            self.assertGreaterEqual(valeur["y"], libelle["y"] + libelle["height"] - 1)
+            self.assertAlmostEqual(valeur["width"], libelle["width"], delta=1)
+        expect(p.get_by_role("complementary", name="Agent de dépôt en cours")).to_contain_text("rien n’est encore envoyé")
+        m = p.evaluate(mesures.BARRE)
+        self.assertLessEqual(m["pied"], m["haut"] + 1, m)
+        expect(liste.get_by_role("row").nth(1)).to_be_attached()                       # empilé, le tableau en reste un pour un lecteur d'écran
         p.set_viewport_size({"width": 1280, "height": 900})
         lignes = [r.inner_text() for r in liste.locator("tbody tr").all()]
 

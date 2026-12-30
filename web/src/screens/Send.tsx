@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { call, post, useView } from '../api'
 import { mark, onStop } from '../runs'
@@ -35,7 +35,8 @@ export default function Send() {
 function Desk({ id, name }: { id: string; name: string }) {
   const { view: c, error, busy, act, reload } = useView<Counter>(`/portal/${id}`, (x) => (x.run?.running ? 1500 : null))
   const running = c?.run?.running
-  useEffect(() => { if (c) mark({ id, name }, !!running) }, [id, name, running, !c])
+  const relecture = c?.run?.pending?.type === 'approve'
+  useEffect(() => { if (c) mark({ id, name, relecture }, !!running) }, [id, name, running, relecture, !c])
   useEffect(() => onStop(reload), [reload])
   return (
     <section aria-label={name}>
@@ -148,6 +149,8 @@ function RunView({ c, run, act, busy }: { c: Counter; run: Run; act: Act; busy: 
 }
 
 const NATURE = { champ: 'Champ', choix: 'Choix', case: 'Case', piece: 'Pièce' }
+/** Un long nom de fichier passe à la ligne après « _ », « - » ou « . », jamais au milieu d'un mot. */
+const split = (s: string) => s.split(/(?<=[_.-])/).map((x, i) => <Fragment key={i}>{i > 0 && <wbr />}{x}</Fragment>)
 const size = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} Ko` : `${(n / 1048576).toFixed(1).replace('.', ',')} Mo`)
 
 /** La relecture avant envoi : chaque champ et chaque pièce, valeurs masquées tant que la personne ne demande pas à les voir. */
@@ -163,13 +166,14 @@ function Review({ t, text, mail }: { t: Transmis | null; text: string; mail: str
       <p>{list.length - pieces.length} champ(s) et {pieces.length} pièce(s), relevés dans le portail lui-même. Rien d’autre n’est envoyé.{mail && ` Après le récépissé, un e-mail de confirmation part aussi à ${show ? mail : 'l’adresse que vous avez donnée'}.`}</p>
       <Check checked={show} onChange={setShow}>Afficher les valeurs (elles ne sont visibles que sur cet écran)</Check>
       {pages.map((page) => (
-        <table key={page}>
+        <table key={page} role="table">
           <caption>{page || 'Page du portail'}</caption>
-          <thead><tr><th scope="col">Type</th><th scope="col">Champ ou pièce</th><th scope="col">Valeur</th></tr></thead>
-          <tbody>
+          {/* les rôles sont écrits : empilé sur un téléphone (display: block), le tableau en reste un pour un lecteur d'écran */}
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Type</th><th role="columnheader" scope="col">Champ ou pièce</th><th role="columnheader" scope="col">Valeur</th></tr></thead>
+          <tbody role="rowgroup">
             {list.filter((x) => x.page === page).map((x, i) => (
-              <tr key={i} data-nature={x.nature}><td>{NATURE[x.nature]}</td><th scope="row">{x.libelle}{x.titre && <small>{x.titre}</small>}{x.cache && <small>champ caché dans la page</small>}</th>
-                <td>{x.nature === 'piece' ? `${x.valeur} · ${size(x.taille ?? 0)}` : value(x)}</td></tr>
+              <tr key={i} role="row" data-nature={x.nature}><td role="cell">{NATURE[x.nature]}</td><th role="rowheader" scope="row">{x.libelle}{x.titre && <small>{x.titre}</small>}{x.cache && <small>champ caché dans la page</small>}</th>
+                <td role="cell">{x.nature === 'piece' ? <>{split(x.valeur)}{` · ${size(x.taille ?? 0)}`}</> : value(x)}</td></tr>
             ))}
           </tbody>
         </table>

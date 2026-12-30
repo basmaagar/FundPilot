@@ -31,7 +31,7 @@ class TestArretEtRelecture(Base):
         self.c.get("/api/portal/actifs")                      # la page a déjà son jeton
         with mock.patch.object(sjob, "arreter", return_value={"status": "arrete"}) as arreter, self.s.lock:      # une autre action occupe la session
             t0 = time.time()
-            self.assertEqual(self.c.get("/api/portal/actifs").json(), {"runs": [{"id": "intelaka", "name": texts.pname("intelaka")}]})
+            self.assertEqual(self.c.get("/api/portal/actifs").json(), {"runs": [{"id": "intelaka", "name": texts.pname("intelaka"), "relecture": True}]})
             r = self.c.post("/api/portal/intelaka/stop", headers=W)
             self.assertEqual((r.status_code, time.time() - t0 < 2), (200, True))
         arreter.assert_called_once_with(self.job.name)

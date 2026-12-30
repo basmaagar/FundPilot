@@ -204,12 +204,25 @@ form.row .field { margin: 0; }
 /* envoi : relecture avant l'accord, et arrêt de l'agent toujours à portée */
 .review table { width: 100%; border-collapse: collapse; margin: 0 0 1.4rem; }
 .review caption { text-align: left; font: 600 1.2rem/1.3 var(--serif); color: var(--encre); padding: .4rem 0; }
-.review th, .review td { text-align: left; vertical-align: top; padding: .5rem .6rem .5rem 0; border-top: 1px solid var(--ligne); font-weight: 400; overflow-wrap: anywhere; }
+.review th, .review td { text-align: left; vertical-align: top; padding: .5rem .6rem .5rem 0; border-top: 1px solid var(--ligne); font-weight: 400; overflow-wrap: break-word; }
 .review thead th { color: var(--texte-2); font-size: .85rem; border-top: 0; }
 .review tbody td:last-child { color: var(--encre); font-weight: 600; width: 42%; }
 .review td:first-child, .review thead th:first-child { width: 4.5rem; color: var(--texte-2); }
 .review small { display: block; color: var(--texte-2); }
 .stopbar { position: fixed; inset: auto 0 0; z-index: 10; background: var(--nuit); color: var(--nuit-texte); border-top: 2px solid var(--safran); padding: .6rem max(1.25rem, calc(50vw - 580px + 1.25rem)); }
 .stopbar p { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; padding: .2rem 0; }
+.stopbar b { color: var(--safran); }
 .stopbar button.stop { flex: none; background: var(--safran); border-color: var(--safran); color: var(--encre); font-weight: 600; }
-body:has(.stopbar) { padding-bottom: 6rem; }
+/* --barre : la hauteur mesurée de la barre (main.tsx) */
+html { scroll-padding-bottom: var(--barre, 0); }
+body { padding-bottom: var(--barre, 0); }
+@media (max-width: 640px) {
+  .review table, .review tbody, .review tr, .review th, .review td, .review caption { display: block; }
+  .review thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .review tr { border-top: 1px solid var(--ligne); padding: .65rem 0; }
+  .review tbody th, .review tbody td, .review td:first-child, .review tbody td:last-child { border: 0; padding: 0; width: auto; }
+  .review td:first-child { font-size: .85rem; }
+  .review tbody td:last-child { margin-top: .2rem; }
+  .stopbar p { gap: .75rem; }
+  .stopbar span { font-size: .95rem; line-height: 1.35; }
+}

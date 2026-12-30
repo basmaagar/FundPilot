@@ -60,6 +60,8 @@ class Status(unittest.TestCase):
         nm = P.numbered(self.needs, got)
         import re
         self.assertTrue(re.match(r"P\d\d_.+\.png$", nm["cin_copy"][0]), nm["cin_copy"][0])
+        self.assertEqual(P.slug("Copie de la CIN (dirigeant, associés, porteur de projet)"), "Copie_de_la_CIN_dirigeant_associes")      # jamais un mot coupé
+        self.assertEqual((P.slug("a" * 50), P.slug("Bail 2026"), P.slug("«»")), ("a" * 40, "Bail_2026", "piece"))
         order = [int(n[1:3]) for n, _ in nm.values()]
         self.assertEqual(order, sorted(order))
         self.assertTrue(all(n.isascii() for n, _ in nm.values()))

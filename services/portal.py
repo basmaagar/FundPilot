@@ -153,7 +153,7 @@ def actifs(ss):
     for pid, d in list((ss.get("sub_job") or {}).items()):
         st = sjob.state(d, etapes=False)
         if not st.get("result") and st.get("alive", True):
-            out.append({"id": pid, "name": pname(pid)})
+            out.append({"id": pid, "name": pname(pid), "relecture": (st.get("pending") or {}).get("type") == "approve"})
     return out
 
 
