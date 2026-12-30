@@ -113,6 +113,8 @@ Chaque écriture renvoie la vue à jour de l'écran : React n'a aucune règle m�
 | `POST /api/dossier/{pid}/` + `documents`, `plan`, `fiche`, `suggest`, `cv`, `cv-profile`, `balance`, `specimens`, `build` | contenu et construction (tâche de fond, progression dans la vue) |
 | `POST, DELETE /api/dossier/{pid}/pieces/{id}` | pièces |
 | `GET /api/dossier/{pid}/files/{nom}` | téléchargement |
+| `POST /api/revue/demarrer` · `GET /api/revue/{id}/evenements?apres=n` | revue du dossier : départ (`programme`, `mode`) · messages après le n-ième, relevés toutes les 700 ms |
+| `POST /api/revue/{id}/arreter` · `POST /api/revue/{id}/accepter` | arrêt, sans attendre l'action en cours · décision (`choix` : `accepter`, `garder`, `modifier` avec `textes`) |
 | `GET /api/portal` · `GET /api/portal/{pid}` | envoi ; React relève le second toutes les 1,5 s pendant une exécution, comme Streamlit |
 | `POST /api/portal/{pid}/` + `launch`, `approve`, `complete`, `close` | départ, accord, compléter et relancer, fermer |
 | `GET /api/tracker` · `GET /api/tracker/export` | suivi des demandes · export JSON |

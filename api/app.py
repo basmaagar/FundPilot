@@ -1,7 +1,7 @@
 """FastAPI : un point d'entrée par action d'écran. Chaque écriture renvoie la vue à jour ; aucune règle métier n'est ici.
 
 Protection d'une application locale : hôte 127.0.0.1 / localhost seulement (pas de « DNS rebinding »), origine de l'interface seulement, aucun
-partage CORS, cookie SameSite=Strict, en-tête X-FundPilot et jeton de session exigés pour écrire et pour suivre l'agent ou la caméra, corps
+partage CORS, cookie SameSite=Strict, en-tête X-FundPilot et jeton de session exigés pour écrire et pour suivre l'agent, la revue ou la caméra, corps
 limité à 25 Mo, journaux sans aucune valeur saisie."""
 import asyncio
 import logging
@@ -22,7 +22,8 @@ from starlette.exceptions import HTTPException
 from starlette.formparsers import MultiPartParser
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from services import ServiceError, aide, dossier, goal, identity, portal, programme, runtime, snippets, tracker
+from services import ServiceError, aide, dossier, goal, identity, portal, programme, revue, runtime, snippets, tracker
+from rag.gemini import api_key
 from services.local import known_identity
 
 from .sessions import TTL_S, Session, Store
@@ -33,7 +34,7 @@ COOKIE, MAX_BODY = "fp_sid", 25 * 1024 * 1024
 CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; "
        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 HOSTS = ("127.0.0.1", "localhost")
-STREAMS = re.compile(r"/api/(portal(/[^/]+)?|identity/live/frame)/?")      # relevés en continu : l'agent de dépôt et la caméra
+STREAMS = re.compile(r"/api/(portal(/[^/]+)?|identity/live/frame|revue/.+)/?")      # relevés en continu : l'agent de dépôt, la caméra et la revue
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": CSP}
 log = logging.getLogger("fundpilot.api")
 store = Store()
@@ -261,6 +262,7 @@ def identity_action(s: S, action: str, data: Annotated[dict[str, Any] | None, Bo
         identity.consent(ss, data.get("agree") is True)
     elif action == "forget":
         identity.forget(ss)
+        revue.oublier(ss)
         _reset_thread(s)
     elif action == "settings":
         identity.set_settings(ss, data)
@@ -446,6 +448,33 @@ def dossier_file(s: S, pid: str, name: str):
         raise HTTPException(404)
     mime = "application/pdf" if name.endswith(".pdf") else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     return Response(data, media_type=mime, headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
+
+
+# ---------------------------------------------------------------- revue du dossier (revue/)
+@api.post("/revue/demarrer")
+def revue_start(s: S, data: Data):
+    r = revue.demarrer(dossier.Desk(s.ss, _state(s)[1], str(data.get("programme") or "")), api_key(), data.get("mode"))
+    return revue.vue(s.ss, r.id)
+
+
+@api.get("/revue/{rid}/evenements")
+def revue_events(s: S, rid: str, apres: int = 0):
+    return revue.vue(s.ss, rid, apres)
+
+
+@api.post("/revue/{rid}/arreter")
+def revue_stop(request: Request, rid: str, apres: int = 0):
+    """Comme « Arrêter » au guichet : sans attendre l'action en cours de la session (Guard a vérifié le jeton)."""
+    ss = store.get(request.cookies.get(COOKIE))[1].ss
+    revue.arreter(ss, rid)
+    return revue.vue(ss, rid, apres)
+
+
+@api.post("/revue/{rid}/accepter")
+def revue_decide(s: S, rid: str, data: Data, apres: int = 0):
+    revue.accepter(s.ss, rid, data.get("choix"), data.get("textes"))
+    _dossier_view(s)                                        # le pack d'envoi suit les documents acceptés
+    return revue.vue(s.ss, rid, apres)
 
 
 # ---------------------------------------------------------------- envoi

@@ -5,7 +5,7 @@ import threading
 import time
 from contextlib import contextmanager
 
-from services import identity, portal, runtime
+from services import identity, portal, revue, runtime
 
 TTL_S = 12 * 3600
 log = logging.getLogger("fundpilot.api")
@@ -87,5 +87,6 @@ class Store:
             if sid:
                 step(lambda: identity.get_handoff().vault.withdraw(sid))
             step(portal.clean_jobs, s.ss)
+            step(revue.oublier, s.ss)
             step(lambda: runtime.get_assistant().delete(s.thread))
             s.ss.clear()

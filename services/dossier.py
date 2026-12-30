@@ -13,8 +13,9 @@ from dossier import specimens as dspec
 from dossier import templates as dtpl
 from kb import documents as kbdocs
 from kb import goal as kgoal
+from rag.gemini import api_key
 
-from . import ServiceError, snippets
+from . import ServiceError, revue, snippets
 from .identity import verified
 from .texts import PROGS, TAG, clean_values, form_groups, has_dossier, pname, show_value
 
@@ -311,7 +312,8 @@ def desk_view(desk, llm_on):
             "reused": [snippets.KINDS[k] for k in snippets.KINDS if k in reused(desk)],
             "cv": _cv_view(desk) if "cv_promoters" in desk.chosen else None, "balance": [{"key": o["key"], "label": o["label"]} for o in dag.balance_options(desk.dos.record)],
             "pieces": {"items": pieces, "provided": st["provided"], "total": st["total"], "ratio": st["ratio"], "missing_required": len(st["missing_required"])},
-            "build": {k: b[k] for k in ("running", "fraction", "text", "error")} if b else None, "out": _out_view(desk)}
+            "build": {k: b[k] for k in ("running", "fraction", "text", "error")} if b else None, "out": _out_view(desk),
+            "revue": revue.resume(desk.ss, desk.pid, api_key())}
 
 
 def view(ss, state, llm_on):

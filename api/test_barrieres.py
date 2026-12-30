@@ -14,7 +14,7 @@ ICI = "http://127.0.0.1"
 
 def routes():
     """Toutes les routes déclarées : (méthode, chemin avec des valeurs d'exemple). Une route ajoutée demain est vérifiée sans y penser."""
-    exemple = {"action": "read", "side": "front", "i": "0", "kind": "card", "pid": "intelaka", "piece": "cin_copy", "name": "x.docx", "rest": "rien", "path": "dossier"}
+    exemple = {"action": "read", "side": "front", "i": "0", "kind": "card", "pid": "intelaka", "rid": "revue-inconnue", "piece": "cin_copy", "name": "x.docx", "rest": "rien", "path": "dossier"}
     out = []
 
     def voir(liste):
