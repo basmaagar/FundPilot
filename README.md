@@ -27,6 +27,34 @@ Assistant de financement pour les entreprises au Maroc : il **trouve le programm
 - **Deux petits fichiers restent d'une session à l'autre**, dans `data/` : `suivi.json` (où en est chaque demande : statut, dates, numéro de récépissé, note ; toute donnée d'identité reconnue est refusée) et `textes.json` (les textes que vous choisissez d'enregistrer pour les réutiliser). Les deux s'exportent et s'effacent depuis l'interface React.
 - **Outils gratuits uniquement.** Docker sert uniquement à n8n.
 
+## Où intervient l'IA
+
+Aucune de ces briques ne décide de l'éligibilité (`kb/eligibility.py`), ne calcule un montant (`dossier/finance.py`) ni n'envoie quoi que ce soit : c'est du code, ou votre clic. Gemini ne sert que si une clé est configurée.
+
+| Brique | Modèle | Tâche | Mesure | Repli |
+|---|---|---|---|---|
+| Lecture de la CIN (`identity/ocr_extract.py`) | OCR local (Tesseract par défaut) | lire chaque champ de la carte | `python -m tools.bench_ocr`, sur vos propres cartes | reprendre la photo, ou saisir à la main et confirmer |
+| Visage et poses (`identity/face_match.py`, `pose_challenge.py`) | YuNet et SFace, en local (OpenCV) | comparer le selfie au portrait, vérifier la pose | `python -m identity.face_match`, sur vos propres photos | nouvelle photo ; sans identité vérifiée, pas de dossier |
+| Recherche dans les fiches (`rag/search.py`) | embeddings Gemini, ou multilingual-e5-small en local | trouver le passage de la fiche qui répond | `python -m rag.eval` ; mots-clés seuls, 59 questions : rappel à 5 de 0,88, MRR de 0,68 | mots-clés seuls (BM25) |
+| Réponses de l'aide (`rag/answer.py`) | Gemini | répondre avec les seuls passages trouvés, chacun cité | contrôle des sources et des nombres à chaque réponse | les passages eux-mêmes |
+| Assistant (`agents/graph.py`) | Gemini | comprendre une réponse libre, présenter un classement déjà calculé | tests ; pas de mesure chiffrée | règles de lecture et phrases du code |
+| Rédaction du dossier (`dossier/agent.py`, `formal.py`, `cv.py`) | Gemini | reprendre un business plan, reformuler vos réponses | contrôles de `dossier/controles.py`, refus notés dans `audit/` | textes types, tirés de vos réponses |
+| Revue du dossier (`revue/`) | Gemini | Rédacteur : réviser ; Banquier : critiquer d'après la fiche. Le Vérificateur et la note sur 10 sont du code | [docs/mesures/revue.md](docs/mesures/revue.md) | « Banquier automatique » et phrases du code |
+| Agent de dépôt (`submitter/policy.py`) | Gemini | choisir la prochaine action du formulaire ; il ne voit ni ne donne aucune valeur | `python -m submitter.evaluate` | règles par libellé |
+
+### La revue du dossier
+
+À l'étape IV, sous les documents construits, trois agents relisent le business plan, les prévisions financières et le CV, en trois tours au plus : le Rédacteur propose, le Banquier critique d'après la fiche, le Vérificateur compare chaque nombre, nom et date aux calculs et à vos réponses, et rejette ce qu'il ne retrouve pas. Rien n'est remplacé sans votre clic, et « Arrêter » laisse les documents intacts. Si vous reconstruisez le dossier ensuite, il repart de vos réponses.
+
+Les lectures (profil réduit, calculs, fiche, pièces) sont faites par le code, dans un ordre fixe, puis données au modèle ; le modèle ne peut demander que deux actions, `signaler` et `ecrire_section`. Il ne reçoit ni nom, ni CIN, ni date de naissance, ni adresse, ni téléphone, ni e-mail : ils sont remplacés par des étiquettes, et une demande où l'un d'eux resterait lisible ne part pas. Si un passage du dossier ressemble à une consigne, la revue se fait sans modèle.
+
+`FUNDPILOT_REVUE_MODE` choisit le mode de départ : `modele` ou `automatique` (sans aucun appel). Sans ce réglage : `modele` avec une clé, `automatique` sans clé. L'écran a aussi un bouton de bascule. Plafonds : 15 s par appel, une relance, 60 s de modèle par revue ; au-delà, la revue continue sans modèle et le dit.
+
+```powershell
+python -m revue.evaluate --dossiers 12 --mode automatique            # aucun appel, reproductible
+python -m revue.evaluate --mode modele --limite 5 --reel             # appelle vraiment Gemini, sur des dossiers fictifs
+```
+
 ## Installation (Windows)
 
 ```powershell
@@ -76,6 +104,7 @@ FundPilot/
 ├── rag/                   recherche hybride (mots-clés + embeddings) avec citations
 ├── agents/                chat LangGraph, classement, schéma du profil
 ├── dossier/               génération des documents Word en français
+├── revue/                 relecture du dossier par trois agents, note et mesures
 ├── delivery/              e-mails via n8n (+ repli SMTP), accusés de réception
 ├── submitter/             agent de dépôt (navigateur, politique de sécurité)
 ├── audit/                 journal d'audit local (SQLite, ajout seul, sans donnée personnelle)
@@ -109,6 +138,7 @@ python -m unittest submitter.test_secrets submitter.test_injection submitter.tes
 python -m unittest tools.test_securite
 python -m unittest ui.test_ui ui.test_journey ui.test_flow identity.test_ocr_engines identity.test_sans_reseau
 python -m unittest services.test_services services.test_tracker services.test_snippets services.test_preferences services.test_unites api.test_api api.test_barrieres api.test_envois api.test_controle api.test_duree
+python -m unittest revue.test_revue revue.test_evaluate api.test_revue      # le modèle y est toujours faux
 npm --prefix web run build; npm --prefix web run build:e2e
 python -m web.tests.parcours      # parcours complets dans un navigateur sans fenêtre, sans la page d'entrée « Le concept »
 python -m unittest web.tests.test_concept web.tests.test_telephone      # page d'entrée et page du téléphone
