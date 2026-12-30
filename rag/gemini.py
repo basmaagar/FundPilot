@@ -92,16 +92,19 @@ def _error_message(e):
         return str(e.reason)[:300]
 
 
-def _post(path, body, key, timeout=60, retries=3):
-    """POST JSON with retries on rate limits, server errors and dropped connections. With several keys, a quota error (429) moves to the next key
+def _post(path, body, key, timeout=60, retries=3, essais=None):
+    """POST JSON with retries on rate limits, server errors and dropped connections. essais: at most that many requests in all, whatever the number of keys, and
+    no waiting between them (a caller with its own time budget). With several keys, a quota error (429) moves to the next key
     at once (no waiting until every key has been tried); a key the API rejects is dropped for the session."""
     data = json.dumps(body).encode("utf-8")
     keys = _ordered(key) or [key]
     if not keys[0]:
         raise GeminiError("no Gemini API key")
-    i, attempt = 0, 0
+    i, attempt, parties = 0, 0, 0
     while True:
         k = keys[i % len(keys)]
+        parties += 1
+        dernier = essais is not None and parties >= essais
         req = urllib.request.Request(BASE + path, data=data, method="POST",
                                      headers={"Content-Type": "application/json", "x-goog-api-key": k})
         try:
@@ -112,12 +115,12 @@ def _post(path, body, key, timeout=60, retries=3):
             if e.code in (401, 403) or (e.code == 400 and "api key" in msg.lower()):
                 _DEAD.add(k)
                 keys = [x for x in keys if x != k]
-                if not keys:
+                if not keys or dernier:
                     raise GeminiError(f"HTTP {e.code}: {msg}") from None
                 continue
-            if e.code in (429, 500, 502, 503, 504) and attempt < retries + len(keys) - 1:
-                if e.code == 429:
-                    _COOL[k] = time.time() + 60
+            if e.code == 429:
+                _COOL[k] = time.time() + 60
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries + len(keys) - 1 and not dernier:
                 i += 1
                 if len(keys) == 1 or i % len(keys) == 0:       # every key tried: now wait
                     time.sleep(min(2 ** attempt * 2, 20))
@@ -125,7 +128,7 @@ def _post(path, body, key, timeout=60, retries=3):
                 continue
             raise GeminiError(f"HTTP {e.code}: {msg}") from None
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
-            if attempt < retries:
+            if attempt < retries and not dernier:
                 time.sleep(min(2 ** attempt * 2, 20)); attempt += 1; continue
             raise GeminiError(f"network error: {type(e).__name__}") from None
 
@@ -144,8 +147,8 @@ def _text(out):
     return text
 
 
-def generate(prompt, *, system=None, model=None, json_mode=False, key=None, max_tokens=2048, temperature=None):
-    """Text only: this client has no way to send an image (identity photos never leave the computer)."""
+def generate(prompt, *, system=None, model=None, json_mode=False, key=None, max_tokens=2048, temperature=None, timeout=60, essais=None):
+    """Text only: this client has no way to send an image (identity photos never leave the computer). timeout, essais: see _post."""
     key = api_key(key)
     if not key:
         raise GeminiError("no Gemini API key")
@@ -154,7 +157,7 @@ def generate(prompt, *, system=None, model=None, json_mode=False, key=None, max_
     if temperature is not None: cfg["temperature"] = temperature
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": cfg}
     if system: body["systemInstruction"] = {"parts": [{"text": system}]}
-    return _text(_post(f"models/{model or MODEL}:generateContent", body, key))
+    return _text(_post(f"models/{model or MODEL}:generateContent", body, key, timeout=timeout, essais=essais))
 
 
 def _prepare(text, kind, model, title):
