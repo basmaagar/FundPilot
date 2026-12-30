@@ -7,8 +7,8 @@ import ipaddress
 import re
 
 CACHE = "[masqué]"
-TEXTES = {"outil", "source", "document", "fichier", "erreur", "error", "genre", "motif", "motifs", "quoi", "ref", "outcome"}
-NOMBRES = {"i", "plafond", "etapes", "duree_s", "duree_ms", "appels", "jetons", "fichiers"}
+TEXTES = {"outil", "source", "document", "fichier", "erreur", "error", "genre", "motif", "motifs", "quoi", "ref", "outcome", "mode"}
+NOMBRES = {"i", "plafond", "etapes", "duree_s", "duree_ms", "appels", "jetons", "fichiers", "tours"}
 BOOLEENS = {"envoi", "verifie", "estime"}
 
 MOTIFS = [

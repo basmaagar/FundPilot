@@ -1,6 +1,6 @@
 # Journal d'audit
 
-Une base SQLite locale qui dit ce que l'agent de dépôt a fait, refusé, bloqué ou demandé. Elle ne contient ni valeur de champ, ni CIN, ni nom, ni e-mail, ni téléphone, ni contenu de document.
+Une base SQLite locale qui dit ce que l'agent de dépôt et la revue du dossier ont fait, refusé, bloqué ou demandé. Elle ne contient ni valeur de champ, ni CIN, ni nom, ni e-mail, ni téléphone, ni contenu de document.
 
 - **Chemin** : `data/audit/journal.sqlite` (jamais versionné), ou `FUNDPILOT_AUDIT_DB`. En mode WAL, évitez un dossier synchronisé (OneDrive, Dropbox) : la synchronisation peut verrouiller ou abîmer la base, et l'enverrait dans le nuage.
 - **Écriture** : `Journal.ajouter`, et rien d'autre. Un évènement est durable avant que l'agent n'agisse ; si l'écriture échoue, l'agent s'arrête.
@@ -23,6 +23,8 @@ Une base SQLite locale qui dit ce que l'agent de dépôt a fait, refusé, bloqu�
 | `arret_utilisateur` | `agent` | `arret`, ou `envoi_incertain` si l'envoi était déjà approuvé, ou `envoi_recu` si le portail l'avait enregistré |
 
 `id_depot` et `id_session` sont des pseudonymes tirés au hasard. Les échanges avec l'assistant sont sous un pseudonyme `assistant_...`, un par lancement de l'application ; leurs jetons sont estimés. Les textes refusés pendant la construction d'un dossier sont sous un pseudonyme `dossier_...`.
+
+La revue du dossier (`revue/`) est sous un pseudonyme `revue_...`, un par revue. Pour elle, `cible` est le rôle (`redacteur`, `banquier`, `verificateur`) et le détail porte l'outil, la durée et le mode ; la dernière ligne (`revue`, `terminee` ou `arretee`) porte le nombre de tours et d'appels. Jamais un texte, une remarque ni un nombre du dossier.
 
 ## La chaîne d'empreintes
 
