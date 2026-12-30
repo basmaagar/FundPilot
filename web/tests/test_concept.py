@@ -103,7 +103,7 @@ class TestConcept(unittest.TestCase):
 
     def test_a_deep_link_is_never_redirected(self):
         p = self.page
-        for path in ("/programme", "/objectif", "/identite", "/dossier", "/envoi", "/suivi"):
+        for path in ("/programme", "/programme/piste", "/objectif", "/identite", "/dossier", "/envoi", "/suivi"):
             p.goto(path)
             expect(p.get_by_role("heading", level=1)).to_be_visible()
             p.wait_for_load_state("networkidle")
@@ -196,6 +196,30 @@ class TestConcept(unittest.TestCase):
             self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), width)
             self.assertEqual(p.evaluate(SMALL), [])
             self.shot(f"concept-{width}")
+
+    def test_the_zellige_the_questions_and_the_specimen_move_each_in_its_own_time(self):
+        p = self.page
+        p.goto("/concept")
+        self.concept()
+        css = lambda where, *keys: p.eval_on_selector_all(where, "(l, k) => l.map((e) => { const s = getComputedStyle(e); return k.map((x) => s[x]) })", list(keys))
+        self.assertEqual(css(".opening", "animationName", "animationDuration", "animationTimingFunction", "animationIterationCount"), [["zellige", "30s", "linear", "infinite"]])
+        bubbles = css(".bubbles li", "animationDuration", "animationDelay", "backgroundColor")
+        for i in (0, 1):                                     # une durée et un délai différents par question
+            self.assertEqual(len({b[i] for b in bubbles}), len(bubbles))
+        self.assertTrue(all(4 <= float(b[0][:-1]) <= 7 for b in bubbles))
+        self.assertEqual({b[2] for b in bubbles}, {"rgb(242, 181, 58)", "rgba(31, 21, 48, 0.88)"})
+        proof = p.locator("#preuve")
+        expect(proof.locator(".specimen-card")).to_contain_text("SPÉCIMEN")
+        expect(proof.locator(".reads li")).to_have_text([re.compile(x + " reconnu") for x in ("Nom", "Prénom", "N° de carte")])
+        self.assertEqual(css("#preuve .viseur hr", "animationName", "animationDuration"), [["balayage", "2.4s"]])
+        for width in (1280, 390):                            # le cadre tient sous l'arche, sans couper la carte
+            p.set_viewport_size({"width": width, "height": 844})
+            card, frame, scene = (proof.locator(x).bounding_box() for x in (".specimen-card", ".viseur", ".scene"))
+            for inner, outer in ((card, frame), (frame, scene)):
+                self.assertGreaterEqual(inner["x"], outer["x"])
+                self.assertLessEqual(inner["x"] + inner["width"], outer["x"] + outer["width"])
+                self.assertLessEqual(inner["y"] + inner["height"], outer["y"] + outer["height"])
+        self.quiet()
 
     def test_reduced_motion_stops_everything(self):
         p = self.page

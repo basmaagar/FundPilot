@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { call, frame, post, upload, useView } from '../api'
 import type { IdentityView, Side } from '../types'
-import { Alert, Camera, Check, Expander, FilePick, Finder, Loading, Screen, Select, Tabs, Text } from '../ui'
+import { Anneau } from '../Anneau'
+import { Alert, Camera, Check, Expander, FilePick, Loading, Screen, Select, Tabs, Text, Viseur } from '../ui'
+import { poseDe } from '../visage'
 
 const SIDE: Record<Side, string> = { front: 'Recto', back: 'Verso' }
 const IMAGES = '.jpg,.jpeg,.png,.webp'
@@ -80,20 +82,7 @@ export default function Identity() {
       )}
       {v.face && <Alert level={v.face.match ? 'success' : 'error'}>similarité {v.face.score.toFixed(3)} / seuil {v.face.threshold.toFixed(3)} : {v.face.match ? 'CORRESPOND' : 'NE CORRESPOND PAS'}</Alert>}
 
-      {v.face?.match && v.poses.length > 0 && (
-        <>
-          <h2>Test de présence réelle : deux poses de la tête</h2>
-          {v.poses.map((p, i) => (
-            <section className="card" key={i + p.name}>
-              <p>Pose {i + 1} : tournez la tête vers <strong>{p.name}</strong>, puis prenez la photo.</p>
-              <Camera label={`Ouvrir la caméra (pose ${i + 1})`} disabled={busy} onShot={(b) => photo(`pose/${i}`, b)} />
-              <FilePick label={`photo de la pose ${i + 1}`} accept={IMAGES} hint="...ou téléverser la photo" disabled={busy} onFile={(f) => photo(`pose/${i}`, f)} />
-              {p.result && <Alert level={p.result.ok ? 'success' : 'error'}>{p.result.text}</Alert>}
-            </section>
-          ))}
-          <button disabled={busy} onClick={() => send('poses')}>Nouvelles poses au hasard</button>
-        </>
-      )}
+      {v.face?.match && v.poses.length > 0 && <Poses {...part} />}
 
       {v.decision !== null && (
         <>
@@ -131,28 +120,60 @@ function Veil({ what, children }: { what: string; children: ReactNode }) {
 /** Où en est la carte, d'après ce que le serveur a vraiment reçu. */
 function cardState(v: IdentityView, reading: boolean) {
   if (reading) return 'Lecture en cours'
-  if (v.confirmed) return 'Données confirmées'
-  if (v.fields) return 'Carte lue'
+  if (v.fields) return 'Carte lue · sur ce poste'
+  if (v.confirmed) return 'Données confirmées' // la lecture a été effacée, les données confirmées restent
   if (v.ready) return 'Recto et verso reçus'
   const got = [...v.uploaded, ...v.live.captured]
   return got.length ? `${SIDE[got[0]]} reçu` : 'En attente de la carte'
 }
 
-/** Panneau sombre : un viseur et une carte spécimen dessinée (données inventées, jamais celles de la personne), puis le nom des champs reconnus, sans leur valeur. */
+/** Panneau aubergine : le viseur et sa carte spécimen, puis le nom des champs reconnus, sans leur valeur. */
 function Scanner({ v, reading }: { v: IdentityView; reading: boolean }) {
   const { fields } = v
-  const name = (label: string) => label.replace(/ \((non lu|!)\)$/, '')
+  const name = (label: string) => label.replace(/ \((non lu|!|AAAA-MM-JJ)\)/g, '')
   const got = fields?.filter((f) => f.value).length ?? 0
   return (
     <section className="scanner nuit" aria-label="Lecture de la carte">
       <p className="scan-head"><span>Lecture de la CIN</span><span>{cardState(v, reading)}</span></p>
-      <Finder reading={reading} found={!!fields} />
+      <Viseur />
       <div>
         <h3>Champs reconnus · valeurs masquées</h3>
         <p role="status">{reading ? 'Lecture en cours…' : fields ? `${got} champ(s) sur ${fields.length}` : 'Les champs apparaîtront ici après la lecture, sans leur valeur.'}</p>
-        {fields && !reading && <ul className="chips">{fields.map((f) => <li key={f.key}>{name(f.label)} <span>{f.value ? `${HIDDEN} ${f.sure ? '✓ lu' : '! à vérifier'}` : '– non lu'}</span></li>)}</ul>}
+        {fields && !reading && <ul className="lus">{fields.map((f) => <li key={f.key}>{name(f.label)} <span>{f.value ? <>{HIDDEN} {f.sure ? '✓ lu' : <span className="doute">! à vérifier</span>}</> : '– non lu'}</span></li>)}</ul>}
       </div>
     </section>
+  )
+}
+
+/** Une pose à la fois, guidée par l'anneau. Le guide ne valide rien : la pose suivante vient quand le serveur a accepté la photo de celle-ci. */
+function Poses({ v, busy, send, photo }: Part) {
+  const poses = v.poses.map((p) => poseDe(p.name))
+  const i = v.poses.findIndex((p) => !p.result?.ok)
+  const fini = i < 0, p = fini ? null : poses[i], refus = fini ? null : v.poses[i].result
+  const dit = fini ? 'Toutes les poses sont réussies' : `Pose ${i + 1} sur ${poses.length}`
+  return (
+    <>
+      <h2>Test de présence réelle : suivez l’anneau</h2>
+      <section className="card poses" aria-label="Poses du visage">
+        <Anneau faites={poses.filter((_, j) => v.poses[j].result?.ok)} enCours={p} dit={`Anneau de progression. ${dit}.`} />
+        <div>
+          <div role="status">
+            <p className="pose-n">{fini ? 'Terminé' : dit}</p>
+            <p className="consigne">{p ? p.texte : 'Parfait, c’est terminé.'}</p>
+          </div>
+          {p ? (
+            <div key={i}>
+              <p>{p.aide} Gardez la pose, puis prenez la photo.</p>
+              {refus && <Alert level="error">{refus.text}</Alert>}
+              <Camera label={`Ouvrir la caméra (pose ${i + 1})`} disabled={busy} onShot={(b) => photo(`pose/${i}`, b)} />
+              <FilePick label={`photo de la pose ${i + 1}`} accept={IMAGES} hint="...ou téléverser la photo" disabled={busy} onFile={(f) => photo(`pose/${i}`, f)} />
+              <button disabled={busy} onClick={() => send('poses')}>Nouvelles poses au hasard</button>
+            </div>
+          ) : v.verified && <p><span className="badge eligible">Visage : concordant</span><span className="badge eligible">Présence : confirmée</span></p>}
+          <p className="muted">Indication seulement : ce contrôle n’est pas une certification d’identité.</p>
+        </div>
+      </section>
+    </>
   )
 }
 

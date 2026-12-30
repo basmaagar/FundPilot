@@ -84,35 +84,49 @@ summary .cite { display: block; margin-top: .3rem; font-weight: 400; }
 .lang { display: flex; gap: .3rem; justify-content: flex-end; margin-bottom: .8rem; }
 .lang button[aria-pressed=true]:not(:disabled) { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
 
+/* choix : deux entrées, puis tous les programmes ; piste : d'où l'on vient */
+.entrees { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: .9rem; }
+.entrees button { min-height: 56px; padding: .6rem 1.7rem; border-color: var(--encre); font-size: 1.05rem; font-weight: 600; }
+.entrees button[aria-pressed=true], .entrees button[aria-pressed=true]:hover { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.aide { max-width: 46rem; margin-bottom: 1.8rem; font-size: .95rem; }
+.envies { margin-top: 2.6rem; }
+.envies h3 { width: 100%; font-size: 1.3rem; }
+.catalogue li { background: var(--papier); border-color: var(--ligne); scroll-margin-bottom: 7rem; }
+.catalogue li button { scroll-margin-bottom: 7rem; }
+.badge.voulu { background: var(--safran-clair); }
+.catalogue button[aria-pressed=true]:not(:disabled) { background: var(--majorelle); border-color: var(--majorelle); color: var(--blanc); }
+.retenu { position: sticky; bottom: var(--barre, 0); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 2rem; padding: 1rem 1.5rem; background: var(--encre); }
+.retenu p { margin: 0; } .retenu b { color: var(--creme); }
+.retenu button.primary, .retenu button.primary:hover:not(:disabled) { background: var(--safran); border-color: var(--safran); color: var(--encre); font-weight: 600; }
+.arrivee { display: inline-block; margin: 0 0 1rem; padding: .6rem 1.2rem; border-radius: 1.4rem; background: var(--lavande); color: var(--encre); font-size: .95rem; }
+.reperes { max-width: 48rem; margin-bottom: 1.8rem; padding: 1rem 1.2rem; border: 2px dashed var(--trait-champ); font-size: .95rem; }
+
 /* identité */
-.scanner { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 1.2rem 2.2rem; align-items: center; background: var(--encre); padding: 1.5rem 1.7rem 1.7rem; margin-bottom: 1.4rem; }
+.scanner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.2rem 2.2rem; align-items: center; background: var(--encre); padding: 1.5rem 1.7rem 1.7rem; margin-bottom: 1.4rem; }
 .scanner h3 { margin-bottom: .5rem; }
 .scan-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1.5rem; margin: 0; font-size: .88rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--nuit-texte-2); }
 .scan-head span:first-child { color: var(--safran); }
-/* le viseur : quatre coins safran ; toutes les tailles suivent sa largeur (cqw) */
-.finder { position: relative; aspect-ratio: 1.4; overflow: hidden; container-type: inline-size; background: rgb(0 0 0 / .28); }
-.finder::before { content: ''; position: absolute; inset: 5% 4%; --t: linear-gradient(var(--safran) 0 0);
-  background: var(--t) 0 0 / 36px 3px, var(--t) 0 0 / 3px 36px, var(--t) 100% 0 / 36px 3px, var(--t) 100% 0 / 3px 36px, var(--t) 0 100% / 36px 3px, var(--t) 0 100% / 3px 36px, var(--t) 100% 100% / 36px 3px, var(--t) 100% 100% / 3px 36px;
+/* le viseur : quatre coins safran, la carte spécimen (250 x 158 px) et le trait de balayage */
+.viseur { --haut: 250px; position: relative; height: var(--haut); overflow: hidden; background: var(--viseur); }
+.viseur::before { content: ''; position: absolute; inset: 16px 20px; --t: linear-gradient(var(--safran) 0 0);
+  background: var(--t) 0 0 / 28px 4px, var(--t) 0 0 / 4px 28px, var(--t) 100% 0 / 28px 4px, var(--t) 100% 0 / 4px 28px, var(--t) 0 100% / 28px 4px, var(--t) 0 100% / 4px 28px, var(--t) 100% 100% / 28px 4px, var(--t) 100% 100% / 4px 28px;
   background-repeat: no-repeat; }
-.specimen-card { position: absolute; inset: 15% 12%; display: flex; gap: 4cqw; padding: 5cqw; border-radius: 2.2cqw; overflow: hidden; color: var(--encre); transform: perspective(160cqw) rotateX(4deg) rotateY(-7deg) rotate(-1.2deg);
-  background: linear-gradient(115deg, var(--rose-clair), var(--sable) 50%, var(--menthe)); box-shadow: 0 3cqw 6cqw rgb(0 0 0 / .45); }
-.specimen-card::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 45deg, var(--encre) 0 25%, transparent 0 50%) 0 0 / 5cqw 5cqw; opacity: .06; }
-.specimen-card > * { position: relative; }
-.specimen-card svg { flex: none; width: 17.5cqw; height: 23.6cqw; background: var(--lavande); fill: var(--majorelle); }
-.specimen-card svg * { opacity: .6; }
-.specimen-card b { display: block; font-size: 1.75cqw; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2.2cqw; white-space: nowrap; }
-.specimen-card p { margin: 0 0 2.2cqw; line-height: 1.25; }
-.specimen-card small { display: block; font-size: 1.45cqw; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-2); }
-.specimen-card p span { font-size: 2.8cqw; font-weight: 600; }
-.specimen-card em { position: absolute; left: 14%; top: 40%; font: 600 8.5cqw/1 var(--sans); letter-spacing: .14em; color: var(--encre); opacity: .1; transform: rotate(-20deg); }
-.specimen-card u { position: absolute; right: 5%; bottom: 7%; width: 11cqw; height: 11cqw; border-radius: 50%; opacity: .75; background: conic-gradient(var(--rose), var(--majorelle), var(--menthe-texte), var(--safran), var(--rose)); }
-.found .specimen-card svg, .found .specimen-card p span { outline: 2px solid var(--majorelle); outline-offset: 1px; }
-.finder hr { position: absolute; left: 3%; right: 3%; top: 4.5%; margin: 0; border: 0; height: 3px; background: var(--safran); box-shadow: 0 0 18px 4px rgb(242 181 58 / .45); }
-.finder.reading hr { animation: scan 1.6s ease-in-out infinite alternate; }
-@keyframes scan { to { top: 95%; } }
-.chips { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0; }
-.chips li { border: 1px solid var(--nuit-texte-2); border-radius: var(--pilule); padding: .25rem .9rem; font-size: .9rem; color: var(--creme); }
-.chips span { color: var(--nuit-texte-2); }
+.viseur hr { position: absolute; left: 14px; right: 14px; top: 0; height: 4px; margin: 0; border: 0; border-radius: 2px; background: var(--safran); box-shadow: 0 0 18px 5px var(--halo), 0 -14px 28px 6px var(--halo-2);
+  transform: translateY(calc(var(--haut) - 14px)); animation: balayage 2.4s ease-in-out infinite alternate; }
+@keyframes balayage { from { transform: translateY(12px); } to { transform: translateY(calc(var(--haut) - 14px)); } }
+.specimen-card { position: absolute; left: 50%; top: 50%; width: 250px; height: 158px; margin: -79px 0 0 -125px; padding: 12px 0 0 86px; border-radius: 12px; overflow: hidden; color: var(--encre); transform: rotate(-3deg); line-height: 1;
+  background: linear-gradient(45deg, var(--losange) 25%, transparent 25%) 0 0 / 20px 20px, linear-gradient(-45deg, var(--losange) 25%, transparent 25%) 0 0 / 20px 20px, linear-gradient(120deg, var(--rose-clair), var(--sable) 50%, var(--menthe)) var(--menthe); box-shadow: 0 18px 36px rgb(0 0 0 / .5); }
+.specimen-card svg { position: absolute; left: 12px; top: 30px; width: 62px; height: 76px; background: var(--lavande); fill: var(--pose); }
+.specimen-card b { display: block; height: 18px; font-size: 7px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.specimen-card p { margin: 0; height: 30px; }
+.specimen-card small { display: block; font-size: 6px; text-transform: uppercase; color: var(--texte); margin-bottom: 2px; }
+.specimen-card p span { font-size: 13px; font-weight: 600; }
+.specimen-card em { position: absolute; left: 12px; top: 62px; font: 600 40px/1 var(--sans); letter-spacing: .1em; color: var(--losange); transform: rotate(-20deg); }
+.specimen-card u { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(var(--safran), var(--pose), var(--menthe-texte), var(--rose), var(--safran)); }
+.lus { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0 1.6rem; }
+.lus li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .8rem; padding: .4rem 0; border-bottom: 1px solid var(--nuit-ligne); font-size: .93rem; color: var(--nuit-texte-2); }
+.lus span { color: var(--creme); }
+.lus .doute { color: var(--safran); font-weight: 600; }
 .masked { margin-top: 1rem; }
 .masked input { -webkit-text-security: disc; }
 .veil { margin: 1.2rem 0; }

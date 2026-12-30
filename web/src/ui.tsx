@@ -41,6 +41,19 @@ export function Screen({ step, eyebrow, title, lede, narrow, en, children }:
   )
 }
 
+/** En haut de la Piste : d'où l'on vient (étape Choix), et à quoi sert cet écran selon l'entrée choisie. */
+export function Arrivee({ entree, nom, en }: { entree: 'programme' | 'objectif'; nom: string; en?: boolean }) {
+  const par = entree === 'programme'
+  return (
+    <>
+      <p className="arrivee"><strong>{en ? 'You come from the Choice step' : 'Vous arrivez de l’étape Choix'}</strong> · <span>{en ? `${par ? 'programme' : 'goal'} “${nom}”` : `${entree} «\u00a0${nom}\u00a0»`}</span></p>
+      <p className="reperes"><strong>{en ? 'Where are you?' : 'Où en êtes-vous ?'}</strong>{' '}
+        {en ? 'The route comes after the choice. With a programme chosen, it asks only that programme’s questions and gives its verdict. With a goal, it compares several programmes for your profile. Your identity comes next.'
+          : 'La piste vient après le choix. Avec un programme choisi, elle ne pose que ses questions et donne son verdict. Avec un objectif, elle compare plusieurs programmes pour votre profil. Ensuite vient l’identité.'}</p>
+    </>
+  )
+}
+
 export function Alert({ level = 'info', children }: { level?: Level; children: ReactNode }) {
   return <div className={`alert ${level}`} role={level === 'error' ? 'alert' : 'status'}>{children}</div>
 }
@@ -302,21 +315,21 @@ export function KindFilters({ types, value, onChange, en }: { types: (Kind & { c
   )
 }
 
-/** Le viseur et une carte dessinée, marquée « SPÉCIMEN » : données inventées, jamais celles de la personne. Décoratif. */
-export function Finder({ reading, found }: { reading?: boolean; found?: boolean }) {
+/** Une carte dessinée, marquée « SPÉCIMEN » : données inventées, écrites ici, jamais celles de la personne. Décorative. */
+export function SpecimenCIN() {
   return (
-    <div className={`finder${reading ? ' reading' : ''}${found ? ' found' : ''}`} aria-hidden="true">
-      <div className="specimen-card">
-        <svg viewBox="0 0 100 135"><circle cx="50" cy="50" r="22" /><path d="M7 135c0-34 19-52 43-52s43 18 43 52z" /></svg>
-        <div>
-          <b>Carte d’identité · spécimen</b>
-          {[['Nom', 'EXEMPLE'], ['Prénom', 'Prénom'], ['Né(e) le', '01.01.1990'], ['N° de carte', 'A 000000']].map(([k, x]) => <p key={k}><small>{k}</small><span>{x}</span></p>)}
-        </div>
-        <em>SPÉCIMEN</em><u />
-      </div>
-      <hr />
+    <div className="specimen-card" aria-hidden="true">
+      <svg viewBox="0 0 62 76"><circle cx="31" cy="26" r="12" /><path d="M11 76V68a20 20 0 0 1 40 0v8z" /></svg>
+      <b>Carte d’identité · spécimen</b>
+      {[['Nom', 'EXEMPLE'], ['Prénom', 'Prénom'], ['Né(e) le', '01.01.1990'], ['N° de carte', 'A 000000']].map(([k, x]) => <p key={k}><small>{k}</small><span>{x}</span></p>)}
+      <em>SPÉCIMEN</em><u />
     </div>
   )
+}
+
+/** Le viseur : la carte spécimen, quatre coins et un trait de balayage qui monte et descend. */
+export function Viseur() {
+  return <div className="viseur" aria-hidden="true"><SpecimenCIN /><hr /></div>
 }
 
 export type Shown = 'all' | keyof typeof STATUS

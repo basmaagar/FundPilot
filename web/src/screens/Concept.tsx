@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import programmes from 'virtual:programmes'
 import { markVisited } from '../intro'
-import { Finder, Verdict } from '../ui'
+import { Verdict, Viseur } from '../ui'
 
 const ASKED = ['Quel programme ?', 'Quels documents ?', 'Suis-je admissible ?', 'Combien puis-je obtenir ?', 'Quel guichet ?', 'Et après le dépôt ?']
 const PROMISES = ['Des règles sourcées', 'Une CIN lue sur votre ordinateur', 'Des montants calculés par le code', 'Aucun dépôt sans votre accord']
@@ -43,7 +43,8 @@ export default function Concept() {
         <p>Chaque statut est rendu par des règles écrites dans le code, avec la raison et la source. Si une information manque, il le dit au lieu de deviner.</p>
       </Chapter>
 
-      <Chapter id="preuve" n="02" title="La preuve" lead="Votre identité, vérifiée sur votre ordinateur." visual={<Finder found />}>
+      <Chapter id="preuve" n="02" title="La preuve" lead="Votre identité, vérifiée sur votre ordinateur." visual={
+        <div><Viseur /><ul className="reads">{['Nom', 'Prénom', 'N° de carte'].map((x) => <li key={x}><span aria-hidden="true">✓</span> {x} reconnu</li>)}</ul></div>}>
         <p>Votre carte est lue et votre visage est comparé à sa photo, sur l’ordinateur où FundPilot est installé. C’est ce qui permet de remplir le dossier à votre nom, sans erreur de recopie, et de rendre plus difficile un dépôt fait par quelqu’un d’autre.</p>
         <p>Vous relisez et corrigez chaque champ. La lecture de la carte se fait sur l’appareil : aucune image d’identité n’est envoyée à un modèle. Les images sont effacées après usage.</p>
       </Chapter>
