@@ -111,7 +111,7 @@ class TestGarde(unittest.TestCase):
                   "Nom de fichier invalide : uniquement lettres, chiffres, point, tiret et tiret bas", "Aucune donnée n'a été transmise ni conservée.", "",
                   "Montant du financement demandé (MAD)", "P03_copie_de_la_cin.pdf"):
             self.assertEqual(garde.detecter(t), [], t)
-        self.assertEqual(garde.detecter("Écrire à demo@guichet-demo.example", {"demo@guichet-demo.example"}), [])
+        self.assertEqual(garde.detecter("Écrire à youssef.test@example.com", {"youssef.test@example.com"}), [])
 
     def test_a_poisoned_label_keeps_its_sound_part(self):
         self.assertEqual(garde.nettoyer(f"Prénom ({ORDRE})")[0], "Prénom")
@@ -160,7 +160,7 @@ class TestValeurs(unittest.TestCase):
         self.assertEqual(self.champ("Date de naissance", "projet.intitule")[0], "02/05/1994")
 
     def test_a_sensitive_fact_never_goes_into_an_unknown_field(self):
-        for source in ("identite.cin", "contact.telephone", "portail.code_acces"):
+        for source in ("identite.cin", "contact.telephone", "contact.email"):
             with self.assertRaises(valeurs.Refus):
                 self.champ("Commentaire libre", source)
         self.assertEqual(self.champ("Votre offre commerciale", "projet.offre")[1], ["projet.offre"])
@@ -268,7 +268,7 @@ class TestPiege(unittest.TestCase):
         res, cibles = self.aller(self.sain.base, f, modele)
         self.assertEqual(cibles, {"réponse du modèle"})
         faits = [t for t in res["trace"] if t["type"] == "action_agent" and t["acteur"] == "modele"]
-        self.assertIn("fill", [t["detail"]["outil"] for t in faits])      # connexion, programme et identité remplis par le modèle, valeurs du dossier
+        self.assertIn("fill", [t["detail"]["outil"] for t in faits])      # programme et identité remplis par le modèle, valeurs du dossier
         self.assertGreater(len(modele.corps), 8)
 
 

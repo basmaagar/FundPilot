@@ -6,7 +6,7 @@ import re
 from .facts import date_forms, digits, plain
 from .secrets_interdits import champ_secret
 
-SENSIBLES = ("identite.", "contact.", "portail.identifiant", "portail.code_acces", "portail.mre_carte", "portail.numero_ae", "entreprise.ice", "entreprise.rc")
+SENSIBLES = ("identite.", "contact.", "portail.mre_carte", "portail.numero_ae", "entreprise.ice", "entreprise.rc")
 
 
 class Refus(Exception):
@@ -17,12 +17,6 @@ def _regle(facts, c):
     from .policy import RulePolicy
     p = RulePolicy(facts)
     return p.rule_for(c) or p.generic_for(c)
-
-
-def _connexion(snap, c):
-    if "connexion" not in plain((snap or {}).get("h1", "")):
-        return None
-    return "portail.identifiant" if re.search(r"mail|adresse", plain(c.get("label", ""))) else "portail.code_acces"
 
 
 def _format(c, brut):
@@ -40,9 +34,9 @@ def pour_champ(facts, snap, c, source, reponses=None):
     """Zone de texte ou liste. -> (valeur ou option, [faits]). Lève Refus."""
     if c.get("kind") not in ("textbox", "select"):
         raise Refus("ce repère n'est ni une zone de texte ni une liste")
-    if champ_secret(snap, c):
+    if champ_secret(c):
         raise Refus("mot de passe ou code personnel")
-    cle = _connexion(snap, c) or (reponses or {}).get(c.get("label"))
+    cle = (reponses or {}).get(c.get("label"))
     if not cle:
         act = _regle(facts, c)
         if act and act["tool"] == ("select" if c["kind"] == "select" else "fill"):

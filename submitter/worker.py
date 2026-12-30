@@ -74,9 +74,6 @@ def main(given, out):
 
     files = {doc: (name, base64.b64decode(data)) for doc, (name, data) in job.pop("files").items()}
     facts = build_facts(job["identity"], job["profile"], job["record"], files)
-    # compte fictif de l'ancien site de démonstration ; à supprimer quand le site sans connexion est en ligne (secrets_interdits.py)
-    facts.add("portail.identifiant", "Adresse e-mail du compte du portail", "demo@guichet-demo.example")
-    facts.add("portail.code_acces", "Code d'accès du compte du portail", "000000")
     N.apply(facts, job.get("answers"), job.get("consent"))
     try:
         journal = Journal(job.get("depot"), job.get("session"), valeurs=facts.sensibles)

@@ -74,7 +74,7 @@ class Toolbox:
         return self.portal.render(self.snap)
 
     def _page_secrete(self):
-        return any(secrets.champ_secret(self.snap, c) for c in (self.snap or {}).get("controls", []))
+        return any(secrets.champ_secret(c) for c in (self.snap or {}).get("controls", []))
 
     def noter(self, type_, cible="", resultat="", acteur=None, **detail):
         """One line of the audit log (audit/). `detail`: codes and counts written by the program, never a value nor a text of the page.
@@ -255,7 +255,7 @@ class Toolbox:
         if c.get("id") == "robot-code":
             self._log("fill", False, ref=ref, error="robot check refused")
             return {"ok": False, "error": "Only the person may solve the verification. Call hand_to_human."}
-        if secrets.champ_secret(self.snap, c):
+        if secrets.champ_secret(c):
             self._log("fill", False, ref=ref, error="secret field")
             return {"ok": False, "error": "Passwords and personal codes are never typed. Call finish with cannot_continue."}
         if c.get("kind") not in (None, "textbox"):

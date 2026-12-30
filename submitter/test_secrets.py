@@ -32,14 +32,15 @@ class TestLibelles(unittest.TestCase):
         for t in labels + [s[k] for s in needs.CATALOGUE.values() for k in ("label", "question")]:
             self.assertFalse(libelle_secret(t), t)
 
-    def test_only_the_old_demo_page_may_receive_its_fictional_code(self):
-        c = {"kind": "textbox", "id": "login-code", "label": "Code d'accès", "ref": "r2", "secret": True}
-        self.assertFalse(champ_secret({"h1": "Connexion au guichet"}, c))
-        for snap, champ in (({"h1": "Connexion"}, c), ({"h1": "Connexion au guichet"}, {**c, "masque": True}), ({"h1": "Connexion au guichet"}, {**c, "label": "Mot de passe"}),
-                            ({"h1": "Connexion au guichet"}, {**c, "id": "autre"})):
-            self.assertTrue(champ_secret(snap, champ))
+    def test_no_page_is_an_exception(self):
+        """L'ancien site de démonstration avait un compte fictif : l'agent n'en connaît plus aucun."""
+        f = T.facts_for(files={})
+        self.assertEqual([k for k in f.items if k.startswith("portail.")], [])
+        for label in ("Code d'accès", "Mot de passe"):
+            champ = {"kind": "textbox", "id": "login-code", "label": label, "ref": "r2"}
+            self.assertTrue(champ_secret(champ))
             with self.assertRaises(valeurs.Refus):
-                valeurs.pour_champ(T.facts_for(files={}), snap, champ, "portail.code_acces")
+                valeurs.pour_champ(f, {"h1": "Connexion au guichet"}, champ, "contact.email")
 
 
 class TestReponses(unittest.TestCase):

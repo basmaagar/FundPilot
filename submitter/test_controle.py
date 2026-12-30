@@ -80,10 +80,10 @@ class TestReleve(T.Base):
                 for libelle, v in self.recu["data"]:
                     if v:
                         self.assertTrue(any(meme(v, x["valeur"]) for x in valeurs), (libelle, v))
-                # et rien d'inventé : tout champ listé, hors connexion et déclarations, est dans le récépissé
+                # et rien d'inventé : tout champ listé, hors déclarations, est dans le récépissé
                 recues = [v for _, v in self.recu["data"]] + [self.recu["programme_title"]]
                 for x in valeurs:
-                    if x["nature"] != "case" and "onnexion" not in x["page"] and x["valeur"] not in ("demo@guichet-demo.example", "000000"):
+                    if x["nature"] != "case":
                         self.assertTrue(any(meme(x["valeur"], v) for v in recues) or any(x["valeur"].split(" ")[0] in v for v in recues), x)
                 self.assertEqual({x["valeur"] for x in t["liste"] if x["nature"] == "piece"}, {n for _, n in self.recu["files"]})
                 for x in t["liste"]:

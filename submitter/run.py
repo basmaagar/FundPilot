@@ -64,12 +64,9 @@ def sample_files(program="intelaka"):
 
 
 def run_submission(url, identity, profile, record, files, *, policy="rules", program="intelaka", headed=False, approve=None, ask=None,
-                   human=None, login=("demo@guichet-demo.example", "000000"), max_steps=None, key=None, on_event=None, answers=None, consent=False, on_portal=None):
+                   human=None, max_steps=None, key=None, on_event=None, answers=None, consent=False, on_portal=None):
     facts = build_facts(identity, profile, record, files)
     interactive = ask is not None
-    # compte fictif de l'ancien site de démonstration ; à supprimer quand le site sans connexion est en ligne (secrets_interdits.py)
-    facts.add("portail.identifiant", "Adresse e-mail du compte du portail", login[0])
-    facts.add("portail.code_acces", "Code d'accès du compte du portail", login[1])
     N.apply(facts, answers, consent)
     if policy == "gemini":
         pol = GeminiPolicy(facts, PROGRAM_TEXT.get(program, program), key=key, interactive=interactive)

@@ -17,13 +17,7 @@ def libelle_secret(texte):
     return bool(_MOTS.search(plain(texte or "")) or _ARABE.search(str(texte or "")))
 
 
-def ancien_compte_demo(snap, c):
-    """TRANSITION : l'ancien site de démonstration affiche lui-même un compte fictif (demo@guichet-demo.example / 000000), saisi par le programme.
-    À supprimer, avec les faits « portail.identifiant » et « portail.code_acces », quand le site sans connexion est en ligne."""
-    return c.get("id") == "login-code" and not c.get("masque") and plain((snap or {}).get("h1", "")) == "connexion au guichet" and plain(c.get("label", "")) == "code d acces"
-
-
-def champ_secret(snap, c):
-    if c.get("kind") != "textbox" or c.get("id") == "robot-code" or ancien_compte_demo(snap, c):
+def champ_secret(c):
+    if c.get("kind") != "textbox" or c.get("id") == "robot-code":
         return False
     return bool(c.get("secret")) or libelle_secret(c.get("label")) or libelle_secret(c.get("hint"))

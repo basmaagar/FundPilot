@@ -44,10 +44,7 @@ class Server:
 
 
 def facts_for(files=None, record=None):
-    f = build_facts(S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE, record or S.SAMPLE_RECORD, files if files is not None else FILES)
-    f.add("portail.identifiant", "Adresse e-mail du compte du portail", "demo@guichet-demo.example")
-    f.add("portail.code_acces", "Code d'accès du compte du portail", "000000")
-    return f
+    return build_facts(S.SAMPLE_IDENTITY, S.SAMPLE_PROFILE, record or S.SAMPLE_RECORD, files if files is not None else FILES)
 
 
 FILES = None
@@ -493,7 +490,7 @@ class TestGeminiPolicy(unittest.TestCase):
 
     def test_function_calls_are_returned_and_echoed_back_whole(self):
         pol, sent = self.policy([self.call("read_page", sig="SIG1"), self.call("finish", {"outcome": "cannot_continue", "summary": "x"})])
-        a = pol.next({"ok": True, "page": "PAGE: Connexion"})
+        a = pol.next({"ok": True, "page": "PAGE: Accueil"})
         self.assertEqual(a, {"tool": "read_page", "args": {}})
         b = pol.next({"ok": True, "page": "PAGE: Programme"})
         self.assertEqual(b["tool"], "finish")

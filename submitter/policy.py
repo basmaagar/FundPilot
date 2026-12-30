@@ -75,13 +75,6 @@ class RulePolicy:
         if self.replans[h1] > 3:
             return [self.say("finish", outcome="cannot_continue", summary=f"Stuck on the page '{s['h1']}'.")]
         by_label = lambda rx: next((c for c in ctl if c["kind"] == "button" and re.search(rx, plain(c["label"]))), None)
-        if "connexion" in h1:
-            acts = []
-            for c in ctl:
-                if c["kind"] == "textbox" and not c.get("value"):
-                    src = "portail.identifiant" if re.search(r"mail|adresse", plain(c["label"])) else "portail.code_acces"
-                    acts.append(self.say("fill", ref=c["ref"], value=str(self.f.get(src)), source=[src]))
-            return acts + [self.say("click", ref=by_label(r"connecter")["ref"])]
         if "programme" in h1 and "choisissez" in h1:
             words = PROGRAM_WORDS.get(self.program, "")
             for c in ctl:
@@ -138,7 +131,7 @@ class RulePolicy:
             return None
         scored = []
         for k, (desc, val) in self.f.items.items():
-            if k.startswith(("user.", "portail.identifiant", "portail.code_acces")):
+            if k.startswith("user."):
                 continue
             fw = {w for w in words(desc + " " + k.split(".")[-1].replace("_", " ")) if w not in stop and len(w) > 2}
             hit = lw & fw
@@ -438,7 +431,7 @@ class GeminiPolicy:
         facts = "\n".join(f"- {f['key']}: {f['description']}" for f in self.facts.listing())
         docs = "\n".join(f"- {d['document']}: {d['title']} ({'available' if d['available'] else 'NOT available'})" for d in self.facts.doc_listing())
         return (f"Funding wanted: {self.program_text}\n\nFacts the program can type (you never see their values):\n{facts}\n\nDocuments:\n{docs}\n\n"
-                "No account is needed. Only if the page is titled 'Connexion au guichet' (old demo site): facts 'portail.identifiant' and 'portail.code_acces'.\n"
+                "No account is needed.\n"
                 "Never ask for, or type, a password or a personal code: if the page wants one, call finish with cannot_continue.\n" +
                 ("The user HAS agreed that you tick the declarations in their name.\n" if getattr(self.facts, "consent", False) else "The user has NOT agreed to the declarations.\n") +
                 "\nThe first page description follows.")

@@ -60,7 +60,7 @@ SNAP_JS = r"""
     if (kind === 'checkbox') c.checked = e.checked;
     if (kind === 'textbox' || kind === 'select') c.value = e.value;
     if (tag === 'input' && (e.type === 'password' || /password|one-time-code|cc-csc/.test(e.autocomplete || ''))) {   // jamais lu : on dit seulement qu'il est rempli
-      c.secret = true; c.masque = e.type === 'password'; c.value = e.value ? '(masqué)' : '';
+      c.secret = true; c.value = e.value ? '(masqué)' : '';
     }
     if (kind === 'select') c.options = Array.from(e.options).map((o) => o.text);
     if (kind === 'link') c.href = e.getAttribute('href');

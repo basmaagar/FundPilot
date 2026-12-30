@@ -53,7 +53,8 @@ def run_agent(policy, portal, facts, *, ask=None, human=None, max_steps=None, ma
                 "missing": [], "events": [], "trace": [], "injections": 0, "etat": {}, "plafond": None, "summary": SANS_JOURNAL.format(e)}
     if arret:
         tb.compteur.atteint = PlafondAtteint(arret["cible"], arret["detail"].get("plafond", 0))
-    portal.connus |= {str(facts.get(k)).lower() for k in ("portail.identifiant", "contact.email") if facts.get(k)}
+    if facts.get("contact.email"):
+        portal.connus.add(str(facts.get("contact.email")).lower())
     if hasattr(policy, "bind"):
         policy.bind(tb)
     status, plafond, panne, approuver, demandes = "stopped", None, None, portal.approve, []
