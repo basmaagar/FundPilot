@@ -107,7 +107,10 @@ class TestJourney(unittest.TestCase):
         self.click("Choisir un programme")
 
         # I et II. programme et verdict
-        p.get_by_label("Programme", exact=True).select_option("intelaka")
+        p.get_by_role("button", name=re.compile("^(Choisir ce programme|Programme choisi) : Damane Intelak")).click()
+        self.shot("2-choix")
+        self.click("Continuer vers la piste")
+        expect(p.locator(".arrivee")).to_contain_text("Damane Intelak")
         for label, value in (("Statut juridique", "sarl"), ("Secteur", "agri_food")):
             if p.get_by_label(label, exact=True).count():
                 p.get_by_label(label, exact=True).select_option(value)

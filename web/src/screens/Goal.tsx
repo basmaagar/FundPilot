@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import programmes, { type Programme } from 'virtual:programmes'
 import { post, toNumber, useView } from '../api'
 import type { GoalResult, GoalView, Mail, Preference, Question } from '../types'
-import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, nb, Profile, Screen, readMad, Select, short, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
+import { Alert, Arrivee, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, nb, Profile, Screen, readMad, Select, short, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
+
+import { Catalogue, Entrees, PanneauEnvies, TITRE, type Envies } from './Choix'
 
 type L = (fr: string, en: string) => string
 type Send = (action: string, data?: Record<string, unknown>) => Promise<boolean>
@@ -14,6 +16,7 @@ export default function Goal() {
   const { view: v, error, busy, act, run, reload } = useView<GoalView>('/goal')
   const go = useNavigate()
   const [told, setTold] = useState<Answer[]>([]) // ce qui a été répondu depuis l'ouverture de la page, pour le panneau de profil
+  const [envies, setEnvies] = useState<Envies>({ besoin: '', duree: '' }) // dites sur l'écran Choix, avant les questions
   if (!v) return <Loading error={error} retry={reload} />
   const L: L = (fr, en) => (v.lang === 'fr' ? fr : en)
   const here = v.stage === 'ask' ? v.question?.field ?? '' : v.stage
@@ -22,9 +25,14 @@ export default function Goal() {
   const known = before(told, here)
   const send: Send = async (action, data) => {
     const said = describe(v, L, action, data)
-    const ok = await act(() => post('/goal', { action, ...data }))
+    const ok = await act(async () => {
+      const w = await post<GoalView>('/goal', { action, ...data })
+      // le besoin et la durée du Choix rejoignent « Vos préférences », dès que le serveur les accepte : un tri, jamais une règle
+      return action === 'numbers' && w.stage === 'priority' && (envies.besoin || envies.duree) ? post<GoalView>('/goal', { action: 'prefer', ...envies }) : w
+    })
+    if (ok && action === 'prefer') setEnvies((e) => ({ besoin: 'besoin' in data! ? String(data!.besoin) : e.besoin, duree: 'duree' in data! ? String(data!.duree) : e.duree }))
     if (ok && said) setTold([...known, { key: here, lang: v.lang, ...said }])
-    if (ok && action === 'restart') setTold([])
+    if (ok && action === 'restart') { setTold([]); setEnvies({ besoin: '', duree: '' }) }
     return ok
   }
   const rows = [
@@ -34,18 +42,21 @@ export default function Goal() {
   ]
   const part = { v, L, send, busy }
   const result = v.stage === 'result'
+  const pick = async (id: string) => { if (await run(() => post('/programme', { pick: id }))) go('/programme/piste') }
   const next = async () => { if (await run(() => post('/goal', { action: 'continue' }))) go('/identite') }
 
   return (
     <Screen en={v.lang === 'en'} step={result ? 1 : 0}
       eyebrow={result ? L('Étape 2 · Piste', 'Step 2 · Route') : L(`Étape 1 · Votre objectif · ${v.step + 1} sur 5`, `Step 1 · Your goal · ${v.step + 1} of 5`)}
-      title={result ? L('Vos pistes de financement', 'Your funding routes') : L('Votre projet de financement', 'Your funding project')}
+      title={result ? L('Vos pistes de financement', 'Your funding routes') : v.stage === 'goal' ? TITRE(v.lang === 'en') : L('Votre projet de financement', 'Your funding project')}
       lede={result ? L('Classées selon ce qui compte pour vous. Chaque chiffre est un plafond issu d’une source datée, jamais une promesse.', 'Ordered by what matters to you. Every figure is a ceiling from a dated source, never a promise.')
-        : v.stage === 'goal' ? L('Quelques questions, une à la fois. Nous écartons ce qui ne vous concerne pas, et vous gardez la main à chaque étape.', 'A few questions, one at a time. We rule out what does not apply to you, and you stay in control at every step.') : undefined}>
+        : v.stage === 'goal' ? L('Deux entrées possibles. Dans les deux cas, la suite est la même : quelques questions, puis les verdicts.', 'Two ways in. Either way, what follows is the same: a few questions, then the verdicts.') : undefined}>
       <div className="lang" role="group" aria-label="Langue / Language">
         {(['fr', 'en'] as const).map((l) => <button key={l} aria-pressed={v.lang === l} onClick={() => send('lang', { value: l })}>{l.toUpperCase()}</button>)}
       </div>
-      {result && v.goal_label && <p className="muted">{L('Objectif : ', 'Goal: ')}{v.goal_label}{v.to_finance && ` - ${nb(v.to_finance)} ${L('à financer', 'to finance')}`}</p>}
+      {v.stage === 'goal' && <Entrees ici="objectif" en={v.lang === 'en'} />}
+      {result && v.goal_label && <Arrivee entree="objectif" nom={v.goal_label} en={v.lang === 'en'} />}
+      {result && v.to_finance && <p className="muted">{L('À financer : ', 'To finance: ')}{nb(v.to_finance)}</p>}
       <div className={result ? '' : 'with-arch'}><div>
       {error && <Alert level="error">{error}</Alert>}
       {v.stage === 'goal' && <Choices {...part} title={L('À quoi sert l’argent ?', 'What is the money for?')} action="choose" two />}
@@ -64,6 +75,12 @@ export default function Goal() {
       </div>
       {!result && <Profile title={L('Votre profil', 'Your profile')} rows={rows} empty={L('Vos réponses s’affichent ici au fur et à mesure.', 'Your answers appear here as you go.')} />}
       </div>
+      {v.stage === 'goal' && (
+        <section aria-label={L('Programmes classés', 'Sorted programmes')}>
+          <PanneauEnvies envies={envies} onChange={setEnvies} en={v.lang === 'en'} />
+          <Catalogue envies={envies} busy={busy} onPick={pick} en={v.lang === 'en'} />
+        </section>
+      )}
     </Screen>
   )
 }

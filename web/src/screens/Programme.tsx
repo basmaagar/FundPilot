@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { post, useView } from '../api'
 import type { Field, ProgrammeView, Value } from '../types'
-import { Alert, Loading, Md, Profile, ProfileFields, ProgramCard, Progress, Screen, Select, short, Verdict } from '../ui'
+import { Alert, Arrivee, Loading, Md, Profile, ProfileFields, ProgramCard, Progress, Screen, Verdict } from '../ui'
 
+/** La piste d'un programme choisi : ses questions, puis son verdict. Le programme se choisit à l'étape précédente (Choix.tsx). */
 export default function Programme() {
   const { view: v, error, act, run, reload } = useView<ProgrammeView>('/programme')
   const go = useNavigate()
@@ -25,7 +26,6 @@ export default function Programme() {
     clearTimeout(timer.current)
     timer.current = window.setTimeout(flush, typeof value === 'number' ? 500 : 0)
   }
-  const pick = async (id: string) => { await flush(); await act(() => post('/programme', { pick: id })) }
   const next = async () => { if (await flush() && await run(() => post('/programme/continue'))) go('/identite') }
 
   const show = (f: Field) => {
@@ -35,10 +35,10 @@ export default function Programme() {
   const rows = v.groups.flatMap((g) => g.fields).map((f) => ({ label: f.label, value: show(f) })).filter((r) => r.value)
 
   return (
-    <Screen step={0} eyebrow="Étape 1 · Votre programme" title="Quel programme visez-vous ?"
-      lede="Choisissez-le dans la liste. Quelques questions, uniquement celles que ses règles exigent, disent si vous y avez droit.">
+    <Screen step={1} eyebrow="Étape 2 · Piste" title="Votre piste de financement"
+      lede="Quelques questions, uniquement celles que les règles du programme exigent, disent si vous y avez droit.">
+      <Arrivee entree="programme" nom={v.intro.name} />
       <div className="with-arch"><div>
-      <Select label="Programme" value={v.pick} options={v.programmes.map((p) => ({ value: p.id, label: short(p.name) }))} onChange={pick} />
       <section className="card">
         <p><strong>{v.intro.name}</strong></p>
         <p>{v.intro.summary}</p>
@@ -68,7 +68,7 @@ export default function Programme() {
       {v.verdict !== 'ineligible' && !v.has_dossier && <Alert>FundPilot ne rédige pas encore les documents de ce programme. Vous pouvez en choisir un autre.</Alert>}
       {v.verdict === 'unknown' && v.has_dossier && <p className="muted">Certains points restent à confirmer : le dossier les signalera. Vous pouvez continuer.</p>}
       <div className="row end">
-        <button onClick={() => go('/')}>Retour à l’accueil</button>
+        <button onClick={() => go('/programme')}>Changer de programme</button>
         {v.verdict === 'ineligible' && <button onClick={() => go('/objectif')}>Trouver la meilleure piste</button>}
         {v.verdict !== 'ineligible' && v.has_dossier && <button className="primary" onClick={next}>Continuer : vérifier mon identité</button>}
       </div>

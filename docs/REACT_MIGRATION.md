@@ -130,6 +130,8 @@ Les QR codes du téléphone sont dans la vue (`data:`), sans adresse à part.
 - Rien de sensible n'est écrit sur disque : l'agent reçoit son travail et rend compte par les tuyaux de son processus, les photos du téléphone et le pack d'e-mail restent en mémoire, la carte est lue sans fichier temporaire. Exception choisie : `FUNDPILOT_STORE=s3` envoie les photos chez AWS.
 - « Recommencer à zéro » efface toute la session (images, pièces et exécutions comprises).
 - L'indice de caméra n'accepte que des chiffres (Streamlit acceptait aussi une adresse de flux).
+- L'étape Choix (`/programme`, `/objectif`) a deux onglets sur le même catalogue. Le besoin et la durée ne font que trier : les tables d'affichage de `web/src/choix.ts` recopient celles de `kb/financement.py`, et `web/tests/test_choix.py` échoue si elles s'écartent. La piste d'un programme choisi est à `/programme/piste`.
+- Le test de présence montre une pose à la fois (`web/src/Anneau.tsx`, géométrie dans `web/src/visage.ts`). La pose suivante vient quand le serveur accepte la photo ; le dessin ne mesure rien. La page du téléphone, qui n'envoie que recto, verso et selfie, montre le même anneau de face.
 
 ## 4. Défauts antérieurs non corrigés
 - **Formulaire « il manque » de `pages/2_Assistant.py`** : deux lignes à corriger (`SPF` au lieu de `SF`, et `dpieces.check` lu avec deux valeurs au lieu de trois) ; il échoue si une pièce manque. La version React fonctionne.

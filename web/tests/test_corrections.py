@@ -60,21 +60,18 @@ class TestCorrections(unittest.TestCase):
 
     def test_les_noms_de_programmes_tiennent_dans_les_listes(self):
         p = self.page
+        p.set_viewport_size({"width": 390, "height": 844})
         p.goto("/programme")
-        liste = p.get_by_label("Programme", exact=True)
-        expect(liste).to_be_visible()
-        noms = liste.locator("option").all_text_contents()
-        self.assertEqual(len(noms), len(PROGS))
-        self.assertEqual(len(set(noms)), len(noms))                       # raccourcis, ils restent distincts
-        liste.select_option("intelaka")
-        expect(p.get_by_text(pname("intelaka"), exact=True).first).to_be_visible()      # le nom complet est écrit sous la liste
+        cartes = p.locator(".catalogue li")
+        expect(cartes).to_have_count(len(PROGS))
+        self.assertEqual(cartes.locator("h3").all_text_contents(), [pname(i) for i in PROGS])      # le nom complet, sur chaque carte
+        self.assertEqual(p.evaluate(mesures.COUPES, ".catalogue h3, .retenu"), [])
+        p.goto("/programme/piste")
+        expect(p.get_by_role("heading", name="Votre situation")).to_be_visible()
+        self.assertEqual(p.evaluate(mesures.LISTES), [], "/programme/piste")
         self.to_the_routes()
-        for page in (None, "/programme"):
-            if page:
-                p.goto(page)
-                expect(liste).to_be_visible()
-            p.set_viewport_size({"width": 390, "height": 844})
-            self.assertEqual(p.evaluate(mesures.LISTES), [], page or "/objectif")
+        self.assertGreater(p.get_by_label("Ouvrir une piste").locator("option").count(), 1)
+        self.assertEqual(p.evaluate(mesures.LISTES), [], "/objectif")
 
     def test_les_cadres_et_les_badges_respirent(self):
         p = self.page

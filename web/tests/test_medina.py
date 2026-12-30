@@ -12,7 +12,7 @@ from playwright.sync_api import expect
 from dossier import sample
 from services import texts
 
-ROUTES = ("/", "/programme", "/objectif", "/identite", "/dossier", "/envoi", "/suivi")
+ROUTES = ("/", "/programme", "/programme/piste", "/objectif", "/identite", "/dossier", "/envoi", "/suivi")
 SMALL = """() => [...document.querySelectorAll('button, summary, nav a, a.button, a.mark, select, input:not([type=checkbox]):not([type=radio]):not([type=file])')]
   .filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map((e) => e.outerHTML.slice(0, 90))"""
 MOVING = "() => document.getAnimations().filter((a) => a.playState === 'running').length"
@@ -97,7 +97,7 @@ class TestMedina(unittest.TestCase):
         security = "e => getComputedStyle(e).webkitTextSecurity"
         self.assertEqual(field.evaluate(security), "disc")
         expect(p.get_by_text("Champs reconnus · valeurs masquées")).to_be_visible()
-        expect(p.locator(".scan-head")).to_contain_text("Données confirmées" if p.get_by_text("Données confirmées.", exact=True).count() else "Carte lue")
+        expect(p.locator(".scan-head")).to_contain_text(re.compile("carte lue · sur ce poste", re.I))
         expect(p.locator(".specimen-card")).to_contain_text("SPÉCIMEN")      # la carte dessinée est marquée comme fictive
         self.click("Confirmer les données")
         p.get_by_label(re.compile(": selfie")).set_input_files({"name": "selfie.jpg", "mimeType": "image/jpeg", "buffer": self.jpg})

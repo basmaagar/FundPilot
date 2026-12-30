@@ -12,6 +12,7 @@ import { introDue, isFirstVisit } from './intro'
 import { Khatam, Loading } from './ui'
 import Concept from './screens/Concept'
 import Home from './screens/Home'
+import Choix from './screens/Choix'
 import Programme from './screens/Programme'
 import Goal from './screens/Goal'
 import Identity from './screens/Identity'
@@ -112,7 +113,8 @@ function Screens() {
   return (
     <Routes>
       <Route path="/" element={<Entry />} />
-      <Route path="/programme" element={<Programme />} />
+      <Route path="/programme" element={<Choix />} />
+      <Route path="/programme/piste" element={<Programme />} />
       <Route path="/objectif" element={<Goal />} />
       <Route path="/identite" element={<Identity />} />
       <Route path="/dossier" element={<Dossier />} />

@@ -10,7 +10,7 @@ from services import test_services  # noqa: F401 - d'abord : il neutralise les c
 
 from api import app as web
 
-ALL = ["api.test_e2e", "web.tests.test_medina", "web.tests.test_controle", "web.tests.test_pistes", "web.tests.test_corrections"]
+ALL = ["api.test_e2e", "web.tests.test_medina", "web.tests.test_controle", "web.tests.test_pistes", "web.tests.test_corrections", "web.tests.test_choix"]
 DIST = web.ROOT / "web" / "dist-e2e"
 
 if __name__ == "__main__":
