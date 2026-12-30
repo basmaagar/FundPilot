@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import programmes, { type Programme } from 'virtual:programmes'
 import { post, toNumber, useView } from '../api'
 import type { GoalResult, GoalView, Mail, Preference, Question } from '../types'
-import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, Select, short, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
+import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, readMad, Select, short, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
 
 type L = (fr: string, en: string) => string
 type Send = (action: string, data?: Record<string, unknown>) => Promise<boolean>
@@ -117,7 +117,7 @@ function Numbers({ v, L, send, busy }: Part) {
   const field = (k: keyof typeof f, label: string, placeholder: string, whole = true) => {
     const x = toNumber(f[k])
     const bad = Number.isNaN(x) || (whole && x !== null && !Number.isInteger(x))
-    return <Text label={label} value={f[k]} placeholder={placeholder} inputMode="decimal" onChange={(t) => setF({ ...f, [k]: t })} warn={bad ? L('Indiquez un nombre exact.', 'Enter an exact number.') : undefined} />
+    return <Text label={label} value={f[k]} placeholder={placeholder} inputMode="decimal" onChange={(t) => setF({ ...f, [k]: t })} help={whole && k !== 'jobs' ? readMad(x, L('fr', 'en') === 'en') : undefined} warn={bad ? L('Indiquez un nombre exact.', 'Enter an exact number.') : undefined} />
   }
   const nums = Object.fromEntries(Object.entries(f).map(([k, t]) => [k, toNumber(t)]))
   const bad = Object.entries(nums).some(([k, x]) => Number.isNaN(x) || (k !== 'age_co' && x !== null && !Number.isInteger(x)))
@@ -169,7 +169,7 @@ function Ask({ L, send, busy, q }: Part & { q: Question }) {
       {(q.kind === 'int' || q.kind === 'float') && (
         <form onSubmit={(e) => { e.preventDefault(); if (n !== null && !Number.isNaN(n)) void reply(n) }}>
           <Text label={q.unit === 'money' ? L('Montant (MAD)', 'Amount (MAD)') : q.unit === 'percent' ? L('Pourcentage', 'Percentage') : L('Nombre', 'Number')} value={text} inputMode="decimal"
-            placeholder={L('valeur exacte', 'exact value')} onChange={setText} warn={Number.isNaN(n) ? L('Indiquez un nombre, ou choisissez « Je ne sais pas ».', "Enter a number, or choose 'I do not know'.") : undefined} />
+            placeholder={L('valeur exacte', 'exact value')} onChange={setText} help={q.unit === 'money' ? readMad(n, L('fr', 'en') === 'en') : undefined} warn={Number.isNaN(n) ? L('Indiquez un nombre, ou choisissez « Je ne sais pas ».', "Enter a number, or choose 'I do not know'.") : undefined} />
           <div className="row"><button className="primary" disabled={busy || n === null || Number.isNaN(n)}>{L('Continuer', 'Continue')}</button>{skip(L('Je ne sais pas', 'I do not know'))}</div>
         </form>
       )}
@@ -241,6 +241,7 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
             <p><Verdict value="ineligible" en={en} /> <KindBadges types={x.types} en={en} /></p>
             <h3>{x.name}</h3>
             <p><Md text={x.reason} /></p>
+            {x.duree && <dl><div><dt>{L('Durée du crédit', 'Credit length')}</dt><dd>{x.duree}</dd></div></dl>}
             <Cite name={x.name} L={L} />
           </li>
         ))}
@@ -289,7 +290,7 @@ function Cite({ name, L }: { name: string; L: L }) {
   const find = (n: string) => programmes.find((p) => p.name === n || p.name_en === n)
   const whole = find(name)
   const found = whole ? [whole] : name.split(' + ').map(find).filter((p): p is Programme => !!p)
-  return <p className="cite">Source : {found.length ? found.map((p, i) => <span key={p.id}>{i > 0 && ' · '}<a href={p.source.url} target="_blank" rel="noreferrer">{p.source.title}</a>, {p.source.date}</span>) : L('non trouvée dans la base', 'not found in the knowledge base')}</p>
+  return <p className="cite">Source : {found.length ? found.map((p, i) => <span key={p.id}>{i > 0 && ' · '}<a href={p.source.url} target="_blank" rel="noreferrer">{L(p.source.title, p.source.title_en)}</a>, {L(p.source.date, p.source.date_en)}</span>) : L('non trouvée dans la base', 'not found in the knowledge base')}</p>
 }
 
 function MailBox({ mail, L, send, busy }: { mail: Mail; L: L; send: Send; busy: boolean }) {

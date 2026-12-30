@@ -7,6 +7,8 @@ from kb import eligibility as elig
 from kb import financement as fin
 from kb import goal as kgoal
 
+from . import ServiceError
+
 KB = elig.load_kb()
 SOURCES = {s["id"]: s for s in KB["sources"]}
 PROGS = {p["id"]: p for p in KB["programs"]}
@@ -41,7 +43,16 @@ def show_value(k, v):
         return "oui" if v else "non"
     if isinstance(v, list):
         return ", ".join(str(L.option(k, x)) if isinstance(x, str) else str(x) for x in v)
+    if schema.is_money(k) and isinstance(v, (int, float)):
+        return schema.show_mad(v)
+    if isinstance(v, float):
+        return f"{v:g}".replace(".", ",") if abs(v) < 1e6 else f"{v:,.0f}".replace(",", " ")      # « 0 », « 2,5 », jamais « 0.0 »
     return str(L.option(k, v)) if isinstance(v, str) else str(v)
+
+
+def shown_key(key):
+    """Le nom d'un champ dans l'interface. Un montant y est toujours en MAD et son nom le dit (`..._mad`) ; les règles gardent `..._mdh`."""
+    return key[:-4] + "_mad" if schema.is_money(key) else key
 
 
 def form_groups(profile, only=None):
@@ -53,15 +64,24 @@ def form_groups(profile, only=None):
         v = profile.get(key)
         if kind == "bool" and v is not None:
             v = v in (True, "yes", "Oui")
-        groups.setdefault(group, []).append({"key": key, "label": L.label(key, label), "kind": kind, "value": v,
+        money = schema.is_money(key)
+        if money and v is not None:
+            v = schema.to_mad(v)
+        groups.setdefault(group, []).append({"key": shown_key(key), "unit": "mad" if money else None, "label": L.label(key, label), "kind": "int" if money else kind, "value": v,
                                              "options": [{"value": o, "label": L.option(key, o)} for o in opts or []]})
     return [{"label": L.GROUP.get(g, g), "fields": f} for g, f in groups.items()]
 
 
 def clean_values(values, only=None):
-    """Ce que rend le formulaire Streamlit : les champs remplis et du bon type ; un champ vide est ignoré (il n'efface pas une réponse)."""
-    out = {}
+    """Ce que rend le formulaire : les champs remplis et du bon type ; un champ vide est ignoré (il n'efface pas une réponse).
+    Les montants arrivent en MAD, sous `..._mad`, et sont convertis ici ; un champ `..._mdh` venu de l'interface est ignoré, jamais pris pour l'un ou l'autre."""
+    out, inside = {}, {shown_key(k): k for k in schema.BY_KEY}
     for k, v in (values or {}).items():
+        k = inside.get(k)
+        if k and schema.is_money(k) and v not in (None, ""):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v < 1e15 or v != int(v):
+                raise ServiceError(f"{L.label(k)} : indiquez un montant entier, en dirhams (par exemple 1 500 000).")
+            v = schema.to_mdh(v)
         spec = schema.BY_KEY.get(k)
         if spec is None or (only is not None and k not in only) or v in (None, "", []):
             continue
@@ -98,7 +118,7 @@ def program_card(res, profile):
             "documents_published": prog["application_requirements"]["documents_status"] == "published",
             "documents": [{"label": d.get("label_fr") or d["label"], "tag": TAG[d["confidence"]]} for d in kbdocs.resolve(prog, profile)],
             "ou_deposer": fin.ou_deposer(prog, SOURCES), "how_to_apply": P(prog["how_to_apply"]), "website": c["website"], "phone": c.get("phone") or "",
-            "deadline": DEADLINE.get(dl["type"], dl["type"]) + (f" ({dl['date']})" if dl["date"] else "") + f" - {P(dl['note'])}",
-            "sources": [{"title": SOURCES[x["source_id"]]["title"], "url": SOURCES[x["source_id"]]["url"], "date": SOURCES[x["source_id"]]["date"],
+            "deadline": DEADLINE.get(dl["type"], dl["type"]) + (f" ({fin.jour(dl['date'])})" if dl["date"] else "") + f" - {P(dl['note'])}",
+            "sources": [{**fin.source(SOURCES[x["source_id"]]),
                          "reliability": RELIAB.get(SOURCES[x["source_id"]]["reliability"], "?")} for x in prog["sources"]],
-            "last_checked": prog["last_checked"]}
+            "last_checked": fin.jour(prog["last_checked"])}

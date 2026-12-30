@@ -321,6 +321,15 @@ BUILDERS = {"cv_promoters": cv_promoters, "business_plan": business_plan, "finan
 FILENAMES = {"cv_promoters": "CV_porteur_de_projet", "business_plan": "Business_plan", "financial_forecasts": "Previsions_financieres", "financing_plan": "Plan_de_financement",
              "feasibility_study": "Etude_de_faisabilite", "opportunity_note": "Note_d_opportunite", "market_study": "Etude_de_marche", "company_presentation": "Presentation_entreprise"}
 
+# les mêmes noms, tels qu'on les lit à l'écran
+_ACCENTS = {"Previsions": "Prévisions", "financieres": "financières", "Etude": "Étude", "faisabilite": "faisabilité", "opportunite": "opportunité", "marche": "marché", "Presentation": "Présentation",
+            "Declaration": "Déclaration", "credit": "crédit"}
+
+
+def display_name(doc_id):
+    s = " ".join(_ACCENTS.get(w, w) for w in FILENAMES[doc_id].split("_"))
+    return s.replace(" d ", " d'").replace(" l ", " l'")
+
 
 def make_context(record, program, identity, profile, narr=None, today=None, formal_texts=None):
     from .finance import compute

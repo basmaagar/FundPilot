@@ -56,7 +56,7 @@ function Desk({ id, name }: { id: string; name: string }) {
           {c.history.length > 0 && !c.run?.running && (
             <>
               <h4>Soumissions précédentes</h4>
-              <ul>{c.history.map((h) => <li key={h.reference} className="muted">{h.at} {h.reference} {h.verified ? 'récépissé conforme' : 'récépissé NON conforme'} {h.documents} document(s){h.mail && ` | e-mail : ${h.mail}`}</li>)}</ul>
+              <ul>{c.history.map((h) => <li key={h.reference} className="muted">{moment(h.at)} {h.reference} {h.verified ? 'récépissé conforme' : 'récépissé NON conforme'} {h.documents} document(s){h.mail && ` | e-mail : ${h.mail}`}</li>)}</ul>
             </>
           )}
         </div>
@@ -148,6 +148,8 @@ function RunView({ c, run, act, busy }: { c: Counter; run: Run; act: Act; busy: 
   )
 }
 
+/** L'historique est noté en temps universel, sans fuseau : lu à l'heure locale. */
+const moment = (at: string) => new Date(at + (at.endsWith('Z') ? '' : 'Z')).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
 const NATURE = { champ: 'Champ', choix: 'Choix', case: 'Case', piece: 'Pièce' }
 /** Un long nom de fichier passe à la ligne après « _ », « - » ou « . », jamais au milieu d'un mot. */
 const split = (s: string) => s.split(/(?<=[_.-])/).map((x, i) => <Fragment key={i}>{i > 0 && <wbr />}{x}</Fragment>)

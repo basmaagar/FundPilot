@@ -1,6 +1,8 @@
 export interface Option { value: string; label: string; help?: string }
 export type Value = string | number | boolean | string[] | null
-export interface Field { key: string; label: string; kind: 'int' | 'float' | 'enum' | 'bool' | 'multi'; options: Option[]; value: Value }
+export interface Field { key: string; label: string; kind: 'int' | 'float' | 'enum' | 'bool' | 'multi'; options: Option[]; value: Value
+  /** `mad` : un montant, saisi en dirhams entiers ; le serveur le convertit pour les règles. */
+  unit: 'mad' | null }
 export interface Group { label: string; fields: Field[] }
 export interface Rule { text: string; check: string; needs: string[] }
 export type Verdict = 'eligible' | 'unknown' | 'ineligible'
@@ -31,7 +33,7 @@ export interface Question {
 }
 export interface Mail { enabled: boolean; subject: string; body: string; status: string | null; detail: string }
 export interface GoalResult {
-  sort: Option[]; crit: string; pick: number; excluded: { name: string; reason: string; types: Kind[] }[]; checked_on: string
+  sort: Option[]; crit: string; pick: number; excluded: { name: string; reason: string; types: Kind[]; duree: string | null }[]; checked_on: string
   autres_voies: { id: string; title: string; text: string; sources: Source[] }[]
   /** Les types présents sur l’écran, avec leur nombre : jamais de type absent. */
   types: (Kind & { count: number })[]

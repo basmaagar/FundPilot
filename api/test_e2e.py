@@ -111,7 +111,7 @@ class TestJourney(unittest.TestCase):
         for label, value in (("Statut juridique", "sarl"), ("Secteur", "agri_food")):
             if p.get_by_label(label, exact=True).count():
                 p.get_by_label(label, exact=True).select_option(value)
-        for label, value in ((r"^Âge de l'entreprise", "0"), (r"^Chiffre d'affaires annuel", "0"), (r"^Montant à emprunter", "0,25"), (r"^Âge$", "31")):
+        for label, value in ((r"^Âge de l'entreprise", "0"), (r"^Chiffre d'affaires annuel", "0"), (r"^Montant à emprunter", "250000"), (r"^Âge$", "31")):
             field = p.get_by_label(re.compile(label))
             if field.count():
                 field.fill(value)

@@ -214,7 +214,7 @@ elif W["stage"] == "ask":
             if val is None:
                 st.error(L("Indiquez un nombre, ou choisissez « Je ne sais pas ».", "Enter a number, or choose 'I do not know'."))
             else:
-                v, err = schema.coerce(field, val / MAD if is_mdh else val)
+                v, err = schema.coerce(field, schema.to_mdh(val) if is_mdh else val)
                 if err:
                     st.error(L("Cette valeur n'est pas valide : ", "That value is not valid: ") + err)
                 else:

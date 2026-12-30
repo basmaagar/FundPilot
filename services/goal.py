@@ -14,7 +14,7 @@ from kb import goal as G
 from . import ServiceError
 
 KB = elig.load_kb()
-MAD = 1_000_000.0
+MAD = schema.MAD
 STAGES = ["goal", "status", "numbers", "priority", "ask", "result"]
 MAX_QUESTIONS = 8
 
@@ -121,7 +121,7 @@ def base_profile(w):
     elif w["age_co"] is not None:
         p["company_age_years"] = w["age_co"]
     if w["turn"] is not None:
-        p["annual_turnover_mdh"] = w["turn"] / MAD
+        p["annual_turnover_mdh"] = schema.to_mdh(w["turn"])
     elif w.get("band") and w["legal"] != "none_yet":
         p["turnover_band"] = w["band"]
     p.update(w["answers"])
@@ -256,7 +256,7 @@ def act(ss, action, data, delivery=None):
             return
         if data.get("skip"):
             return record_answer(w, q[0], skip=True)
-        val, err = schema.coerce(q[0], v / MAD if q[0].endswith("_mdh") and isinstance(v, (int, float)) else v)
+        val, err = schema.coerce(q[0], schema.to_mdh(v) if schema.is_money(q[0]) and isinstance(v, (int, float)) else v)
         if err:
             raise ServiceError(T.L("Cette valeur n'est pas valide : ", "That value is not valid: ") + err)
         record_answer(w, q[0], val)
@@ -309,7 +309,7 @@ def _result_view(ss, w, T, lang, delivery):
     res, routes = _result(ss)
     g = goal_dict(w)
     out = {"sort": [{"value": k, "label": v} for k, v in T.CRITS.items()], "crit": w["crit"], "pick": w["pick"], "excluded":
-           [{"name": e["name"], "reason": e["reason"], "types": fin.badges(e["types"], lang)} for e in res["excluded"]], "checked_on": G.RESEARCHED_ON, "autres_voies": fin.autres_voies(KB, lang), "routes": [], "lead": None, "detail": None,
+           [{"name": e["name"], "reason": e["reason"], "types": fin.badges(e["types"], lang), "duree": fin.duration_text(e["duration"], lang) if set(e["types"]) & set(fin.CREDITS) else None} for e in res["excluded"]], "checked_on": fin.jour(G.RESEARCHED_ON, lang), "autres_voies": fin.autres_voies(KB, lang), "routes": [], "lead": None, "detail": None,
            "types": fin.facets([x["types"] for x in routes + res["excluded"]], lang)}
     for r in routes:
         out["routes"].append({"name": r["name"], "amount": money(r["amount"] * MAD, lang) if r["amount"] else "-", "cost": T.COST_TIER[r["cost_tier"]],

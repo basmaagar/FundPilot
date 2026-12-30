@@ -207,13 +207,21 @@ export function Camera({ label, onShot, disabled }: { label: string; onShot: (b:
 
 // ------------------------------------------------------------------ formulaire de profil
 /** Un nombre valide part tout de suite ; un champ vidé reprend sa dernière valeur (comme le formulaire d'origine, il n'efface rien). */
-function NumberInput({ label, whole, value, commit }: { label: string; whole: boolean; value: number | null; commit: (v: number) => void }) {
+/** Un montant relu à voix haute : « = 10 000 000 MAD, soit 10 MDH ». Un petit montant fait demander si la personne pensait en MDH. */
+export function readMad(n: number | null, en = false) {
+  if (n === null || Number.isNaN(n) || n === 0) return undefined
+  const f = (x: number) => x.toLocaleString(en ? 'en-US' : 'fr-FR', { maximumFractionDigits: 6 })
+  if (n < 1000) return en ? `= ${f(n)} MAD. Enter dirhams, not millions: 1 MDH = 1,000,000.` : `= ${f(n)} MAD. Saisissez des dirhams, pas des millions : 1 MDH = 1 000 000.`
+  return `= ${f(n)} MAD${n >= 100000 ? (en ? `, i.e. ${f(n / 1e6)} MDH` : `, soit ${f(n / 1e6)} MDH`) : ''}`
+}
+
+function NumberInput({ label, whole, mad, value, commit }: { label: string; whole: boolean; mad: boolean; value: number | null; commit: (v: number) => void }) {
   const shown = value === null ? '' : String(value).replace('.', ',')
   const [text, setText] = useState(shown)
   const typing = useRef(false)
   useEffect(() => { if (!typing.current) setText(shown) }, [shown])
   const ok = (n: number | null) => n === null || (!Number.isNaN(n) && (!whole || Number.isInteger(n)))
-  return <Text label={label} value={text} inputMode="decimal" warn={ok(toNumber(text)) ? undefined : whole ? 'Un nombre entier est attendu.' : 'Un nombre est attendu.'}
+  return <Text label={label} value={text} inputMode="decimal" help={mad ? readMad(toNumber(text)) : undefined} warn={ok(toNumber(text)) ? undefined : whole ? 'Un nombre entier est attendu.' : 'Un nombre est attendu.'}
     onChange={(t) => { typing.current = true; setText(t); const n = toNumber(t); if (n !== null && ok(n)) commit(n) }}
     onBlur={() => { typing.current = false; if (text.trim() === '') setText(shown) }} />
 }
@@ -228,7 +236,7 @@ export function ProfileFields({ groups, values, onChange }: { groups: Group[]; v
           <div className="grid3">
             {g.fields.map((f) => {
               const v = f.key in values ? values[f.key] : f.value
-              if (f.kind === 'int' || f.kind === 'float') return <NumberInput key={f.key} label={f.label} whole={f.kind === 'int'} value={v as number | null} commit={(x) => onChange(f.key, x)} />
+              if (f.kind === 'int' || f.kind === 'float') return <NumberInput key={f.key} label={f.label} whole={f.kind === 'int'} mad={f.unit === 'mad'} value={v as number | null} commit={(x) => onChange(f.key, x)} />
               if (f.kind === 'multi') return <Checks key={f.key} label={f.label} options={f.options} value={(v as string[]) ?? []} onChange={(x) => onChange(f.key, x)} />
               if (f.kind === 'bool') return <Select key={f.key} label={f.label} empty={NA} value={v === null ? '' : v ? 'oui' : 'non'}
                 options={[{ value: 'oui', label: 'Oui' }, { value: 'non', label: 'Non' }]} onChange={(x) => onChange(f.key, x === '' ? null : x === 'oui')} />

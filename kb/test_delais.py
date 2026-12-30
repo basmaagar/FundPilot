@@ -23,7 +23,7 @@ class TestDelays(unittest.TestCase):
         shown = {pid: fin.delai(p, SOURCES) for pid, p in PROGS.items() if p.get("delai")}
         self.assertTrue(shown)
         for pid, d in shown.items():
-            self.assertIn(SOURCES[PROGS[pid]["delai"]["source"]]["date"], d["long"], pid)
+            self.assertIn(fin.jour(SOURCES[PROGS[pid]["delai"]["source"]]["date"]), d["long"], pid)
             if d["days"]:
                 self.assertRegex(d["text"], r"^\w.{15,} : ~\d+ jours$", pid)
             else:

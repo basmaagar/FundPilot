@@ -421,7 +421,7 @@ if not SEND:
     sel = ss["sel_programs"]
     if not sel:
         st.info("Choisissez au moins un programme. Pour comparer, ouvrez « Comparer tous les programmes » plus bas, "
-                "ou revenez à l'étape Projet pour qu'on vous propose les meilleures pistes.")
+                "ou revenez à l'étape Choix pour qu'on vous propose les meilleures pistes.")
     _got = dsvc.known_lines(profile_now)
     if _got:
         st.caption("**Déjà repris de votre projet et de votre identité :** " + " · ".join(_got))

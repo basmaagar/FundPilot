@@ -26,7 +26,7 @@ export default function Dossier() {
       {v.selected.length > 0 && <ul className="tags">{v.selected.map((id) => <li key={id}>{name(id)}<button disabled={busy} aria-label={`Retirer ${name(id)}`} onClick={() => choose(v.selected.filter((x) => x !== id))}>×</button></li>)}</ul>}
       <Select label="Ajouter un programme" value="" empty="Choisir…" options={free.map((p) => ({ value: p.id, label: short(p.name) }))} onChange={(id) => id && choose([...v.selected, id])}
         help="Seuls les programmes pour lesquels FundPilot sait rédiger des documents sont proposés." />
-      {!v.selected.length && <Alert>Choisissez au moins un programme. Pour comparer, ouvrez « Comparer tous les programmes » plus bas, ou revenez à l’étape Projet pour qu’on vous propose les meilleures pistes.</Alert>}
+      {!v.selected.length && <Alert>Choisissez au moins un programme. Pour comparer, ouvrez « Comparer tous les programmes » plus bas, ou revenez à l’étape Choix pour qu’on vous propose les meilleures pistes.</Alert>}
       {v.known.length > 0 && <p className="muted"><strong>Déjà repris de votre projet et de votre identité :</strong> {v.known.join(' · ')}</p>}
       <Expander title="Compléter mon profil"><Profile v={v} act={act} busy={busy} /></Expander>
       <Feedback v={v} error={error} />

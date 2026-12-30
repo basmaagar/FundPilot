@@ -6,7 +6,7 @@ import { defineConfig, transformWithOxc, type Plugin } from 'vite'
     Pas d'appel à l'API : /api/programme choisirait un programme par défaut dans la session dès l'accueil. */
 function programmes(): Plugin {
   const file = fileURLToPath(new URL('../kb/programs.json', import.meta.url))
-  interface Source { id: string; title: string; url: string; date: string }
+  interface Source { id: string; title: string; title_fr?: string; url: string; date: string }
   interface Program { id: string; name: string; name_fr?: string; delai?: { days: number | null; quoi: { fr: string } | null; au_demandeur: boolean; source: string }; sources: { source_id: string }[] }
   return {
     name: 'programmes',
@@ -16,7 +16,7 @@ function programmes(): Plugin {
       this.addWatchFile(file)
       const kb = JSON.parse(readFileSync(file, 'utf8')) as { sources: Source[]; programs: Program[] }
       return `export default ${JSON.stringify(kb.programs.map((p) => {
-        const source = (id: string) => { const s = kb.sources.find((x) => x.id === id)!; return { title: s.title, url: s.url, date: s.date } }
+        const source = (id: string) => { const s = kb.sources.find((x) => x.id === id)!; return { title: s.title_fr || s.title, title_en: s.title, url: s.url, date: s.date.split('-').reverse().join('/'), date_en: s.date } }
         const delay = p.delai?.days ? { days: p.delai.days, what: p.delai.quoi!.fr, to_applicant: p.delai.au_demandeur, source: source(p.delai.source) } : null
         return { id: p.id, name: p.name_fr || p.name, name_en: p.name, source: source(p.sources[0].source_id), delay }
       }))}`

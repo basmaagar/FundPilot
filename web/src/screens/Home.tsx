@@ -71,7 +71,7 @@ export default function Home() {
       <div className="hero">
         <div>
           <p className="eyebrow">Financement des entreprises au Maroc</p>
-          <h1>Du CIN au <em>récépissé</em>, en un seul parcours.</h1>
+          <h1>De la CIN au <em>récépissé</em>, en un seul parcours.</h1>
           <p className="lede">FundPilot trouve le financement qui vous correspond, vérifie votre éligibilité avec des règles sourcées, rédige votre dossier en français et s’occupe du dépôt automatisé, avec votre accord.</p>
         </div>
         <div className="arch stage"><CardSwap still={reduced || paused} /></div>

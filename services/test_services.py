@@ -69,7 +69,7 @@ class TestProgramme(unittest.TestCase):
             programme.choose(ss, pid)
             v = programme.view(ss)
             keys = {f["key"] for g in v["groups"] for f in g["fields"]}
-            self.assertTrue(keys <= set(programme.needed_fields(ss, pid)), pid)
+            self.assertTrue(keys <= {texts.shown_key(k) for k in programme.needed_fields(ss, pid)}, pid)
             self.assertIn(v["verdict"], ("eligible", "unknown", "ineligible"))
             json.dumps(v)
 

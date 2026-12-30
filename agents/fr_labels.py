@@ -8,15 +8,15 @@ FORM = {
     "has_received_public_support": "Soutien public déjà reçu", "priority_groups": "Groupes prioritaires",
     "legal_status": "Statut juridique", "company_age_years": "Âge de l'entreprise (années, 0 si non créée)",
     "company_creation_year": "Année de création", "sector": "Secteur", "province": "Province ou préfecture du projet",
-    "annual_turnover_mdh": "Chiffre d'affaires annuel (MDH)",
+    "annual_turnover_mdh": "Chiffre d'affaires annuel (MAD)",
     "turnover_band": "Ou une tranche de chiffre d'affaires, si vous n'avez pas le montant exact", "employees": "Salariés aujourd'hui", "cnss_registered": "Déclarée à la CNSS",
     "women_majority_capital": "Les femmes détiennent la majorité du capital", "woman_manager": "Une femme dirige l'entreprise",
     "large_company_capital_pct": "Capital détenu par une entreprise de plus de 200 MDH de chiffre d'affaires (%)",
     "has_public_shareholder": "Un organisme ou une entreprise publique est actionnaire",
     "debt_ratio": "Ratio d'endettement (dettes / fonds propres) avant le nouveau crédit",
     "is_innovative_startup": "Startup innovante", "stage": "Stade du projet", "has_patent": "Détient un brevet",
-    "purpose": "À quoi sert l'argent", "project_cost_mdh": "Coût total du projet (MDH)",
-    "amount_needed_mdh": "Montant à emprunter ou recevoir (MDH)", "own_contribution_pct": "Votre apport en fonds propres (% du plan de financement, facultatif)",
+    "purpose": "À quoi sert l'argent", "project_cost_mdh": "Coût total du projet (MAD)",
+    "amount_needed_mdh": "Montant à emprunter ou recevoir (MAD)", "own_contribution_pct": "Votre apport en fonds propres (% du plan de financement, facultatif)",
     "planned_stable_jobs": "Emplois stables que vous prévoyez de créer"}
 OPT = {
     "sex": {"F": "Femme", "M": "Homme"},
@@ -57,9 +57,9 @@ QUESTION = {
     "priority_groups": "L'une de ces situations vous concerne-t-elle ? (plusieurs possibles)",
     "employees": "Combien de salariés l'entreprise compte-t-elle aujourd'hui ?", "company_creation_year": "En quelle année l'entreprise a-t-elle été créée ?",
     "legal_status": "Quel est le statut juridique de l'entreprise ?", "company_age_years": "Quel est l'âge de l'entreprise, en années (0 si elle n'est pas créée) ?",
-    "annual_turnover_mdh": "Quel est le chiffre d'affaires annuel, en MDH ?",
+    "annual_turnover_mdh": "Quel est le chiffre d'affaires annuel, en MAD (par exemple 1 500 000) ?",
     "turnover_band": "Dans quelle tranche se situe le chiffre d'affaires annuel ?", "purpose": "À quoi doit servir l'argent ?",
-    "project_cost_mdh": "Quel est le coût total du projet, en MDH ?", "amount_needed_mdh": "Quel montant devez-vous emprunter ou recevoir, en MDH ?",
+    "project_cost_mdh": "Quel est le coût total du projet, en MAD (par exemple 1 500 000) ?", "amount_needed_mdh": "Quel montant devez-vous emprunter ou recevoir, en MAD (par exemple 250 000) ?",
     "own_contribution_pct": "Quelle part du plan de financement (%) apportez-vous en fonds propres ?"}
 
 

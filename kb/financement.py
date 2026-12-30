@@ -73,13 +73,23 @@ def duration_text(duration, lang="fr"):
     return None if lo is None else ("from " if en else "à partir de ") + m(lo)
 
 
+def jour(d, lang="fr"):
+    """« 2026-11-25 » -> « 25/11/2026 », « 2026-08 » -> « 08/2026 » ; en anglais, la date ISO."""
+    return "/".join(reversed(d.split("-"))) if d and lang == "fr" else d
+
+
+def source(s, lang="fr", date=None):
+    """Une source telle qu'elle est citée : son titre dans la langue (`title_fr` quand l'original n'est pas en français correct), son adresse, sa date."""
+    return {"title": (s.get("title_fr") if lang == "fr" else None) or s["title"], "url": s["url"], "date": jour(date or s["date"], lang)}
+
+
 def delai(program, sources, lang="fr"):
     """Le délai annoncé par une source, et ce qu'il mesure exactement (qui répond à qui) ; None = aucun dans nos sources.
     `text` (court) est None quand la source dit elle-même qu'aucun délai n'est fixé. `days` ne sert qu'au tri et à l'affichage « ~N jours »."""
     d = program.get("delai")
     if not d:
         return None
-    s, en = sources[d["source"]], lang != "fr"
+    s, en = source(sources[d["source"]], lang), lang != "fr"
     colon = ": " if en else " : "
     quoi = d["quoi"] and d["quoi"][lang]
     text = f"{quoi}{colon}~{d['days']} {'days' if en else 'jours'}" if d["days"] else None
@@ -92,14 +102,13 @@ def ou_deposer(program, sources, lang="fr"):
     w = program.get("ou_deposer")
     if not w:
         return None
-    s = sources[w["source"]]
-    return {"text": w[lang], "source": {"title": s["title"], "url": s["url"], "date": w["checked_on"]}}
+    return {"text": w[lang], "source": source(sources[w["source"]], lang, w["checked_on"])}
 
 
 def autres_voies(kb, lang="fr"):
     """Les autres voies que les programmes : information sourcée, sans promesse ni plateforme recommandée."""
     sources = {s["id"]: s for s in kb["sources"]}
-    return [{"id": v["id"], "title": v["title"][lang], "text": v["text"][lang], "sources": [{k: sources[i][k] for k in ("title", "url", "date")} for i in v["sources"]]}
+    return [{"id": v["id"], "title": v["title"][lang], "text": v["text"][lang], "sources": [source(sources[i], lang) for i in v["sources"]]}
             for v in kb.get("autres_voies", [])]
 
 

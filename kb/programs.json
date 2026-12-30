@@ -25,6 +25,7 @@
   {
    "id": "tamwilcom_vse",
    "title": "Very Small Enterprises solutions",
+   "title_fr": "Solutions pour les très petites entreprises",
    "publisher": "Tamwilcom (operator, official site)",
    "url": "https://www.tamwilcom.ma/en/nos-solutions/very-small-enterprises",
    "date": "2026-11-25",
@@ -79,6 +80,7 @@
   {
    "id": "decree_2_25_342",
    "title": "Decree no. 2-25-342 of 15 Hija 1446 (12 June 2025): specific support scheme for very small, small and medium enterprises",
+   "title_fr": "Décret n° 2-25-342 du 15 hija 1446 (12 juin 2025) : dispositif de soutien spécifique aux très petites, petites et moyennes entreprises",
    "publisher": "Government of Morocco (Ministry of Justice legal portal)",
    "url": "https://adala.justice.gov.ma/api/uploads/2025/09/16/D%C3%A9cret%20n%C2%B0%202-25-342%20du%2015%20hija%201446%20relatif%20%C3%A0%20la%20mise%20en%20%C5%93uvre%20du%20dispositif%20de%20soutien%20sp%C3%A9cifique%20destin%C3%A9%20aux%20tr%C3%A8s%20petites%2C%20petites%20et%20moyennes%20-1758031691265.pdf",
    "date": "2025-06-12",
@@ -88,6 +90,7 @@
   {
    "id": "arrete_3_54_25",
    "title": "Arrete du Chef du gouvernement no. 3-54-25 (article 11 of decree 2-25-342)",
+   "title_fr": "Arrêté du Chef du gouvernement n° 3-54-25 (article 11 du décret 2-25-342)",
    "publisher": "Government of Morocco (Ministry of Justice legal portal)",
    "url": "https://adala.justice.gov.ma/api/uploads/2025/12/18/Arr%C3%AAt%C3%A9%20du%20Chef%20du%20gouvernement%20n%C2%B0%203-54-25%20pris%20pour%20l%E2%80%99application%20de%20l%E2%80%99article%2011%20du%20d%C3%A9cret%20n%C2%B0%202-25-342-1766047934858.pdf",
    "date": "2025-10-31",
@@ -97,6 +100,7 @@
   {
    "id": "maroc_ma_pacte_tpme",
    "title": "Launch of the PACTE TPME plan",
+   "title_fr": "Lancement du plan PACTE TPME",
    "publisher": "maroc.ma (Government portal, MAP)",
    "url": "https://maroc.ma/fr/actualites/rabat-lancement-du-pacte-tpme-pour-dynamiser-la-croissance-et-la-transformation-des-tpme",
    "date": "2026-04-30",
@@ -106,6 +110,7 @@
   {
    "id": "indh_programme3",
    "title": "Program 3: improving the income and economic inclusion of young people",
+   "title_fr": "Programme 3 : amélioration du revenu et inclusion économique des jeunes",
    "publisher": "INDH (official site)",
    "url": "http://www.indh.ma/en/improving-the-income-and-economic-inclusion-of-young-people/",
    "date": "2026-11-25",
@@ -115,6 +120,7 @@
   {
    "id": "anapec_eregulations",
    "title": "ANAPEC procedures (Tahfiz, IDMAJ, Taehil)",
+   "title_fr": "Procédures de l'ANAPEC (Tahfiz, IDMAJ, Taehil)",
    "publisher": "Government e-procedures portal (rabat.eregulations.org)",
    "url": "https://rabat.eregulations.org/menu/163?l=fr",
    "date": "2026-11-25",
@@ -124,6 +130,7 @@
   {
    "id": "cri_kit_2026_08",
    "title": "Kit de l'accompagnement de l'Entreprise (aout 2026)",
+   "title_fr": "Kit de l'accompagnement de l'Entreprise (août 2026)",
    "publisher": "Centre Regional d'Investissement Casablanca-Settat (Casablanca Invest)",
    "url": "https://casainvest.ma/sites/default/files/Kit_ccompagnement_Entreprise_aout_2026.pdf",
    "date": "2026-08",
@@ -142,6 +149,7 @@
   {
    "id": "lematin_ilayki_2024",
    "title": "Entrepreneuriat : le detail de l'offre de financement Ilayki Invest",
+   "title_fr": "Entrepreneuriat : le détail de l'offre de financement Ilayki Invest",
    "publisher": "Le Matin",
    "url": "https://lematin.ma/economie/entrepreneuriat-le-detail-de-loffre-de-financement-ilayki-invest/219115",
    "date": "2024-03-21",
@@ -160,6 +168,7 @@
   {
    "id": "tamwilcom_intelak_sheet",
    "title": "Damane Intelak - product sheet (PDF)",
+   "title_fr": "Damane Intelak - fiche produit (PDF)",
    "publisher": "Tamwilcom (operator, official site)",
    "url": "https://www.tamwilcom.ma/sites/default/files/2026-02/damane_intelak.pdf",
    "date": "2026-02",
@@ -169,6 +178,7 @@
   {
    "id": "tamwilcom_intelak_rural_sheet",
    "title": "Intelak Al Moustatmir Al Qarawi - product sheet (PDF)",
+   "title_fr": "Intelak Al Moustatmir Al Qarawi - fiche produit (PDF)",
    "publisher": "Tamwilcom (operator, official site)",
    "url": "https://www.tamwilcom.ma/sites/default/files/2026-03/intelak_almoustatmir_al_qarawi.pdf",
    "date": "2026-03",
@@ -178,6 +188,7 @@
   {
    "id": "bankofafrica_capaccess",
    "title": "CapAccess brochure",
+   "title_fr": "Brochure CapAccess",
    "publisher": "Bank of Africa (partner bank that sells the product; FM6I creator, Tamwilcom manager)",
    "url": "https://www.bankofafrica.ma/sites/default/files/capaccess_brochure.pdf",
    "date": "2026-12",
@@ -196,6 +207,7 @@
   {
    "id": "ifc_creative_2026",
    "title": "Assessment of creative and cultural industries in Morocco (section 4.2, Tamwilcom)",
+   "title_fr": "Étude des industries culturelles et créatives au Maroc (section 4.2, Tamwilcom)",
    "publisher": "IFC (World Bank Group)",
    "url": "https://www.ifc.org/content/dam/ifc/doc/2026/assessment-creative-and-cultural-industries-in-morocco.pdf",
    "date": "2026",
@@ -268,6 +280,7 @@
   {
    "id": "r_maroc_ma_agadir_appel_projets_relatif_lamelior",
    "title": "Agadir: appel a projets relatif a l'amelioration des revenus et l'inclusion economique des jeunes",
+   "title_fr": "Agadir : appel à projets relatif à l'amélioration des revenus et l'inclusion économique des jeunes",
    "publisher": "MAP via maroc.ma",
    "url": "https://www.maroc.ma/fr/actualites/agadir-appel-projets-relatif-lamelioration-des-revenus-et-linclusion-economique-des-jeunes",
    "date": "2026-12-09",
@@ -286,6 +299,7 @@
   {
    "id": "r_fr_hespress_com_449569_subventions_et_secteurs",
    "title": "Subventions et secteurs prioritaires: tout savoir sur le nouveau dispositif pour les TPME",
+   "title_fr": "Subventions et secteurs prioritaires : tout savoir sur le nouveau dispositif pour les TPME",
    "publisher": "Hespress FR",
    "url": "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html",
    "date": "2026-12-09",
@@ -295,6 +309,7 @@
   {
    "id": "r_fr_le360_ma_charte_de_linvestissement_le_dispo",
    "title": "Charte de l'investissement: le dispositif de soutien aux TPME desormais operationnel",
+   "title_fr": "Charte de l'investissement : le dispositif de soutien aux TPME désormais opérationnel",
    "publisher": "Le360",
    "url": "https://fr.le360.ma/economie/charte-de-linvestissement-le-dispositif-de-soutien-aux-tpme-desormais-operationnel_GDNGOTXTA5E5RLGHRYQJD3XFUI/",
    "date": "2026-12-09",
@@ -304,6 +319,7 @@
   {
    "id": "r_lematin_ma_amp",
    "title": "Subventions aux TPME: ce que vous pouvez obtenir, comment en beneficier",
+   "title_fr": "Subventions aux TPME : ce que vous pouvez obtenir, comment en bénéficier",
    "publisher": "Le Matin",
    "url": "https://lematin.ma/economie/subventions-aux-tpme-ce-que-vous-pouvez-obtenir-comment-en-beneficier/272979/amp",
    "date": "2026-12-09",
@@ -340,6 +356,7 @@
   {
    "id": "r_rabat_eregulations_org_125",
    "title": "Procedure Protocole TAHFIZ (ANAPEC)",
+   "title_fr": "Procédure Protocole TAHFIZ (ANAPEC)",
    "publisher": "Portail eRegulations Maroc",
    "url": "https://rabat.eregulations.org/procedure/169/125?l=ar",
    "date": "2026-12-09",
@@ -349,6 +366,7 @@
   {
    "id": "r_upsilon_consulting_com_tahfiz",
    "title": "TAHFIZ: Incitation au recrutement au Maroc",
+   "title_fr": "TAHFIZ : incitation au recrutement au Maroc",
    "publisher": "Upsilon Consulting",
    "url": "https://upsilon-consulting.com/tahfiz/",
    "date": "2026-12-09",
@@ -403,6 +421,7 @@
   {
    "id": "marocpme_istitmar",
    "title": "ISTITMAR (general page)",
+   "title_fr": "ISTITMAR (page générale)",
    "publisher": "Maroc PME (operator, official site)",
    "url": "https://marocpme.gov.ma/istitmar/",
    "date": "2026-12-29",
@@ -1629,7 +1648,7 @@
    "id": "indh_entrepreneurship",
    "tier": "core",
    "name": "INDH entrepreneurship support",
-   "name_fr": "INDH - appui a l'entrepreneuriat",
+   "name_fr": "INDH - appui à l'entrepreneuriat",
    "institution": "Initiative Nationale pour le Developpement Humain (provincial and prefectural social action divisions)",
    "instrument": "grant",
    "summary": "Grant funding for young people starting a small business, with priority to rural and disadvantaged groups. A separate line funds social and solidarity economy projects.",
@@ -1828,33 +1847,33 @@
     "ask_operator": [
      "Which documents are required for the file? (no official list is published)",
      "Current ceilings, age limit and the local call for projects with the division de l'action sociale",
-     "Liste des pieces exigee par la division de l'action sociale de votre province",
-     "Appel a projets ouvert actuellement et date limite",
-     "Plafond et taux applicables (100 000 DH/90% selon le kit 2026, 200 000 DH pour l'economie sociale, ancien 300 000 DH/60%)",
-     "Auto-entrepreneur: eligible et avec quelles pieces (carte auto-entrepreneur)"
+     "Liste des pièces exigée par la division de l'action sociale de votre province",
+     "Appel à projets ouvert actuellement et date limite",
+     "Plafond et taux applicables (100 000 DH/90% selon le kit 2026, 200 000 DH pour l'économie sociale, ancien 300 000 DH/60%)",
+     "Auto-entrepreneur: éligible et avec quelles pièces (carte auto-entrepreneur)"
     ],
     "forms": [
      {
-      "name_fr": "Formulaires de candidature de l'appel a projets local (exemple Agadir Ida-Outanane)",
+      "name_fr": "Formulaires de candidature de l'appel à projets local (exemple Agadir Ida-Outanane)",
       "url": "agadir-indh.gov.ma",
       "fields_summary": "Cite par maroc.ma (agence de presse); page non ouverte, contenu non vu. Les formulaires sont locaux et varient selon la prefecture/province; aucun modele national trouve."
      }
     ],
     "extra_inputs_fr": [
-     "Age du porteur (18 a 45 ans selon kit CRI; 18 a 35 dans l'appel d'Agadir)",
-     "Situation: sans emploi remunere, non scolarise, sans aide publique anterieure, entite creee depuis moins de 12 mois (kit CRI)",
-     "Cout total du projet et apport personnel (au moins 10% pour la ligne a 90%)",
-     "Secteur et description de l'activite generatrice de revenus; emplois attendus",
-     "Pour les cooperatives: au moins 5 membres dont 50% de femmes (appel d'Agadir)"
+     "Âge du porteur (18 à 45 ans selon kit CRI; 18 à 35 dans l'appel d'Agadir)",
+     "Situation: sans emploi rémunéré, non scolarisé, sans aide publique antérieure, entité créée depuis moins de 12 mois (kit CRI)",
+     "Coût total du projet et apport personnel (au moins 10% pour la ligne à 90%)",
+     "Secteur et description de l'activité génératrice de revenus; emplois attendus",
+     "Pour les coopératives: au moins 5 membres dont 50% de femmes (appel d'Agadir)"
     ],
     "steps_fr": [
-     "Se renseigner aupres de la division de l'action sociale ou de la plateforme jeunesse locale sur l'appel a projets ouvert.",
-     "Retirer ou telecharger les formulaires de candidature de l'appel.",
-     "Se faire accompagner pour preparer le projet (coaching avant creation selon le kit CRI).",
-     "Deposer le dossier complet au bureau d'ordre de la prefecture/province avant la date limite de l'appel.",
-     "Etude et evaluation par le comite provincial/prefectoral (CPDH); signature d'une convention puis deblocage lie a la realisation."
+     "Se renseigner auprès de la division de l'action sociale ou de la plateforme jeunesse locale sur l'appel à projets ouvert.",
+     "Retirer ou télécharger les formulaires de candidature de l'appel.",
+     "Se faire accompagner pour préparer le projet (coaching avant création selon le kit CRI).",
+     "Déposer le dossier complet au bureau d'ordre de la préfecture/province avant la date limite de l'appel.",
+     "Étude et évaluation par le comité provincial/préfectoral (CPDH); signature d'une convention puis déblocage lié à la réalisation."
     ],
-    "channel_note": "Division de l'action sociale de la province ou prefecture; appels a projets locaux. Exemple Agadir Ida-Outanane (2026): formulaires sur agadir-indh.gov.ma ou a la division action sociale, depot au bureau d'ordre de la prefecture.",
+    "channel_note": "Division de l'action sociale de la province ou préfecture; appels à projets locaux. Exemple Agadir Ida-Outanane (2026): formulaires sur agadir-indh.gov.ma ou à la division action sociale, dépôt au bureau d'ordre de la préfecture.",
     "documents_research": {
      "checked_on": "2026-12-09",
      "not_found": [
@@ -2688,37 +2707,37 @@
      "Document list set by the order under Art. 13",
      "Priority-activities list and regional branches orders",
      "CRI contact for the project's region",
-     "Liste officielle des pieces fixee par arrete du Chef du gouvernement (un des quatre arretes publies au BO du 6 novembre 2025 selon la presse)",
-     "Modele du formulaire de declaration d'investissement et son contenu",
-     "Pieces differentes selon la forme juridique (SARL, SA, auto-entrepreneur, cooperative)",
-     "Un auto-entrepreneur ou une personne physique est-il eligible (le decret vise des societes)",
-     "Delai de traitement par le CRI et la CRUI (non fixe par le decret)"
+     "Liste officielle des pièces fixée par arrêté du Chef du gouvernement (un des quatre arrêtés publiés au BO du 6 novembre 2025 selon la presse)",
+     "Modèle du formulaire de déclaration d'investissement et son contenu",
+     "Pièces différentes selon la forme juridique (SARL, SA, auto-entrepreneur, coopérative)",
+     "Un auto-entrepreneur ou une personne physique est-il éligible (le décret vise des sociétés)",
+     "Délai de traitement par le CRI et la CRUI (non fixé par le décret)"
     ],
     "forms": [
      {
-      "name_fr": "Formulaire de declaration d'investissement (cite par la presse, non vu)",
+      "name_fr": "Formulaire de déclaration d'investissement (cité par la presse, non vu)",
       "url": "",
       "fields_summary": "Contenu non publie dans les sources ouvertes. Le decret ne contient pas le formulaire. La presse (le360) le cite parmi les pieces."
      }
     ],
     "extra_inputs_fr": [
      "Montant total du projet (entre 1 et 50 MDH selon le360 et le kit CRI) et part en fonds propres (au moins 10%)",
-     "Nombre d'emplois stables a creer (ratio d'au moins 1,5 par MDH investi, 1 pour le tourisme, selon le decret et le360)",
-     "Lieu de realisation du projet (region/province, pour la prime territoriale categorie A ou B)",
-     "Chiffre d'affaires annuel (1 a 200 MDH) ou date d'immatriculation au RC de moins de 3 ans",
-     "Activite du projet (liste des activites prioritaires pour la prime sectorielle)",
-     "Description du projet et calendrier (realisation sous 3 ans apres signature de la convention)"
+     "Nombre d'emplois stables à créer (ratio d'au moins 1,5 par MDH investi, 1 pour le tourisme, selon le décret et le360)",
+     "Lieu de réalisation du projet (région/province, pour la prime territoriale catégorie A ou B)",
+     "Chiffre d'affaires annuel (1 à 200 MDH) ou date d'immatriculation au RC de moins de 3 ans",
+     "Activité du projet (liste des activités prioritaires pour la prime sectorielle)",
+     "Description du projet et calendrier (réalisation sous 3 ans après signature de la convention)"
     ],
     "steps_fr": [
-     "Verifier l'eligibilite TPME (chiffre d'affaires, montant du projet, fonds propres, ratio d'emplois).",
-     "Constituer le dossier avec les pieces fixees par arrete du Chef du gouvernement (Art. 13 du decret 2-25-342); un dossier incomplet est rejete.",
-     "Deposer le dossier par voie electronique aupres du CRI de la region du projet (plateforme CRI-invest.ma selon la presse).",
-     "Le CRI verifie la completude et l'eligibilite, calcule l'investissement primable et les primes, prepare la convention.",
-     "Selection des projets selon la date de reception dans la limite des credits (Art. 16).",
-     "Approbation du projet de convention par la CRUI, puis signature de la convention d'investissement avec l'Etat.",
-     "Realisation du projet (3 ans par defaut); versement des primes par le CRI selon les tranches et justificatifs."
+     "Vérifier l'éligibilité TPME (chiffre d'affaires, montant du projet, fonds propres, ratio d'emplois).",
+     "Constituer le dossier avec les pièces fixées par arrêté du Chef du gouvernement (Art. 13 du décret 2-25-342); un dossier incomplet est rejeté.",
+     "Déposer le dossier par voie électronique auprès du CRI de la région du projet (plateforme CRI-invest.ma selon la presse).",
+     "Le CRI vérifie la complétude et l'éligibilité, calcule l'investissement primable et les primes, prépare la convention.",
+     "Sélection des projets selon la date de réception dans la limite des crédits (Art. 16).",
+     "Approbation du projet de convention par la CRUI, puis signature de la convention d'investissement avec l'État.",
+     "Réalisation du projet (3 ans par défaut); versement des primes par le CRI selon les tranches et justificatifs."
     ],
-    "channel_note": "Depot electronique du dossier aupres du CRI de la region du projet, via la plateforme CRI-invest.ma (nom de plateforme donne par la presse, pas par un texte officiel lu).",
+    "channel_note": "Dépôt électronique du dossier auprès du CRI de la région du projet, via la plateforme CRI-invest.ma (nom de plateforme donné par la presse, pas par un texte officiel lu).",
     "documents_research": {
      "checked_on": "2026-12-09",
      "not_found": [
@@ -3578,25 +3597,25 @@
     "ask_operator": [
      "Which documents are required for the file? (no official list is published)",
      "Which PACT / PACTE TPME programmes are open, with rates and eligibility, on marocpme.gov.ma",
-     "Liste des pieces par programme PACT (aucune liste officielle trouvee)",
+     "Liste des pièces par programme PACT (aucune liste officielle trouvée)",
      "Formulaire ou questionnaire en ligne et ses champs",
-     "Programmes ouverts sous PACTE TPME 2026-2030 et fenetres de candidature",
-     "Passage par une banque partenaire ou un cabinet agree obligatoire?",
-     "Modalites de paiement de la subvention (avance ou remboursement)"
+     "Programmes ouverts sous PACTE TPME 2026-2030 et fenêtres de candidature",
+     "Passage par une banque partenaire ou un cabinet agréé obligatoire?",
+     "Modalités de paiement de la subvention (avance ou remboursement)"
     ],
     "forms": [],
     "extra_inputs_fr": [
-     "Chiffre d'affaires annuel sur les 3 derniers exercices (200 MDH maximum; projets de moins d'un an avec CA previsionnel 200 MDH maximum)",
-     "Detention du capital (filiale exclue si plus de 50% detenu par une societe de plus de 200 MDH)",
-     "Programme vise (Scale Up, Qualite, Performance, Organisation, Gestion, Transmission, Restructuration, Decarbonation/Eau) et cout de la prestation",
-     "Objectif de l'accompagnement et prestataire envisage"
+     "Chiffre d'affaires annuel sur les 3 derniers exercices (200 MDH maximum; projets de moins d'un an avec CA prévisionnel 200 MDH maximum)",
+     "Détention du capital (filiale exclue si plus de 50% détenu par une société de plus de 200 MDH)",
+     "Programme visé (Scale Up, Qualité, Performance, Organisation, Gestion, Transmission, Restructuration, Décarbonation/Eau) et coût de la prestation",
+     "Objectif de l'accompagnement et prestataire envisagé"
     ],
     "steps_fr": [
-     "Choisir le programme PACT adapte sur marocpme.gov.ma.",
-     "Verifier l'eligibilite (societe, cooperative ou groupement prive marocain, CA de 200 MDH maximum).",
-     "Deposer la demande en ligne sur le portail Maroc PME avec les pieces demandees (liste a confirmer).",
-     "Etude par Maroc PME; la subvention couvre une part du cout de la prestation selon le programme (taux 50% a 90%, plafonds du kit/de la presse).",
-     "Realisation de la prestation puis remboursement de la part subventionnee (modalites non confirmees)."
+     "Choisir le programme PACT adapté sur marocpme.gov.ma.",
+     "Vérifier l'éligibilité (société, coopérative ou groupement privé marocain, CA de 200 MDH maximum).",
+     "Déposer la demande en ligne sur le portail Maroc PME avec les pièces demandées (liste à confirmer).",
+     "Étude par Maroc PME; la subvention couvre une part du coût de la prestation selon le programme (taux 50% à 90%, plafonds du kit/de la presse).",
+     "Réalisation de la prestation puis remboursement de la part subventionnée (modalités non confirmées)."
     ],
     "channel_note": "Agence Maroc PME, demande en ligne via marocpme.gov.ma (page par programme, ex. marocpme.gov.ma/pact...). La presse (wafir.ma) cite ce portail pour Forsa, un autre programme; pour PACT, le kit CRI renvoie aux pages du site Maroc PME.",
     "documents_research": {
@@ -3842,35 +3861,35 @@
      "Which documents are required for the file? (no official list is published)",
      "Whether the window is extended beyond 31/12/2026 (ANAPEC / Finance Law)",
      "ANAPEC website address and contact",
-     "Fenetre de creation: 2015-2019 (page ANAPEC eregulations FR), 2015-2022 (procedure eregulations 169/125) ou 2015-2026 (kit CRI 2026 et presse sur la LF 2023); prolongation au-dela du 31/12/2026?",
-     "Le contrat IDMAJ est-il exige pour tout recrutement Tahfiz ou seulement pour certains cas, et le CDI est-il aussi accepte?",
-     "Pieces exactes actuelles et modele du protocole",
-     "Les pieces varient-elles selon la forme (association, cooperative, SARL)?"
+     "Fenêtre de création: 2015-2019 (page ANAPEC eregulations FR), 2015-2022 (procédure eregulations 169/125) ou 2015-2026 (kit CRI 2026 et presse sur la LF 2023); prolongation au-delà du 31/12/2026?",
+     "Le contrat IDMAJ est-il exigé pour tout recrutement Tahfiz ou seulement pour certains cas, et le CDI est-il aussi accepté?",
+     "Pièces exactes actuelles et modèle du protocole",
+     "Les pièces varient-elles selon la forme (association, coopérative, SARL)?"
     ],
     "forms": [
      {
-      "name_fr": "Protocole TAHFIZ (a renseigner sur le portail ANAPEC)",
+      "name_fr": "Protocole TAHFIZ (à renseigner sur le portail ANAPEC)",
       "url": "https://www.anapec.org",
       "fields_summary": "Aucun modele telechargeable trouve. Contenu exact non vu; le recruteur le renseigne en ligne (identite de l'entreprise, salaries concernes) puis il est signe, cachete et depose en agence."
      }
     ],
     "extra_inputs_fr": [
-     "Date de creation de l'entreprise/association/cooperative (fenetre d'eligibilite a confirmer)",
-     "Nombre de salaries (jusqu'a 5 beneficiaires de l'exoneration; 10 salaries maximum selon le kit CRI)",
-     "Identite et salaire brut mensuel des salaries recrutes en CDI (plafond 10 000 DH)",
-     "Date de recrutement et date de debut d'activite (embauche dans les 24 mois)",
-     "Numero d'affiliation CNSS de l'employeur"
+     "Date de création de l'entreprise/association/coopérative (fenêtre d'éligibilité à confirmer)",
+     "Nombre de salariés (jusqu'à 5 bénéficiaires de l'exonération; 10 salariés maximum selon le kit CRI)",
+     "Identité et salaire brut mensuel des salariés recrutés en CDI (plafond 10 000 DH)",
+     "Date de recrutement et date de début d'activité (embauche dans les 24 mois)",
+     "Numéro d'affiliation CNSS de l'employeur"
     ],
     "steps_fr": [
-     "Declarer l'existence de l'entreprise ou de l'association aupres de la DGI.",
-     "Inscrire le salarie sur le portail ANAPEC.",
-     "Renseigner le protocole Tahfiz sur le portail ANAPEC (etape 1 de la procedure officielle).",
-     "Immatriculer le salarie a la CNSS.",
-     "Deposer le protocole signe et cachete avec les pieces dans une agence ANAPEC (etape 2).",
-     "Obtenir le protocole signe par l'ANAPEC (etape 3; duree annoncee 1 a 2 jours, gratuit).",
-     "Verser les cotisations a la CNSS, attendre l'ouverture des droits, puis declarer la liste finale des salaries beneficiaires."
+     "Déclarer l'existence de l'entreprise ou de l'association auprès de la DGI.",
+     "Inscrire le salarié sur le portail ANAPEC.",
+     "Renseigner le protocole Tahfiz sur le portail ANAPEC (étape 1 de la procédure officielle).",
+     "Immatriculer le salarié à la CNSS.",
+     "Déposer le protocole signé et cacheté avec les pièces dans une agence ANAPEC (étape 2).",
+     "Obtenir le protocole signé par l'ANAPEC (étape 3; durée annoncée 1 à 2 jours, gratuit).",
+     "Verser les cotisations à la CNSS, attendre l'ouverture des droits, puis déclarer la liste finale des salariés bénéficiaires."
     ],
-    "channel_note": "ANAPEC: protocole Tahfiz prepare sur le portail ANAPEC, puis depot du protocole signe et cachete dans une agence ANAPEC; DGI et CNSS interviennent pour l'existence de l'entreprise et l'affiliation des salaries.",
+    "channel_note": "ANAPEC: protocole Tahfiz préparé sur le portail ANAPEC, puis dépôt du protocole signé et cacheté dans une agence ANAPEC; DGI et CNSS interviennent pour l'existence de l'entreprise et l'affiliation des salariés.",
     "documents_research": {
      "checked_on": "2026-12-09",
      "not_found": [

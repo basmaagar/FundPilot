@@ -504,7 +504,7 @@ def build_all(dossier, program, identity, profile, llm=None, today=None, progres
     origins = {d: "model" for d in dossier.doc_ids for x in DOC_SECTIONS.get(d, []) if drafted[x][1] == "model"}
     files = {}
     for i, d in enumerate(dossier.doc_ids):
-        tick(0.6 + 0.35 * i / max(len(dossier.doc_ids), 1), "Mise en page : " + templates.FILENAMES[d].replace("_", " "))
+        tick(0.6 + 0.35 * i / max(len(dossier.doc_ids), 1), "Mise en page : " + templates.display_name(d))
         files[templates.FILENAMES[d] + ".docx"] = templates.build(d, ctx).to_bytes()
     if "cv_promoters" in dossier.doc_ids:
         pdf = cvmod.to_pdf(cvmod.render_html(ctx))

@@ -77,7 +77,7 @@ def writable(prog, profile):
 
 
 def doc_labels(docs):
-    return {d["id"]: f"{dtpl.FILENAMES[d['id']].replace('_', ' ')}  [{TAG[d['confidence']]}]" for d in docs}
+    return {d["id"]: f"{dtpl.display_name(d['id'])}  [{TAG[d['confidence']]}]" for d in docs}
 
 
 def open_dossier(store, pid, chosen):

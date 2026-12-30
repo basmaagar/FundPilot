@@ -54,6 +54,40 @@ INT_RANGE = {"age": (15, 100), "company_creation_year": (1900, 2100), "employees
 BASICS = ["legal_status", "company_age_years", "sector", "annual_turnover_mdh", "amount_needed_mdh",
           "purpose", "age", "sex", "province"]
 
+MAD = 1_000_000                                        # 1 MDH = 1 000 000 MAD : la seule conversion du projet pour les saisies
+
+
+def is_money(key):
+    return key.endswith("_mdh")
+
+
+def to_mdh(mad):
+    return mad / MAD
+
+
+def to_mad(mdh):
+    """Des dirhams entiers : 0,1 + 0,2 MDH ne devient pas 300000.00000000006 MAD."""
+    return round(mdh * MAD)
+
+
+def show_mad(mdh, lang="fr"):
+    return f"{to_mad(mdh):,} MAD".replace(",", " " if lang == "fr" else ",")
+
+
+def _amount(text, lang):
+    """Un montant écrit dans le chat -> MDH, ou None s'il n'est pas sûr. « 1,5 MDH », « 2 millions », « 500 000 DH », « 1500000 ».
+    Un petit nombre sans unité (« 3 ») peut vouloir dire 3 MAD ou 3 MDH : il est redemandé, jamais deviné.
+    (La question anglaise, sans écran dans l'interface React, demande des MDH : là, un petit nombre est en MDH.)"""
+    n, t = _number(text), re.sub(r"[^a-z]+", " ", unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower())
+    if n is None or n < 0:
+        return None
+    if re.search(r"\b(mdh|mmad|millions?|m dh|m mad)\b", t):
+        return n
+    if re.search(r"\b(mille|k|kdh|kmad)\b", t):
+        return n / 1000
+    return to_mdh(n) if n == 0 or n >= 1000 or re.search(r"\b(dhs?|mad|dirhams?)\b", t) else n if lang == "en" else None
+
+
 YES = {"yes", "y", "true", "oui", "o", "1", "ok", "yep", "yeah", "si", "bien sur"}
 NO = {"no", "n", "false", "non", "0", "nope", "nan"}
 SKIP = {"skip", "pass", "unknown", "i dont know", "dont know", "idk", "not sure", "no idea", "je ne sais pas",
@@ -169,9 +203,11 @@ def question(key, lang="en"):
     return q
 
 
-def parse_answer(key, text):
+def parse_answer(key, text, lang="en"):
     """Deterministic parse of a free-text reply for ONE asked field -> ({key: value}, skipped: bool)."""
     if is_skip(text):
         return {}, True
+    if is_money(key):
+        text = _amount(text, lang)
     v, err = coerce(key, text)
     return ({key: v} if not err else {}), False

@@ -348,7 +348,7 @@ def single_route(pid, program, result, goal, profile, today, lang, sources):
     else:
         reasons.append(t("docs_pub", lang, n=pw["count"]))
     if days is not None:
-        reasons.append(t("deadline", lang, d=program["deadline"]["date"], n=days))
+        reasons.append(t("deadline", lang, d=fin.jour(program["deadline"]["date"], lang), n=days))
     if result["verification"] == "unconfirmed_on_operator_page":
         reasons.append(t("unconf", lang))
     elif result["verification"] == "partly_verified":
@@ -423,9 +423,9 @@ def candidates(goal, base_profile=None, kb=None, today=None, lang="fr"):
         days = _days_left(progs[pid], today)
         name = pname(progs[pid], lang)
         if r["verdict"] == "ineligible":
-            out.append({"program_id": pid, "name": name, "reason": " ; ".join(kbtext("rules", x["text"], lang) for x in r["unmet"]), "types": fin.types_of(progs[pid])})
+            out.append({"program_id": pid, "name": name, "reason": " ; ".join(kbtext("rules", x["text"], lang) for x in r["unmet"]), "types": fin.types_of(progs[pid]), "duration": fin.duration_of(progs[pid])})
         elif days is not None and days < 0:
-            out.append({"program_id": pid, "name": name, "reason": t("passed", lang, d=progs[pid]["deadline"]["date"]), "types": fin.types_of(progs[pid])})
+            out.append({"program_id": pid, "name": name, "reason": t("passed", lang, d=fin.jour(progs[pid]["deadline"]["date"], lang)), "types": fin.types_of(progs[pid]), "duration": fin.duration_of(progs[pid])})
         else:
             keep[pid] = r
     return keep, out

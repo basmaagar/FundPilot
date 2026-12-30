@@ -1,6 +1,7 @@
 """Vues de la page Assistant : le formulaire de profil et les fiches de programmes (tout en français ; les valeurs internes restent celles du moteur)."""
 import streamlit as st
 
+from agents import schema
 from agents.schema import BY_KEY, LABEL, SPEC
 from kb import documents as kbdocs
 from kb import financement as fin
@@ -27,6 +28,9 @@ def _widget(key, label, kind, opts, current, ver):
     k = f"pf{ver}_{key}"
     if kind == "int":
         return st.number_input(label, min_value=0, step=1, value=int(current) if current is not None else None, key=k)
+    if schema.is_money(key):                                 # saisi en MAD, rendu en MDH pour les règles
+        v = st.number_input(label, min_value=0, step=1000, value=schema.to_mad(current) if current is not None else None, key=k)
+        return None if v is None else schema.to_mdh(v)
     if kind == "float":
         return st.number_input(label, min_value=0.0, step=0.1, value=float(current) if current is not None else None, key=k)
     if kind == "enum":
@@ -97,10 +101,10 @@ def program_card(res, prog, sources, profile):
         place = fin.ou_deposer(prog, sources)
         st.markdown("**Où déposer :** " + (f"{place['text']} ([{place['source']['title']}]({place['source']['url']}), {place['source']['date']})" if place else "non précisé"))
         st.caption(f"Candidater : {P(prog['how_to_apply'])}")
-        st.caption(f"{c['website']}" + (f"  |  {c['phone']}" if c.get("phone") else "") + f"  |  Échéance : {DEADLINE.get(dl['type'], dl['type'])}" + (f" ({dl['date']})" if dl["date"] else "") + f" - {P(dl['note'])}")
-        st.caption("Sources : " + " · ".join(f"[{sources[x['source_id']]['title']}]({sources[x['source_id']]['url']}) "
-                                            f"({RELIAB.get(sources[x['source_id']]['reliability'], '?')}, {sources[x['source_id']]['date']})" for x in prog["sources"]) +
-                   f"  |  dernière vérification {prog['last_checked']}")
+        st.caption(f"{c['website']}" + (f"  |  {c['phone']}" if c.get("phone") else "") + f"  |  Échéance : {DEADLINE.get(dl['type'], dl['type'])}" + (f" ({fin.jour(dl['date'])})" if dl["date"] else "") + f" - {P(dl['note'])}")
+        st.caption("Sources : " + " · ".join(f"[{fin.source(sources[x['source_id']])['title']}]({sources[x['source_id']]['url']}) "
+                                            f"({RELIAB.get(sources[x['source_id']]['reliability'], '?')}, {fin.jour(sources[x['source_id']]['date'])})" for x in prog["sources"]) +
+                   f"  |  dernière vérification {fin.jour(prog['last_checked'])}")
 
 
 def next_questions(results):

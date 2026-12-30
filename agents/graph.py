@@ -97,7 +97,9 @@ def msg(state, text, kind="info", data=None, role="assistant"):
     return list(state.get("log", [])) + [entry]
 
 
-def _fmt(v):
+def _fmt(v, key="", lang="en"):
+    if lang == "fr" and schema.is_money(key) and isinstance(v, (int, float)):
+        return schema.show_mad(v, lang)
     return ", ".join(map(str, v)) if isinstance(v, list) else str(v)
 
 
@@ -141,7 +143,7 @@ def build_graph(deps: Deps):
                       "application packs once the identity check passes.",
                       "Bonjour. Votre identité n'est pas encore vérifiée : je peux vous aider à trouver des programmes, mais je ne peux "
                       "préparer les dossiers de candidature qu'une fois la vérification d'identité réussie.")
-        got = [f"{lab(k).lower()} ({_fmt(schema.FR.option(k, v) if fr and isinstance(v, str) else v)})" for k, v in profile.items() if k in schema.LABEL]
+        got = [f"{lab(k).lower()} ({_fmt(schema.FR.option(k, v) if fr and isinstance(v, str) else v, k, deps.lang)})" for k, v in profile.items() if k in schema.LABEL]
         if got:
             hello += T(" I already know: ", " Je sais déjà : ") + ", ".join(got) + "."
         return {"identity": identity, "profile": profile, "asked": [], "skipped": [], "attempts": {}, "pending": [],
@@ -201,9 +203,9 @@ def build_graph(deps: Deps):
             ok, bad = schema.coerce_many(out.get("updates"))
             skip = [k for k in (out.get("skipped") or []) if k in schema.BY_KEY]
         if not ok and not skip and pending:                      # no LLM, or it failed: parse the first asked field
-            ok, skip_flag = schema.parse_answer(pending[0], text)
+            ok, skip_flag = schema.parse_answer(pending[0], text, deps.lang)
             skip = [pending[0]] if skip_flag else []
-        said_skip = bool(pending) and schema.parse_answer(pending[0], text)[1]          # the user's own words, not the model's guess
+        said_skip = bool(pending) and schema.parse_answer(pending[0], text, deps.lang)[1]          # the user's own words, not the model's guess
         if stage == "intake" and not ok and not said_skip and tools.looks_like_question(text):
             # a question in the middle of the interview: answer it, do not count it as a failed answer, then ask again
             out, extra = answer_question(state, text)
@@ -215,7 +217,7 @@ def build_graph(deps: Deps):
         notes = []
         for k, v in ok.items():
             profile[k] = v
-            notes.append(f"{lab(k)} = {_fmt(schema.FR.option(k, v) if fr and isinstance(v, str) else v)}")
+            notes.append(f"{lab(k)} = {_fmt(schema.FR.option(k, v) if fr and isinstance(v, str) else v, k, deps.lang)}")
         for k in skip:
             if k not in profile and k not in skipped:
                 skipped.append(k)

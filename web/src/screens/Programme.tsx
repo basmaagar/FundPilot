@@ -30,7 +30,7 @@ export default function Programme() {
 
   const show = (f: Field) => {
     const word = (x: unknown) => f.options.find((o) => o.value === x)?.label ?? String(x)
-    return Array.isArray(f.value) ? f.value.map(word).join(', ') : typeof f.value === 'boolean' ? (f.value ? 'Oui' : 'Non') : typeof f.value === 'number' ? String(f.value).replace('.', ',') : f.value === null ? '' : word(f.value)
+    return Array.isArray(f.value) ? f.value.map(word).join(', ') : typeof f.value === 'boolean' ? (f.value ? 'Oui' : 'Non') : typeof f.value === 'number' ? f.unit === 'mad' ? `${f.value.toLocaleString('fr-FR')} MAD` : String(f.value).replace('.', ',') : f.value === null ? '' : word(f.value)
   }
   const rows = v.groups.flatMap((g) => g.fields).map((f) => ({ label: f.label, value: show(f) })).filter((r) => r.value)
 
