@@ -469,8 +469,29 @@ def report_docx(rep, ctx):
     return d
 
 
+def contexte_revise(ctx, textes):
+    """The same context with other drafted texts (revue/): {section: text}, « profil » being the CV profile. The original is left untouched."""
+    rec = ctx["record"]
+    if "profil" in textes:
+        rec = {**rec, "cv": {**(rec.get("cv") or {}), "profile": textes["profil"]}}
+    return {**ctx, "record": rec, "narr": {**ctx["narr"], **{s: t for s, t in textes.items() if s != "profil"}}}
+
+
+def fichiers(ctx, doc_ids, avant=lambda i, d: None):
+    """{name: bytes} of these documents, without any model call."""
+    files = {}
+    for i, d in enumerate(doc_ids):
+        avant(i, d)
+        files[templates.FILENAMES[d] + ".docx"] = templates.build(d, ctx).to_bytes()
+    if "cv_promoters" in doc_ids:
+        pdf = cvmod.to_pdf(cvmod.render_html(ctx))
+        if pdf:
+            files[templates.FILENAMES["cv_promoters"] + ".pdf"] = pdf
+    return files
+
+
 def build_all(dossier, program, identity, profile, llm=None, today=None, progress=None, pieces=None, validated=()):
-    """-> {'files': {name: bytes}, 'report': dict}. Never raises for missing data: gaps become 'À compléter'.
+    """-> {'files': {name: bytes}, 'report': dict, 'contexte': the facts and texts of the documents, 'doc_ids'} (the last two: for revue/). Never raises for missing data: gaps become 'À compléter'.
     progress(fraction, text) is called as the work advances (the page shows a bar).
     pieces: the annex list from pieces.for_documents (label, required, provided, file): shown in the financing plan and in the report. Never blocks.
     validated: fields holding a reused text the person has validated: no model call rewrites them."""
@@ -502,14 +523,7 @@ def build_all(dossier, program, identity, profile, llm=None, today=None, progres
     narr = {k: v[0] for k, v in drafted.items()}
     ctx["narr"] = narr
     origins = {d: "model" for d in dossier.doc_ids for x in DOC_SECTIONS.get(d, []) if drafted[x][1] == "model"}
-    files = {}
-    for i, d in enumerate(dossier.doc_ids):
-        tick(0.6 + 0.35 * i / max(len(dossier.doc_ids), 1), "Mise en page : " + templates.display_name(d))
-        files[templates.FILENAMES[d] + ".docx"] = templates.build(d, ctx).to_bytes()
-    if "cv_promoters" in dossier.doc_ids:
-        pdf = cvmod.to_pdf(cvmod.render_html(ctx))
-        if pdf:
-            files[templates.FILENAMES["cv_promoters"] + ".pdf"] = pdf
+    files = fichiers(ctx, dossier.doc_ids, lambda i, d: tick(0.6 + 0.35 * i / max(len(dossier.doc_ids), 1), "Mise en page : " + templates.display_name(d)))
     rep = report(dossier, ctx, origins, review)
     rep["formal_origin"] = forigin
     rep["refus"] = [{"texte": s, "motifs": codes} for s, codes in ctx["refus"]]
@@ -525,4 +539,4 @@ def build_all(dossier, program, identity, profile, llm=None, today=None, progres
         rep["findings"].append(("warning", "Une promesse de résultat ou d'obtention est écrite dans : " + ", ".join(promises) + ". Reformulez : personne ne peut la garantir."))
     files["Rapport_de_preparation.docx"] = report_docx(rep, ctx).to_bytes()
     tick(1.0, "Terminé")
-    return {"files": files, "report": rep}
+    return {"files": files, "report": rep, "contexte": ctx, "doc_ids": list(dossier.doc_ids)}

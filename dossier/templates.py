@@ -129,6 +129,8 @@ def business_plan(ctx):
     d.h("8. Plan de financement")
     money_table(d, [("Apport personnel", fc["own"]), ("Crédit bancaire", fc["loan"])] + ([("Autres financements", fc["other"])] if fc["other"] else []) + [("Total des ressources", fc["sources_total"])])
     d.p(f"Le crédit de {mad(fc['loan'])} est remboursable sur {fc['months']} mois au taux annuel de {fmt(fc['rate_pct'], 2)} %, soit une mensualité d'environ {mad(fc['monthly_payment'])} (simulation)." if fc["loan"] else prose.todo("crédit demandé"))
+    if ctx["narr"].get("financement"):                      # written by revue/ only
+        d.p(ctx["narr"]["financement"])
     d.h("9. Prévisions financières")
     d.table([["Année"] + [str(r["year"]) for r in fc["rows"]],
              ["Chiffre d'affaires"] + [fmt(r["revenue"]) for r in fc["rows"]], ["Marge brute"] + [fmt(r["gross_margin"]) for r in fc["rows"]],
@@ -140,6 +142,9 @@ def business_plan(ctx):
     d.p(section(ctx, "risques"))
     d.h("11. Calendrier et impact")
     d.p(f"Démarrage prévu : {val(rec, 'start_date')}. Emplois à créer : {rec.get('jobs_to_create', prose.todo('emplois'))}.")
+    if ctx["narr"].get("pieces"):
+        d.h("12. Pièces à joindre")
+        d.p(ctx["narr"]["pieces"])
     return d
 
 
@@ -189,6 +194,9 @@ def financial_forecasts(ctx):
     d.h("7. Simplifications retenues")
     d.bullets(["Montants hors taxe sur la valeur ajoutée.", "Pas de variation du besoin en fonds de roulement après le démarrage.",
                "Impôt nul les années de perte, sans report des déficits (hypothèse prudente).", "Crédit remboursé par mensualités constantes, débloqué au démarrage.", "Plan de trésorerie de l'année 1 établi avec des flux réguliers."])
+    if ctx["narr"].get("commentaire"):
+        d.h("8. Lecture des prévisions")
+        d.p(ctx["narr"]["commentaire"])
     return d
 
 
