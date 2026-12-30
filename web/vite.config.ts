@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, transformWithOxc, type Plugin } from 'vite'
+import { build, defineConfig, type Plugin, type Rolldown } from 'vite'
 
-/** `virtual:programmes` : nom, délai annoncé et ce qu'il mesure, s'il existe, et première source de chaque programme, lus dans kb/programs.json (la base du moteur) à la construction.
+/** `virtual:programmes` : nom, types, plafond, durée, délai annoncé et ce qu'il mesure, s'il existe, et première source de chaque programme, lus dans kb/programs.json (la base du moteur) à la construction.
     Pas d'appel à l'API : /api/programme choisirait un programme par défaut dans la session dès l'accueil. */
 function programmes(): Plugin {
   const file = fileURLToPath(new URL('../kb/programs.json', import.meta.url))
   interface Source { id: string; title: string; title_fr?: string; url: string; date: string }
-  interface Program { id: string; name: string; name_fr?: string; delai?: { days: number | null; quoi: { fr: string } | null; au_demandeur: boolean; source: string }; sources: { source_id: string }[] }
+  interface Program { id: string; name: string; name_fr?: string; type_principal: string | null; type_secondaire: string | null; funding_max_mdh: number | null; duree_min_mois: number | null; duree_max_mois: number | null; delai?: { days: number | null; quoi: { fr: string } | null; au_demandeur: boolean; source: string }; sources: { source_id: string }[] }
   return {
     name: 'programmes',
     resolveId: (id) => (id === 'virtual:programmes' ? '\0programmes' : undefined),
@@ -18,7 +18,8 @@ function programmes(): Plugin {
       return `export default ${JSON.stringify(kb.programs.map((p) => {
         const source = (id: string) => { const s = kb.sources.find((x) => x.id === id)!; return { title: s.title_fr || s.title, title_en: s.title, url: s.url, date: s.date.split('-').reverse().join('/'), date_en: s.date } }
         const delay = p.delai?.days ? { days: p.delai.days, what: p.delai.quoi!.fr, to_applicant: p.delai.au_demandeur, source: source(p.delai.source) } : null
-        return { id: p.id, name: p.name_fr || p.name, name_en: p.name, source: source(p.sources[0].source_id), delay }
+        return { id: p.id, name: p.name_fr || p.name, name_en: p.name, source: source(p.sources[0].source_id), delay,
+          types: [p.type_principal, p.type_secondaire].filter(Boolean), plafond: p.funding_max_mdh, duree: [p.duree_min_mois, p.duree_max_mois] }
       }))}`
     },
   }
@@ -40,8 +41,10 @@ function telephone(): Plugin {
         const data = readFileSync(at(`../static/fonts/${name}.woff2`)).toString('base64')
         return face.replace(/url\([^)]*\)/, () => `url(data:font/woff2;base64,${data})`)
       })
-      const script = (await transformWithOxc(read('./src/phone/phone.ts'), 'phone.ts', { target: 'es2020' })).code
-      const style = [tokens, read('./src/styles.css'), read('./src/phone/phone.css')].join('\n')
+      // phone.ts et ce qu'il importe (visage.ts), en un seul morceau
+      const made = await build({ configFile: false, logLevel: 'warn', build: { write: false, minify: false, target: 'es2020', modulePreload: false, rolldownOptions: { input: at('./src/phone/phone.ts') } } }) as Rolldown.RolldownOutput
+      const script = made.output[0].code
+      const style = [tokens, read('./src/styles.css'), read('./src/styles/visage.css'), read('./src/phone/phone.css')].join('\n')
       this.emitFile({ type: 'asset', fileName: 'telephone.html', source: read('./src/phone/index.html').replace('/*STYLE*/', () => style).replace('/*SCRIPT*/', () => script) })
     },
   }

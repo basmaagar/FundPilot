@@ -174,6 +174,9 @@ class TestTelephone(unittest.TestCase):
         self.title("Photos envoyées.")
         p.get_by_role("button", name="Ajouter un selfie (facultatif)").click()
         self.title("Ajoutez votre selfie.")
+        expect(p.get_by_role("img", name=re.compile("^Anneau de progression")).locator("rect.cours")).to_have_count(48)      # le même anneau, de face
+        expect(p.get_by_role("img", name="Dessin d’un visage de face").locator(".meridien")).to_have_count(6)
+        expect(p.locator(".consigne")).to_have_text("Gardez la tête droite, bien en face")
         self.sound("6-selfie")
         self.assertEqual(self.pick("Prendre la photo", specimen("SELFIE")).get_attribute("capture"), "user")
         p.get_by_role("button", name="Utiliser cette photo").click()

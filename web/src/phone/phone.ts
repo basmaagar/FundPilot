@@ -1,5 +1,7 @@
 /* La page que le téléphone ouvre avec le QR code. Le protocole est celui de storage/handoff.py : /api/slots, /api/status, puis un envoi signé par photo.
    La photo n'existe qu'en mémoire, le temps de la vérifier et de l'envoyer : ni stockage, ni journal, ni appel ailleurs que l'adresse signée. */
+import { anneau, DE_FACE, maille } from '../visage'
+
 type Slot = 'front' | 'back' | 'selfie'
 interface Target { url: string; fields: Record<string, string> }
 type Fault = 'expired' | 'offline' | 'send' | 'camera' | 'heavy' | 'format'
@@ -23,12 +25,11 @@ const icon = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 const FLAT = icon('M3 8h18v9H3zM3 20.5h18M6.5 11.5h4M6.5 14h7')
 const SUN = icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4')
 const CORNERS = icon('M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4')
-const FACE = icon('M12 3a7 7 0 0 0-7 7v3a7 7 0 0 0 14 0v-3a7 7 0 0 0-7-7zM9.5 11v.5M14.5 11v.5M9.5 15.5c1.5 1 3.5 1 5 0')
 const CARD_TIPS = [[FLAT, 'Posez la carte à plat'], [SUN, 'Bonne lumière, sans reflet'], [CORNERS, 'Les 4 coins bien visibles']]
 const SAY: Record<Slot, { title: string; alt: string; hint: string; tips: string[][] }> = {
   front: { title: 'Photographiez le recto de votre carte.', alt: 'Votre photo du recto', hint: 'Recto de la carte dans ce cadre', tips: CARD_TIPS },
   back: { title: 'Photographiez le verso de votre carte.', alt: 'Votre photo du verso', hint: 'Verso de la carte dans ce cadre', tips: CARD_TIPS },
-  selfie: { title: 'Ajoutez votre selfie.', alt: 'Votre selfie', hint: 'Votre visage dans ce cadre', tips: [[FACE, 'Regardez l’appareil bien en face'], [SUN, 'Bonne lumière, sans reflet']] },
+  selfie: { title: 'Ajoutez votre selfie.', alt: 'Votre selfie', hint: 'Votre visage dans ce cadre', tips: [[SUN, 'Bonne lumière, sans reflet']] },
 }
 const place = () => (elsewhere ? 'votre espace FundPilot' : 'votre ordinateur')
 
@@ -59,13 +60,19 @@ function screen(title: string, body: string, actions: Action[], step = -1) {
 const stepOf = () => (slot === 'front' ? 0 : slot === 'back' ? 1 : 2)
 const frame = (inside: string, still = false) => `<div class="guide"><div class="frame${slot === 'selfie' ? ' face' : ''}${still ? ' still' : ''}">${inside}<i></i><i></i><i></i><i></i></div></div>`
 
+/** Le selfie : l'anneau et la maille de l'écran Identité, de face. Les poses à tourner se font sur l'ordinateur, qui les valide. */
+const ring = () => `<div class="anneau"><svg class="traits" viewBox="-130 -130 260 260" role="img" aria-label="Anneau de progression. Pose 1 sur 1.">${
+  anneau([], DE_FACE).map((etat, i) => `<rect class="${etat}" x="-2" y="-127" width="4" height="18" rx="2" transform="rotate(${i * 7.5})"/>`).join('')}</svg><svg class="maille" viewBox="0 0 120 120" role="img" aria-label="Dessin d’un visage de face">${
+  maille(DE_FACE.lacet, DE_FACE.tangage).map((t) => `<${t.forme} class="${t.classe}" ${Object.entries(t.attributs).map(([k, x]) => `${k}="${x}"`).join(' ')}/>`).join('')}</svg></div>
+  <p class="pose-n">Pose 1 sur 1</p><p class="consigne">${DE_FACE.texte}</p><p>${DE_FACE.aide}</p>`
+
 const openCamera = () => { camera.setAttribute('capture', slot === 'selfie' ? 'user' : 'environment'); camera.click() }
 const openGallery = () => gallery.click()
 
 function shoot(note = '') {
   forget()
   const t = SAY[slot]
-  screen(t.title, `${frame(`<span>${t.hint}</span>`)}<ul class="tips">${t.tips.map(([i, x]) => `<li>${i}${x}</li>`).join('')}</ul>${note && `<p role="status">${note}</p>`}`, [
+  screen(t.title, `${slot === 'selfie' ? ring() : frame(`<span>${t.hint}</span>`)}<ul class="tips">${t.tips.map(([i, x]) => `<li>${i}${x}</li>`).join('')}</ul>${note && `<p role="status">${note}</p>`}`, [
     { text: 'Prendre la photo', run: openCamera, kind: 'primary' },
     { text: 'Choisir dans la galerie', run: openGallery },
     slot === 'selfie' ? { text: 'Terminer sans selfie', run: finish, kind: 'link' } : { text: 'L’appareil photo ne s’ouvre pas ?', run: () => fault('camera'), kind: 'link' },

@@ -30,6 +30,11 @@ p { font-size: 1.05rem; }
 .frame > span { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: var(--nuit-texte); }
 @keyframes respire { 50% { transform: translate(var(--x), var(--y)); } }
 
+/* le selfie : le même anneau que sur l'ordinateur */
+.anneau { margin-top: .4rem; }
+.pose-n { font-size: 1rem; }
+.consigne { font-weight: 500; }
+
 .tips { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .45rem; }
 .tips li { display: flex; align-items: center; gap: .7rem; color: var(--encre); }
 .tips svg { width: 1.6rem; height: 1.6rem; color: var(--majorelle); }

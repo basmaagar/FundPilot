@@ -20,6 +20,9 @@
   --ligne: #DCCFBA; --ligne-2: #E6DCCB; --trait-champ: #857A92;
   /* panneau sombre */
   --nuit: #2E2342; --nuit-ligne: #3B2E50; --nuit-texte: #DDD5E6; --nuit-texte-2: #BDB2C9;
+  /* maquette 2 : hero en zellige, carte spécimen, anneau des poses */
+  --zellige-safran: rgb(242 181 58 / .2); --zellige-lavande: rgb(140 121 240 / .22); --pastille: rgb(31 21 48 / .88); --losange: rgb(31 21 48 / .1);
+  --halo: rgb(242 181 58 / .75); --halo-2: rgb(242 181 58 / .25); --viseur: #150E24; --pose: #8C79F0; --pose-attente: #D9D0E8;
   /* polices et formes */
   --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; --sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --pilule: 999px; --arche: 215px 215px 0 0;
