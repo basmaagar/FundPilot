@@ -175,8 +175,14 @@ class TestConcept(unittest.TestCase):
         self.assertEqual(calls, [])                          # un onglet ouvert depuis l'étape Identité n'y efface rien
         text = p.inner_text("body")
         self.assertNotRegex(text, re.compile(r"100\s*% automatis|aucune question|perspectives|ce qui vient après|sara", re.I))
-        known = {str(v["response_delay_days"]) for v in texts.PROGS.values() if v.get("response_delay_days")}
+        self.assertNotRegex(text, re.compile("aide en ligne", re.I))
+        self.assertIn("aucune image d’identité n’est envoyée à un modèle", text)
+        delays = [(v["name"], v["delai"]) for v in texts.PROGS.values() if v.get("delai") and v["delai"]["days"]]
+        known = {str(d["days"]) for _, d in delays}
         self.assertEqual(set(re.findall(r"(\d+)\s*jours", text)), known)
+        for name, d in delays:                               # chaque délai dit ce qu'il mesure, et cite sa source
+            self.assertIn(f"{name} ({d['quoi']['fr']} : ~{d['days']} jours)", text)
+            self.assertIn(texts.SOURCES[d["source"]]["url"], p.eval_on_selector_all("#attente a", "l => l.map((a) => a.href)"))
         self.assertIn("Les exemples sont fictifs. Identités synthétiques uniquement sur la version hébergée.", text)
         self.assertEqual(p.locator(".steps").count(), 0)     # ce n'est pas une étape
         self.quiet()

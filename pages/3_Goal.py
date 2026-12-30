@@ -259,7 +259,7 @@ else:
         for i, r in enumerate(allr, 1):
             rows.append({"#": i, c_route: r["name"], c_amt: f"{r['amount'] * MAD:,.0f}".replace(",", " ") if r["amount"] else "-",
                          c_cost: COST_TIER[r["cost_tier"]], c_doc: r["docs"],
-                         c_speed: L(f"~{r['days']} jours", f"~{r['days']} days") if r["days"] is not None else L("non publié", "not published"),
+                         c_speed: " ; ".join(r["delais"]) or L("non publié", "not published"),
                          c_stat: L("Vous remplissez les règles", "You meet the rules") if r["verdict"] == "eligible" else L("À confirmer", "Need more info")})
         st.dataframe(rows, hide_index=True, width="stretch")
         names = [r["name"] for r in allr]

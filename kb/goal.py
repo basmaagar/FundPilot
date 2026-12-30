@@ -80,7 +80,7 @@ FITS = {
 # How much each programme can bring, what it costs, how long it takes. (fr, en) pairs.
 # kind: grant (not repaid), loan (a credit the programme helps obtain), honour (interest-free personal loan), tax (charge relief).
 # cost_tier: 0 not repaid, 1 interest-free, 2 guarantee without fee (the bank still sets its rate), 3 priced credit, 4 a fee or rate not stated.
-# days: processing time ONLY where a source states one (None = not published, never guessed); time_src says where it comes from.
+# The published processing times are not here: they are in programs.json (`delai`), the single source read by every screen.
 MONEY = {
     "tech_start": dict(kind="grant", share=0.80, cap=0.2, cost_tier=0,
                        cost=("Non remboursable : 80 % du programme, jusqu'à 200 000 MAD (400 000 avec un brevet).",
@@ -99,10 +99,7 @@ MONEY = {
                                "Non-repayable premium: 20% of the investment, up to 10 MDH; supplements of 10% (technological project) and 5% (outside the Tangier-Casablanca axis) exist, not counted here.")),
     "charte_tpme": dict(kind="grant", share=0.30, cap=None, cost_tier=0,
                         cost=("Primes non remboursables : jusqu'à 30 % de l'investissement primable (primes emploi, territoriale et activités prioritaires cumulées).",
-                              "Non-repayable premiums: up to 30% of the primable investment (job, territorial and priority-activity premiums combined)."),
-                        time=("Aucun délai de traitement n'est fixé par le décret : les dossiers sont retenus selon leur date de réception, dans la limite des crédits (art. 16).",
-                              "The decree sets no processing time: files are selected by date of receipt, within the available budget (Art. 16)."),
-                        time_src="décret 2-25-342, art. 16"),
+                              "Non-repayable premiums: up to 30% of the primable investment (job, territorial and priority-activity premiums combined).")),
     "pact_maroc_pme": dict(kind="grant", share=0.80, cap=2.4, cost_tier=0,
                            cost=("Subvention de 50 % à 90 % du coût du conseil selon la ligne (jusqu'à 2,4 MDH).",
                                  "Subsidy of 50% to 90% of the consulting cost depending on the line (up to 2.4 MDH).")),
@@ -112,27 +109,17 @@ MONEY = {
     "start_tpe": dict(kind="honour", share=None, cap=0.05, fixed=0.05, cost_tier=1,
                       cost=("Prêt d'honneur jusqu'à 50 000 DH, sans intérêt (20 % au plus du crédit d'investissement garanti ; remboursement in fine après 5 ans).",
                             "Honour loan up to 50,000 DH, interest-free (at most 20% of the guaranteed investment credit; repaid in fine after 5 years).")),
-    "intelaka": dict(kind="loan", credit_from_risk=1.2, rate=0.80, cost_tier=2, days=21,
+    "intelaka": dict(kind="loan", credit_from_risk=1.2, rate=0.80, cost_tier=2,
                      cost=("La garantie est gratuite. La banque fixe son propre taux (2 % est annoncé mais non confirmé par l'organisme).",
-                           "The guarantee is free. The bank sets its own interest rate (2% is reported but not confirmed by the operator)."),
-                     time=("Réponse de la banque sous 3 semaines au plus après le dépôt d'un dossier complet (annoncé au lancement du programme ; presse, 2020).",
-                           "Answer from the bank within 3 weeks at most after a complete file (announced when the programme launched; press, 2020)."),
-                     time_src="medias24.com, « Tout savoir sur le programme intégré de financement des entreprises », 2020"),
-    "damane_express": dict(kind="loan", credit_from_risk=2.0, rate=0.75, cost_tier=4, days=2,
+                           "The guarantee is free. The bank sets its own interest rate (2% is reported but not confirmed by the operator).")),
+    "damane_express": dict(kind="loan", credit_from_risk=2.0, rate=0.75, cost_tier=4,
                            cost=("Commission de garantie : 0,5 % (crédit de 12 mois ou moins) ou 1,5 % forfaitaire (plus long), hors TVA, minimum 200 DH ; la banque y ajoute ses intérêts.",
-                                 "Guarantee fee: 0.5% (credit of 12 months or less) or 1.5% flat (longer), excl. VAT, minimum 200 DH; the bank adds its interest."),
-                           time=("Sous 48 heures au plus, par échange électronique avec le prêteur.", "Within 48 hours at most through the lender."),
-                           time_src="Tamwilcom (base de connaissances)"),
-    "ilayki_invest": dict(kind="loan", share=0.40, cap=5.0, cost_tier=3, days=21,
+                                 "Guarantee fee: 0.5% (credit of 12 months or less) or 1.5% flat (longer), excl. VAT, minimum 200 DH; the bank adds its interest.")),
+    "ilayki_invest": dict(kind="loan", share=0.40, cap=5.0, cost_tier=3,
                           cost=("2 % par an sur la part Ilayki Invest (hors TVA) ; le taux de la banque est négocié.",
-                                "2% a year on the Ilayki Invest share (excl. VAT); the bank's rate is negotiated."),
-                          time=("15 jours ouvrables au plus après réception du dossier complet (rapporté par la presse d'après la note de Tamwilcom ; produit fusionné dans Tamwil Moumtaz le 19 novembre 2026 : à reconfirmer).",
-                                "15 business days at most after a complete file (reported by the press from Tamwilcom's note; product merged into Tamwil Moumtaz on 19 November 2026: confirm)."),
-                          time_src="lematin.ma, « Entrepreneuriat : le détail de l'offre de financement Ilayki Invest »"),
-    "capaccess": dict(kind="loan", share=None, cap=90.0, cost_tier=4, days=14,
-                      cost=("Taux « attractifs », sans chiffre publié.", "Rates are described as 'attractive' with no published figure."),
-                      time=("10 jours ouvrables (environ 14 jours) après un dossier complet.", "10 business days (about 14 days) after a complete file."),
-                      time_src="Tamwilcom (base de connaissances)"),
+                                "2% a year on the Ilayki Invest share (excl. VAT); the bank's rate is negotiated.")),
+    "capaccess": dict(kind="loan", share=None, cap=90.0, cost_tier=4,
+                      cost=("Taux « attractifs », sans chiffre publié.", "Rates are described as 'attractive' with no published figure.")),
     "green_invest": dict(kind="loan", share=0.40, cap=10.0, cost_tier=4,
                          cost=("Taux non indiqué dans nos sources ; le programme a été fusionné dans Tamwil Moumtaz le 19 novembre 2026.",
                                "Rate not stated in our sources; the programme was merged into Tamwil Moumtaz on 19 November 2026.")),
@@ -336,7 +323,7 @@ def _days_left(program, today):
         return None
 
 
-def single_route(pid, program, result, goal, profile, today, lang="fr"):
+def single_route(pid, program, result, goal, profile, today, lang, sources):
     amount, how = amount_for(pid, program, goal, profile, lang)
     need = goal.get("need_mdh") or 0.0
     m = MONEY[pid]
@@ -368,12 +355,11 @@ def single_route(pid, program, result, goal, profile, today, lang="fr"):
         reasons.append(t("partly", lang))
     if pid in NOTES:
         reasons.append(NOTES[pid][lang])
-    time = pick(m["time"], lang) if m.get("time") else t("notpub", lang)
-    if m.get("time_src"):
-        time += t("src", lang, s=m["time_src"])
+    wait = fin.delai(program, sources, lang)
+    time = wait["long"] if wait else t("notpub", lang)
     return {"ids": [pid], "name": pname(program, lang), "verdict": result["verdict"], "amount": amount, "amount_how": how,
             "cost_tier": m["cost_tier"], "cost": pick(m["cost"], lang), "docs": pw["count"], "doc_items": pw["docs"],
-            "days": m.get("days"), "time": time, "reasons": reasons, "verification": result["verification"], "benefits": result["benefits"],
+            "days": wait["days"] if wait else None, "delais": [wait["text"]] if wait and wait["text"] else [], "time": time, "reasons": reasons, "verification": result["verification"], "benefits": result["benefits"],
             "unknown_fields": sorted({n for x in result["unknown"] for n in x.get("needs", [])}),
             "kind": m["kind"], "deadline_days": days, "parts": [], "types": fin.types_of(program), "duration": fin.duration_of(program), "programs": [program]}
 
@@ -399,6 +385,7 @@ def merge_routes(r1, r2, combo, goal, lang="fr"):
             "cost_tier": max(r1["cost_tier"], r2["cost_tier"]), "cost": f"{r1['name']}{colon}{r1['cost']} {r2['name']}{colon}{r2['cost']}",
             "docs": len(ids), "doc_items": list(ids.values()),
             "days": max(days) if len(days) == 2 else None,             # one unknown part makes the whole time unknown
+            "delais": [f"{x['name']}{colon}{d}" for x in (r1, r2) for d in x["delais"]],
             "time": " / ".join(f"{x['name']}{colon}{x['time']}" for x in (r1, r2)), "reasons": reasons,
             "verification": max((r1["verification"], r2["verification"]), key=lambda v: TRUST.index(v) if v in TRUST else len(TRUST)),
             "benefits": r1["benefits"] + r2["benefits"], "unknown_fields": unknown, "kind": "combo", "deadline_days": None,
@@ -454,7 +441,7 @@ def rank_routes(goal, base_profile=None, criterion="amount", kb=None, today=None
     profile = build_profile(goal, base_profile)
     progs = {p["id"]: p for p in kb["programs"]}
     keep, excluded = candidates(goal, base_profile, kb, today, lang)
-    singles = {pid: single_route(pid, progs[pid], r, goal, profile, today, lang) for pid, r in keep.items()}
+    singles = {pid: single_route(pid, progs[pid], r, goal, profile, today, lang, {s["id"]: s for s in kb["sources"]}) for pid, r in keep.items()}
     for c in CAUTIONS:                                               # a restriction is shown on every route it concerns
         for pid in c["ids"]:
             other = next((x for x in c["ids"] if x != pid), None)

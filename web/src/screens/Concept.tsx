@@ -5,8 +5,11 @@ import { markVisited } from '../intro'
 import { Finder, Verdict } from '../ui'
 
 const ASKED = ['Quel programme ?', 'Quels documents ?', 'Suis-je admissible ?', 'Combien puis-je obtenir ?', 'Quel guichet ?', 'Et après le dépôt ?']
-const PROMISES = ['Des règles sourcées', 'Une CIN lue sur votre ordinateur', 'Des montants calculés par le code', 'Rien ne part sans votre accord']
-const delays = programmes.filter((p) => p.delay)
+const PROMISES = ['Des règles sourcées', 'Une CIN lue sur votre ordinateur', 'Des montants calculés par le code', 'Aucun dépôt sans votre accord']
+const delays = programmes.flatMap((p) => (p.delay ? [{ id: p.id, name: p.name_en, ...p.delay }] : []))
+const answers = delays.filter((d) => d.to_applicant) // une réponse au demandeur : celles que le suivi surveille
+const steps = delays.filter((d) => !d.to_applicant) // une étape entre la banque et Tamwilcom
+const said = (list: typeof delays) => list.map((d) => `${d.name} (${d.what} : ~${d.days} jours)`).join(', ')
 
 /** « Le concept » : ce que fait FundPilot, en cinq chapitres. Une page d'explication, hors des cinq étapes : elle n'appelle pas l'API. */
 export default function Concept() {
@@ -42,7 +45,7 @@ export default function Concept() {
 
       <Chapter id="preuve" n="02" title="La preuve" lead="Votre identité, vérifiée sur votre ordinateur." visual={<Finder found />}>
         <p>Votre carte est lue et votre visage est comparé à sa photo, sur l’ordinateur où FundPilot est installé. C’est ce qui permet de remplir le dossier à votre nom, sans erreur de recopie, et de rendre plus difficile un dépôt fait par quelqu’un d’autre.</p>
-        <p>Vous relisez et corrigez chaque champ. Les images sont effacées après usage. Une aide en ligne à la lecture existe : elle est désactivée par défaut et demande votre consentement.</p>
+        <p>Vous relisez et corrigez chaque champ. La lecture de la carte se fait sur l’appareil : aucune image d’identité n’est envoyée à un modèle. Les images sont effacées après usage.</p>
       </Chapter>
 
       <Chapter id="dossier" n="03" title="Le dossier" lead="Des documents prêts à relire, en français." visual={
@@ -61,11 +64,13 @@ export default function Concept() {
       </Chapter>
 
       <Chapter id="attente" n="05" title="L’attente" real lead="Vous savez où en est votre demande." visual={
-        delays.length ? <div className="delays">{delays.map((p) => <p key={p.id}><b>{p.delay!.days}</b> jours<small>{p.name_en} : délai de réponse publié</small></p>)}</div>
+        answers.length ? <div className="delays">{answers.map((d) => <p key={d.id}><b>~{d.days}</b> jours<small>{d.name} : {d.what}</small></p>)}</div>
           : <div className="delays"><p>Prochaine action<small>Toujours affichée dans le suivi</small></p></div>}>
         <p>Le suivi garde la date d’envoi, le numéro de récépissé et la prochaine action à faire.</p>
-        {delays.length > 0 && <p>Quand un délai de réponse est publié, FundPilot vous prévient s’il est dépassé et prépare le message de relance. Aujourd’hui, c’est le cas pour {delays.map((p) => `${p.name_en} (${p.delay!.days} jours)`).join(', ')}. Pour les autres programmes, aucun délai n’est annoncé.</p>}
-        {delays.map((p) => p.delay!.source && <p key={p.id} className="cite">Source : <a href={p.delay!.source.url} target="_blank" rel="noreferrer">{p.delay!.source.title}</a>, {p.delay!.source.date}</p>)}
+        {answers.length > 0 && <p>Quand une source annonce le délai de la réponse à votre demande, FundPilot vous prévient s’il est dépassé et prépare le message de relance. C’est le cas pour {said(answers)}.</p>}
+        {steps.length > 0 && <p>D’autres délais annoncés ne couvrent qu’une étape entre la banque et Tamwilcom, pas la réponse qui vous est faite : {said(steps)}.</p>}
+        <p>Pour les autres programmes, nos sources n’annoncent aucun délai.</p>
+        {delays.length > 0 && <p className="cite">Sources des délais : {delays.map((d, i) => <span key={d.id}>{i > 0 && ' · '}{d.name}, <a href={d.source.url} target="_blank" rel="noreferrer">{d.source.title}</a>, {d.source.date}</span>)}</p>}
       </Chapter>
 
       <section className="full nuit creed">

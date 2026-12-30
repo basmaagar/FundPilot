@@ -2,7 +2,7 @@
 
 Lancer l'application :  streamlit run app.py        (depuis la racine du projet ; cette page est atteinte depuis l'accueil)
 
-Rien ne quitte votre ordinateur. Seul le JSON final (sans photos) est enregistré dans data/applications/.
+Les photos sont lues sur cet ordinateur (avec FUNDPILOT_STORE=s3, celles du téléphone passent par AWS). Seul le JSON final (sans photos) est enregistré dans data/applications/.
 """
 import os
 import sys
@@ -363,6 +363,7 @@ if "confirmed" in ss and "face" in ss:
             st.switch_page("pages/2_Assistant.py")
     else:
         st.caption("L'identité doit être vérifiée pour créer le dossier : reprenez la photo du visage ou le test de présence ci-dessus.")
+    st.caption("« Enregistrer » écrit ce résultat, avec les données confirmées mais sans photo, dans un fichier de cet ordinateur (data/applications).")
     if st.button("Enregistrer"):
         path = idsvc.save_decision(record)
         st.success(f"Enregistré : {path}")

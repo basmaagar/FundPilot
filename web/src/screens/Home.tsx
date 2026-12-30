@@ -104,7 +104,7 @@ export default function Home() {
       </section>
       <h2>Comment cela se passe</h2>
       <ol className="how">{HOW.map(([t, d], i) => <li key={t}><i aria-hidden="true">{i + 1}</i><b>{t}</b>{d}</li>)}</ol>
-      <p className="muted">Vos pièces d’identité restent sur cet ordinateur et sont effacées après usage. Les indications d’éligibilité ne sont pas une décision officielle.</p>
+      <p className="muted">Vos photos d’identité sont effacées après usage et ne sont jamais envoyées à un modèle. Les indications d’éligibilité ne sont pas une décision officielle.</p>
     </main>
   )
 }

@@ -73,6 +73,20 @@ def duration_text(duration, lang="fr"):
     return None if lo is None else ("from " if en else "à partir de ") + m(lo)
 
 
+def delai(program, sources, lang="fr"):
+    """Le délai annoncé par une source, et ce qu'il mesure exactement (qui répond à qui) ; None = aucun dans nos sources.
+    `text` (court) est None quand la source dit elle-même qu'aucun délai n'est fixé. `days` ne sert qu'au tri et à l'affichage « ~N jours »."""
+    d = program.get("delai")
+    if not d:
+        return None
+    s, en = sources[d["source"]], lang != "fr"
+    colon = ": " if en else " : "
+    quoi = d["quoi"] and d["quoi"][lang]
+    text = f"{quoi}{colon}~{d['days']} {'days' if en else 'jours'}" if d["days"] else None
+    long = (f"{quoi[0].upper()}{quoi[1:]}{colon}" if quoi else "") + d["detail"][lang] + f" (source{colon}{s['title']}, {s['date']})"
+    return {"days": d["days"], "text": text, "long": long}
+
+
 def ou_deposer(program, sources, lang="fr"):
     """Où déposer la demande, avec sa source ; None = non précisé."""
     w = program.get("ou_deposer")

@@ -22,7 +22,8 @@ Assistant de financement pour les entreprises au Maroc : il **trouve le programm
 - **Vous relisez exactement ce qui part** : avant l'envoi, l'écran liste chaque champ et chaque pièce relevés dans le portail lui-même (`submitter/releve.py`), valeurs masquées tant que vous ne les affichez pas. Votre accord ne vaut que pour cette liste : si elle change, il est redemandé.
 - **Les photos d'identité ne durent que le temps de la vérification** : supprimées dès qu'elle réussit, au rechargement de la page, à la fermeture, et au plus tard après `FUNDPILOT_RETENTION_MIN` (30 min) si elle échoue. L'application ne les écrit jamais sur le disque. Les outils en ligne de commande, eux, écrivent dans `data/` (`raw`, `warped`, `live`, `selfies`, `debug`, `ocr_debug`, `layout_debug`...) : videz ces dossiers vous-même.
 - **« Arrêter » reste affiché pendant tout le dépôt**, sur tous les écrans : l'agent et son navigateur sont fermés aussitôt, l'arrêt est noté dans `audit/`, vos réponses et vos pièces sont gardées pour relancer.
-- **Les données restent locales.** Les images d'identité, les pièces justificatives et les réponses au portail restent dans la mémoire du serveur, jamais sur disque ni dans le navigateur ; recharger la page les efface. Pour que les photos de CIN ne quittent jamais votre machine, ne mettez pas `FUNDPILOT_STORE=s3` dans `.env` : ce réglage facultatif les envoie chez AWS. Les traces masquent les valeurs des champs.
+- **Ce qui reste sur votre machine, et ce qui en sort.** Les images d'identité, les pièces justificatives et les réponses au portail restent dans la mémoire du serveur, jamais sur disque ni dans le navigateur ; recharger la page les efface. Pour que les photos de CIN ne quittent jamais votre machine, ne mettez pas `FUNDPILOT_STORE=s3` dans `.env` : ce réglage facultatif les envoie chez AWS. Les traces masquent les valeurs des champs. Sortent de la machine : les textes que vous écrivez (projet, parcours, questions, business plan importé), envoyés à Google Gemini **si une clé est configurée** ; le formulaire et les pièces, envoyés au portail après votre accord ; les e-mails que vous demandez, par n8n ou SMTP. Sans clé, sans dépôt et sans e-mail, rien ne sort.
+- **« Enregistrer », à l'étape Identité, écrit un fichier** dans `data/applications/` : le résultat et les données que vous avez confirmées (nom, numéro de CIN...), en clair, sans photo. Rien n'y est écrit sans ce bouton ; effacez ces fichiers vous-même.
 - **Deux petits fichiers restent d'une session à l'autre**, dans `data/` : `suivi.json` (où en est chaque demande : statut, dates, numéro de récépissé, note ; toute donnée d'identité reconnue est refusée) et `textes.json` (les textes que vous choisissez d'enregistrer pour les réutiliser). Les deux s'exportent et s'effacent depuis l'interface React.
 - **Outils gratuits uniquement.** Docker sert uniquement à n8n.
 
@@ -99,7 +100,7 @@ Chaque module a ses tests à côté de son code. Depuis la racine :
 
 ```powershell
 cd kb; python -m unittest test_eligibility; cd ..      # ce module s'importe depuis son dossier
-python -m unittest kb.test_documents kb.test_goal kb.test_goal_page kb.test_profil kb.test_istitmar kb.test_types
+python -m unittest kb.test_documents kb.test_goal kb.test_goal_page kb.test_profil kb.test_istitmar kb.test_types kb.test_delais
 python -m unittest agents.test_agents agents.test_french
 python -m unittest dossier.test_dossier dossier.test_drafting dossier.test_pieces dossier.test_cv dossier.test_controles rag.test_rag rag.test_keys
 python -m unittest delivery.test_delivery delivery.test_note delivery.test_receipt
@@ -133,7 +134,7 @@ Le script cherche des secrets dans tout l'historique (gitleaks), des paquets Pyt
 
 ## Envoi d'e-mails avec n8n
 
-n8n tourne dans Docker (`docker compose up -d`) et envoie les e-mails après votre accord explicite. Le message envoyé à n8n ne contient aucune donnée d'identité. Les workflows sont dans `n8n/` : **remplacez `REMPLACEZ_PAR_LE_SECRET_FUNDPILOT` par votre propre secret** (le même que `FUNDPILOT_N8N_SECRET`) avant de les importer. Détails dans `n8n/README.md`.
+n8n tourne dans Docker (`docker compose up -d`) et envoie les e-mails après votre accord explicite. Le message envoyé à n8n contient votre adresse e-mail et le texte de l'e-mail ; pour un pack de documents, un lien de téléchargement temporaire vers le fichier, qui contient des données personnelles ; pour un récépissé, le numéro de CIN masqué. Les workflows sont dans `n8n/` : **remplacez `REMPLACEZ_PAR_LE_SECRET_FUNDPILOT` par votre propre secret** (le même que `FUNDPILOT_N8N_SECRET`) avant de les importer. Détails dans `n8n/README.md`.
 
 ## Portail de démonstration
 

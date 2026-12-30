@@ -106,6 +106,7 @@ export default function Identity() {
             {v.verified && <button className="primary" disabled={busy} onClick={next}>Continuer : préparer mon dossier</button>}
             <button disabled={busy} onClick={save}>Enregistrer</button>
           </div>
+          <p className="muted">« Enregistrer » écrit ce résultat, avec les données que vous avez confirmées mais sans photo, dans un fichier de cet ordinateur (data/applications). Il y reste jusqu’à ce que vous l’effaciez.</p>
           {saved && <Alert level="success">Enregistré : {saved}</Alert>}
         </>
       )}

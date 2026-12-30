@@ -57,6 +57,14 @@ def main():
             d = p["response_delay_days"]
             if type(d) is not int or d < 1: errs.append(f"{pid}: response_delay_days must be a positive whole number of days")
             if p.get("response_delay_source") not in sids: errs.append(f"{pid}: response_delay_days needs a known response_delay_source")
+        w = p.get("delai")
+        if w is not None:
+            if w.get("source") not in sids: errs.append(f"{pid}: delai needs a known source")
+            if not all((w.get("detail") or {}).get(x) for x in ("fr", "en")): errs.append(f"{pid}: delai needs its detail in both languages")
+            if w.get("days") is not None and (type(w["days"]) is not int or w["days"] < 1 or not all((w.get("quoi") or {}).get(x) for x in ("fr", "en"))):
+                errs.append(f"{pid}: delai.days must be whole days, with `quoi` saying what they measure")
+        told = (w["days"], w["source"]) if w and w.get("au_demandeur") else (None, None)      # le suivi lit response_delay_* : la même donnée, ou rien
+        if told != (p.get("response_delay_days"), p.get("response_delay_source")): errs.append(f"{pid}: response_delay_* must repeat the delai given to the applicant, and nothing else")
         for k in ("type_principal", "type_secondaire"):
             if k not in p: errs.append(f"{pid}: missing {k} (null when no source settles it)")
             elif p[k] is not None and p[k] not in TYPES: errs.append(f"{pid}: bad {k} {p[k]}")

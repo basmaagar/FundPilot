@@ -44,6 +44,10 @@ Optional: `derived` (field computed from the profile), `needs_check` (sources di
 id, tier (core/extended), name, name_fr, institution, instrument, summary, terms[], funding_min/max_mdh, project_size_min/max_mdh, regions, sectors_included/excluded, applicant_types, eligibility_rules[], benefit_modifiers[{text,if,source}], required_documents{status: official/unverified/unknown, items, source?}, how_to_apply, deadline{type,date,note}, contact{website,phone,address,email,submission_channel}, sources[{source_id,supports}], conflicts[], to_verify[], last_checked,
 **verification{status, checked_on, official_sources[], notes}**: `verified_official` (read on the operator's site or in the legal text), `partly_verified` (programme confirmed, some terms from secondary sources), `unconfirmed_on_operator_page` (terms not confirmed by the operator; the UI shows a warning).
 
+Optional: `delai{days, quoi{fr,en}, detail{fr,en}, au_demandeur, source}`: the processing time a source announces, **the single source for every screen**
+(Concept, Piste, e-mail). `quoi` says who answers whom, `days` is calendar days (null when the source says that no time is set), `au_demandeur` is true only when it is the
+answer to the applicant. No `delai`: our sources announce none, and the interface says so.
+
 Optional: `response_delay_days` + `response_delay_source` (a source id): calendar days between the applicant's complete filing and the answer
 **to the applicant**, only where that source states it. Used by the application tracker (`services/tracker.py`) for the overdue warning; without it there
 is no warning. Not filled when the only stated delay covers one internal step (Tamwilcom answering the bank: Damane Express, CapAccess, Ilayki Invest).

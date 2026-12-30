@@ -215,6 +215,8 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
       <h2>{L('Toutes les pistes', 'All routes')}</h2>
       <Filters counts={counts} value={shown} onChange={setShown} en={en} />
       <KindFilters types={r.types} value={kind} onChange={setKind} en={en} />
+      {r.crit === 'speed' && <p className="muted">{L('Les délais annoncés ne mesurent pas tous la même étape : la réponse de Tamwilcom à la banque n’est pas la réponse de la banque à votre demande. Lisez ce que chacun couvre.',
+        'Published times do not all measure the same step: Tamwilcom’s answer to the bank is not the bank’s answer to you. Read what each one covers.')}</p>}
       <ul className="routes">
         {r.routes.map((x, i) => {
           const status = x.eligible ? 'eligible' : 'unknown'
@@ -227,7 +229,7 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
                 <div><dt>{L('Coût', 'Cost')}</dt><dd>{x.cost}</dd></div>
                 <div><dt>Documents</dt><dd>{x.docs}</dd></div>
                 {x.credit && <div><dt>{L('Durée du crédit', 'Credit length')}</dt><dd>{x.duree ?? L('non précisée', 'not stated')}</dd></div>}
-                {x.days !== null && <div><dt>{L('Délai', 'Speed')}</dt><dd>{L(`~${x.days} jours`, `~${x.days} days`)}</dd></div>}
+                {x.delais.map((t) => <div key={t}><dt>{L('Délai annoncé', 'Published time')}</dt><dd>{t}</dd></div>)}
               </dl>
               <Cite name={x.name} L={L} />
               <button aria-pressed={i === r.pick} disabled={busy} onClick={() => open(i)}>{i === r.pick ? L('Piste ouverte', 'Route open') : L('Ouvrir cette piste', 'Open this route')}<span className="sr"> : {x.name}</span></button>

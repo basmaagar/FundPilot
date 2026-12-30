@@ -307,9 +307,15 @@ class TestFrenchAndEnglish(unittest.TestCase):
             self.assertIn("Tamwil Moumtaz", G.NOTES[pid]["en"])
 
     def test_every_published_time_names_its_source(self):
-        for pid, m in G.MONEY.items():
-            if m.get("days") is not None:
-                self.assertTrue(m.get("time_src"), pid)
+        seen = 0
+        for crit in ("speed", "amount"):
+            r = G.rank_routes(self.goal, SMALL, crit, today=TODAY)
+            for x in r["eligible"] + r["to_confirm"]:
+                if x["days"] is not None:
+                    seen += 1
+                    self.assertIn("(source : ", x["time"], x["name"])
+        self.assertTrue(seen)
+        self.assertFalse([pid for pid, m in G.MONEY.items() if {"days", "time", "time_src"} & set(m)])      # plus de seconde source : programs.json seul
 
     def test_charte_tpme_cautions_appear_when_both_programmes_are_on_the_list(self):
         r = G.rank_routes({"goal": "equipment", "cost_mdh": 9.0, "need_mdh": 6.0}, SME, "amount", today=TODAY)

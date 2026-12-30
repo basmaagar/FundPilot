@@ -56,4 +56,4 @@ theme.how_it_works([("Choix", "Votre programme, ou la piste que FundPilot recomm
                     ("Identité", "CIN et visage, sur cet ordinateur. Nécessaire pour créer le dossier."),
                     ("Dossier", "Les documents Word en français, prêts à relire."),
                     ("Envoi", "Dépôt sur le portail et suivi, avec votre accord.")])
-st.caption("Vos pièces d'identité restent sur cet ordinateur et sont effacées après usage. Les indications d'éligibilité ne sont pas une décision officielle.")
+st.caption("Vos photos d'identité sont effacées après usage et ne sont jamais envoyées à un modèle. Les indications d'éligibilité ne sont pas une décision officielle.")

@@ -313,7 +313,7 @@ def _result_view(ss, w, T, lang, delivery):
            "types": fin.facets([x["types"] for x in routes + res["excluded"]], lang)}
     for r in routes:
         out["routes"].append({"name": r["name"], "amount": money(r["amount"] * MAD, lang) if r["amount"] else "-", "cost": T.COST_TIER[r["cost_tier"]],
-                              "docs": r["docs"], "days": r["days"], "eligible": r["verdict"] == "eligible", "types": fin.badges(r["types"], lang),
+                              "docs": r["docs"], "delais": r["delais"], "eligible": r["verdict"] == "eligible", "types": fin.badges(r["types"], lang),
                               "duree": fin.duration_text(r["duration"], lang), "credit": bool(set(r["types"]) & set(fin.CREDITS))})
     out["duree"] = {"value": w.get("duree"), "options": fin.durees(lang)}
     out["besoin"] = {"value": w.get("besoin"), "options": fin.besoins(KB["programs"], lang), "matched": res["matched"], "others": res["others"], "open": bool(w.get("autres"))}

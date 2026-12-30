@@ -579,6 +579,19 @@
    "how_to_apply": "Submit the request through the partner financial institution of your choice, which prepares the file and sends it to Tamwilcom (electronic exchange).",
    "response_delay_days": 21,
    "response_delay_source": "r_bmci_ma_gpbm_vf_0110_pdf",
+   "delai": {
+    "days": 21,
+    "quoi": {
+     "fr": "décision de la banque sur un dossier complet",
+     "en": "the bank's decision on a complete file"
+    },
+    "detail": {
+     "fr": "3 semaines au plus, selon un guide de banque mis en ligne en 2020.",
+     "en": "3 weeks at most, according to a bank guide put online in 2020."
+    },
+    "au_demandeur": true,
+    "source": "r_bmci_ma_gpbm_vf_0110_pdf"
+   },
    "deadline": {
     "type": "rolling",
     "date": null,
@@ -973,6 +986,19 @@
     "note": "No official list found in the sources. Ask the operator or the partner bank."
    },
    "how_to_apply": "Through a bank, a leasing company or an accredited association, which prepares the file and sends it to Tamwilcom.",
+   "delai": {
+    "days": 2,
+    "quoi": {
+     "fr": "réponse de Tamwilcom à la banque",
+     "en": "Tamwilcom's answer to the bank"
+    },
+    "detail": {
+     "fr": "48 heures au plus, par échange électronique. Le délai de la banque envers vous n'est pas publié.",
+     "en": "48 hours at most, by electronic exchange. The bank's own time to answer you is not published."
+    },
+    "au_demandeur": false,
+    "source": "tamwilcom_damane_express"
+   },
    "deadline": {
     "type": "rolling",
     "date": null,
@@ -1348,6 +1374,19 @@
     "note": "No official list found in the sources. Ask the operator or the partner bank."
    },
    "how_to_apply": "Submit through the company's own bank. Processing is announced as at most 15 working days after a complete file is received (press article, 2024).",
+   "delai": {
+    "days": 21,
+    "quoi": {
+     "fr": "traitement d'un dossier complet par Tamwilcom",
+     "en": "Tamwilcom's processing of a complete file"
+    },
+    "detail": {
+     "fr": "15 jours ouvrables au plus, soit environ 21 jours, rapporté par la presse. Produit fusionné dans Tamwil Moumtaz le 19 novembre 2026 : à reconfirmer.",
+     "en": "15 business days at most, about 21 days, reported by the press. Product merged into Tamwil Moumtaz on 19 November 2026: confirm."
+    },
+    "au_demandeur": false,
+    "source": "lematin_ilayki_2024"
+   },
    "deadline": {
     "type": "rolling",
     "date": null,
@@ -2422,6 +2461,16 @@
     ]
    },
    "how_to_apply": "File the application electronically with the Regional Investment Centre (CRI) of the project's region. Projects are selected in order of receipt within available credits; the Regional Unified Investment Commission approves the convention, which is signed with the State; the CRI pays the premiums and the National SME Agency (ANPME) supports the CRIs technically.",
+   "delai": {
+    "days": null,
+    "quoi": null,
+    "detail": {
+     "fr": "Aucun délai de traitement n'est fixé par le décret : les dossiers sont retenus selon leur date de réception, dans la limite des crédits (art. 16).",
+     "en": "The decree sets no processing time: files are selected by date of receipt, within the available budget (Art. 16)."
+    },
+    "au_demandeur": false,
+    "source": "decree_2_25_342"
+   },
    "deadline": {
     "type": "rolling",
     "date": null,
@@ -3940,6 +3989,19 @@
     "note": "The brochure lists no documents. Ask Bank of Africa."
    },
    "how_to_apply": "Submit the file to Bank of Africa (account manager). The bank completes it and sends it to Tamwilcom for the CapAccess credit committee.",
+   "delai": {
+    "days": 14,
+    "quoi": {
+     "fr": "réponse de Tamwilcom à la banque sur un dossier complet",
+     "en": "Tamwilcom's answer to the bank on a complete file"
+    },
+    "detail": {
+     "fr": "10 jours ouvrables, soit environ 14 jours. Le délai de la banque envers vous n'est pas publié.",
+     "en": "10 business days, about 14 days. The bank's own time to answer you is not published."
+    },
+    "au_demandeur": false,
+    "source": "tamwilcom_capaccess"
+   },
    "deadline": {
     "type": "rolling",
     "date": null,

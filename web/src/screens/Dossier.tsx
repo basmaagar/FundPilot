@@ -77,7 +77,7 @@ function DeskCard({ d, v, act, busy, open }: { d: Desk; v: DossierView; act: Act
       {mode === 'plan' && (
         <>
           <FilePick label="business plan" accept=".docx,.pdf,.txt,.md" hint="Word, PDF ou texte · 10 Mo au plus" disabled={busy} onFile={(f) => act(() => upload(base + 'plan', f))} />
-          {!v.llm && <p className="muted">Sans clé Gemini, seules les lignes écrites « Libellé : valeur » sont reconnues. Avec une clé, le modèle lit le texte libre, et chaque nombre qu’il renvoie doit figurer dans votre document.</p>}
+          {!v.llm && <p className="muted">Sans clé Gemini, seules les lignes écrites « Libellé : valeur » sont reconnues. Avec une clé, le texte est envoyé à Google Gemini, qui lit aussi le texte libre, et chaque nombre qu’il renvoie doit figurer dans votre document.</p>}
         </>
       )}
 

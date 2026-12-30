@@ -35,7 +35,7 @@ export interface GoalResult {
   autres_voies: { id: string; title: string; text: string; sources: Source[] }[]
   /** Les types présents sur l’écran, avec leur nombre : jamais de type absent. */
   types: (Kind & { count: number })[]
-  routes: { name: string; amount: string; cost: string; docs: number; days: number | null; eligible: boolean; types: Kind[]; duree: string | null; credit: boolean }[]
+  routes: { name: string; amount: string; cost: string; docs: number; delais: string[]; eligible: boolean; types: Kind[]; duree: string | null; credit: boolean }[]
   duree: Preference
   besoin: Preference & { matched: boolean; others: number; open: boolean }
   lead: { name: string; eligible: boolean; amount: string | null; share: number; need: string; how: string; reasons: string[] } | null

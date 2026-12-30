@@ -461,7 +461,7 @@ if not SEND:
                         st.error(str(e))
                     store[pid] = dos.to_dict()
                 if not llm:
-                    st.caption("Sans clé Gemini, seules les lignes écrites « Libellé : valeur » sont reconnues. Avec une clé, le modèle lit le texte libre, et chaque nombre qu'il renvoie doit figurer dans votre document.")
+                    st.caption("Sans clé Gemini, seules les lignes écrites « Libellé : valeur » sont reconnues. Avec une clé, le texte est envoyé à Google Gemini, qui lit aussi le texte libre, et chaque nombre qu'il renvoie doit figurer dans votre document.")
             dos.record.update(dag.derive_from_profile(dos.record, state.get("profile", {})))     # ce que vos réponses disent déjà
             miss = dos.missing()
             sugg = ss.setdefault("dossier_sugg", {}).setdefault(pid, {})

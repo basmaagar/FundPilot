@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, transformWithOxc, type Plugin } from 'vite'
 
-/** `virtual:programmes` : nom, délai de réponse publié s'il existe, et première source de chaque programme, lus dans kb/programs.json (la base du moteur) à la construction.
+/** `virtual:programmes` : nom, délai annoncé et ce qu'il mesure, s'il existe, et première source de chaque programme, lus dans kb/programs.json (la base du moteur) à la construction.
     Pas d'appel à l'API : /api/programme choisirait un programme par défaut dans la session dès l'accueil. */
 function programmes(): Plugin {
   const file = fileURLToPath(new URL('../kb/programs.json', import.meta.url))
   interface Source { id: string; title: string; url: string; date: string }
-  interface Program { id: string; name: string; name_fr?: string; response_delay_days?: number; response_delay_source?: string; sources: { source_id: string }[] }
+  interface Program { id: string; name: string; name_fr?: string; delai?: { days: number | null; quoi: { fr: string } | null; au_demandeur: boolean; source: string }; sources: { source_id: string }[] }
   return {
     name: 'programmes',
     resolveId: (id) => (id === 'virtual:programmes' ? '\0programmes' : undefined),
@@ -16,9 +16,9 @@ function programmes(): Plugin {
       this.addWatchFile(file)
       const kb = JSON.parse(readFileSync(file, 'utf8')) as { sources: Source[]; programs: Program[] }
       return `export default ${JSON.stringify(kb.programs.map((p) => {
-        const source = (id?: string) => { const s = kb.sources.find((x) => x.id === id); return s && { title: s.title, url: s.url, date: s.date } }
-        const delay = p.response_delay_days ? { days: p.response_delay_days, source: source(p.response_delay_source) } : null
-        return { id: p.id, name: p.name_fr || p.name, name_en: p.name, source: source(p.sources[0].source_id)!, delay }
+        const source = (id: string) => { const s = kb.sources.find((x) => x.id === id)!; return { title: s.title, url: s.url, date: s.date } }
+        const delay = p.delai?.days ? { days: p.delai.days, what: p.delai.quoi!.fr, to_applicant: p.delai.au_demandeur, source: source(p.delai.source) } : null
+        return { id: p.id, name: p.name_fr || p.name, name_en: p.name, source: source(p.sources[0].source_id), delay }
       }))}`
     },
   }
