@@ -134,6 +134,9 @@ export function Select({ label, value, options, onChange, help, empty }:
   )
 }
 
+/** Un nom de programme pour une liste déroulante : trop long, il perd sa précision entre parenthèses ou après « - ». Le nom complet est écrit sur l'écran. */
+export const short = (name: string) => name.split(' + ').map((n) => (n.length > 34 ? n.replace(/ (\(|- ).*$/, '') : n)).join(' + ')
+
 export function Check({ checked, onChange, disabled, children }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; children: ReactNode }) {
   return <label className="check"><input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /><span>{children}</span></label>
 }

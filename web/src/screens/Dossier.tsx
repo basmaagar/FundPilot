@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { call, post, upload, useView } from '../api'
 import type { Cv, Desk, DossierView, Value } from '../types'
-import { Alert, Checks, Expander, FilePick, Loading, ProfileFields, Progress, Screen, Select, Text } from '../ui'
+import { Alert, Checks, Expander, FilePick, Loading, ProfileFields, Progress, Screen, Select, short, Text } from '../ui'
 import Help from './Help'
 import Snippets from './Snippets'
 
@@ -24,7 +24,7 @@ export default function Dossier() {
       {v.route && <Alert>Depuis votre objectif : <strong>{v.route}</strong>. Les programmes de cette piste sont déjà retenus ci-dessous.</Alert>}
       <h2>Programmes retenus</h2>
       {v.selected.length > 0 && <ul className="tags">{v.selected.map((id) => <li key={id}>{name(id)}<button disabled={busy} aria-label={`Retirer ${name(id)}`} onClick={() => choose(v.selected.filter((x) => x !== id))}>×</button></li>)}</ul>}
-      <Select label="Ajouter un programme" value="" empty="Choisir…" options={free.map((p) => ({ value: p.id, label: p.name }))} onChange={(id) => id && choose([...v.selected, id])}
+      <Select label="Ajouter un programme" value="" empty="Choisir…" options={free.map((p) => ({ value: p.id, label: short(p.name) }))} onChange={(id) => id && choose([...v.selected, id])}
         help="Seuls les programmes pour lesquels FundPilot sait rédiger des documents sont proposés." />
       {!v.selected.length && <Alert>Choisissez au moins un programme. Pour comparer, ouvrez « Comparer tous les programmes » plus bas, ou revenez à l’étape Projet pour qu’on vous propose les meilleures pistes.</Alert>}
       {v.known.length > 0 && <p className="muted"><strong>Déjà repris de votre projet et de votre identité :</strong> {v.known.join(' · ')}</p>}

@@ -29,6 +29,12 @@ CONTRASTES = """(ou) => {
     return ratio < (px >= 24 || (px >= 18.66 && s.fontWeight >= 700) ? 3 : 4.5) ? [[e.textContent.trim().slice(0, 40), Math.round(ratio * 100) / 100]] : [] })
 }"""
 
+# choix des listes déroulantes plus larges que la place du texte (la flèche prend une vingtaine de pixels)
+LISTES = """() => [...document.querySelectorAll('select')].filter((e) => e.checkVisibility()).flatMap((e) => {
+  const s = getComputedStyle(e), c = document.createElement('canvas').getContext('2d'); c.font = s.font
+  const place = e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 20
+  return [...e.options].filter((o) => c.measureText(o.text).width > place).map((o) => o.text) })"""
+
 # contraste du texte d'exemple de chaque champ avec son propre fond (WCAG) : ceux sous 4,5
 EXEMPLES = """() => {
   const nombres = (c) => c.match(/[\\d.]+/g).map(Number)

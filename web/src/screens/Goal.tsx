@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import programmes, { type Programme } from 'virtual:programmes'
 import { post, toNumber, useView } from '../api'
 import type { GoalResult, GoalView, Mail, Preference, Question } from '../types'
-import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, Select, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
+import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, Select, short, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
 
 type L = (fr: string, en: string) => string
 type Send = (action: string, data?: Record<string, unknown>) => Promise<boolean>
@@ -254,7 +254,7 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
         <>
           <h2 ref={detail} tabIndex={-1}>{L('Piste ouverte : ', 'Open route: ')}{d.name}</h2>
           {d.ou_deposer.map((x) => <p key={x.name}><strong>{L('Où déposer', 'Where to apply')}{d.ou_deposer.length > 1 && ` (${x.name})`} :</strong> <Where place={x.place} en={en} /></p>)}
-          <Select label={L('Ouvrir une piste', 'Open a route')} value={String(r.pick)} options={r.routes.map((x, i) => ({ value: String(i), label: x.name }))} onChange={(x) => send('pick', { value: Number(x) })} />
+          <Select label={L('Ouvrir une piste', 'Open a route')} value={String(r.pick)} options={r.routes.map((x, i) => ({ value: String(i), label: short(x.name) }))} onChange={(x) => send('pick', { value: Number(x) })} />
           <Tabs label={d.name} tabs={[
             { name: L('Pourquoi', 'Why'), body: <>{list(d.reasons)}<p className="muted">{L('Coût : ', 'Cost: ')}{d.cost}</p><p className="muted">{L('Délai : ', 'Time: ')}{d.time}</p></> },
             { name: 'Documents', body: <ul>{d.documents.map((x) => <li key={x.label}>{x.label} - <em>{x.tag}</em></li>)}</ul> },

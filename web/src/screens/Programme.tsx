@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { post, useView } from '../api'
 import type { Field, ProgrammeView, Value } from '../types'
-import { Alert, Loading, Md, Profile, ProfileFields, ProgramCard, Progress, Screen, Select, Verdict } from '../ui'
+import { Alert, Loading, Md, Profile, ProfileFields, ProgramCard, Progress, Screen, Select, short, Verdict } from '../ui'
 
 export default function Programme() {
   const { view: v, error, act, run, reload } = useView<ProgrammeView>('/programme')
@@ -38,7 +38,7 @@ export default function Programme() {
     <Screen step={0} eyebrow="Étape 1 · Votre programme" title="Quel programme visez-vous ?"
       lede="Choisissez-le dans la liste. Quelques questions, uniquement celles que ses règles exigent, disent si vous y avez droit.">
       <div className="with-arch"><div>
-      <Select label="Programme" value={v.pick} options={v.programmes.map((p) => ({ value: p.id, label: p.name }))} onChange={pick} />
+      <Select label="Programme" value={v.pick} options={v.programmes.map((p) => ({ value: p.id, label: short(p.name) }))} onChange={pick} />
       <section className="card">
         <p><strong>{v.intro.name}</strong></p>
         <p>{v.intro.summary}</p>
