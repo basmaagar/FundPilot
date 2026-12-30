@@ -85,7 +85,7 @@ navigateur ── React (web/dist) ── /api/* (FastAPI, 127.0.0.1:8000) ─�
 | Historique, e-mails | | |
 
 ### Panneaux d'aide (dossier et envoi)
-Poser une question (réponses sourcées), Comparer tous les programmes, Réglages avancés (état du modèle, de la recherche, « Recommencer à zéro »).
+Poser une question (réponses sourcées), Comparer tous les programmes, et le bouton « Recommencer à zéro » (avec confirmation). L'état du modèle et de la recherche n'est affiché que dans Streamlit.
 
 ### Clés de session
 | Clés | Durée dans l'API |

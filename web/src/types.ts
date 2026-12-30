@@ -116,6 +116,6 @@ export interface Application {
 }
 export interface TrackerView { applications: Application[]; outcomes: Option[]; note_max: number }
 export interface HelpView {
-  messages: { role: 'user' | 'assistant'; text: string }[]; settings: { keys: number; usable: number; search: string[]; stale: string[]; graph: string }
+  messages: { role: 'user' | 'assistant'; text: string }[]
 }
 export interface CompareView { counts: Record<Verdict, number>; programmes: Card[] }

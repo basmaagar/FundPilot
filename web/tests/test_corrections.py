@@ -90,6 +90,28 @@ class TestCorrections(unittest.TestCase):
             self.assertGreater(len(re.findall(r"\d\s\d{3}\s\d{3}", p.locator("main").inner_text())), 3)
             self.assertEqual(p.evaluate(mesures.MONTANTS, "main"), [], width)          # « 1 600 000 MAD » reste d'un seul tenant
 
+    def test_recommencer_a_zero_sans_reglages_avances(self):
+        p = self.page
+        for page in ("/dossier", "/envoi"):
+            p.goto(page)
+            bouton = p.get_by_role("button", name="Recommencer à zéro")
+            expect(bouton).to_be_visible()                                # sans rien déplier
+            expect(p.get_by_text("Réglages avancés")).to_have_count(0)
+            for width in (1280, 390):
+                p.set_viewport_size({"width": width, "height": 844})
+                self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), width)
+                self.shot(f"recommencer{page.replace('/', '-')}-{width}")
+        appels = []
+        p.on("request", lambda r: appels.append(r.url) if r.url.endswith("/session/reset") else None)
+        p.once("dialog", lambda d: d.dismiss())
+        bouton.click()
+        self.assertEqual(appels, [])                                      # refusé : rien n'est effacé
+        self.assertTrue(p.url.endswith("/envoi"))
+        p.once("dialog", lambda d: d.accept())
+        bouton.click()
+        p.wait_for_url(re.compile(r"/$"))
+        self.assertEqual(len(appels), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

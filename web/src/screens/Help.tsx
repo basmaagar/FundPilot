@@ -12,7 +12,6 @@ export default function Help({ version }: { version: string }) {
   const [cmp, setCmp] = useState<{ version: string; data: CompareView } | null>(null)
   const go = useNavigate()
   const compare = () => { if (cmp?.version !== version) void run(async () => setCmp({ version, data: await call<CompareView>('/help/compare') })) }
-  const s = v?.settings
   return (
     <section aria-label="Aide" style={{ marginTop: '2.5rem' }}>
       <Expander title="Poser une question">
@@ -33,18 +32,10 @@ export default function Help({ version }: { version: string }) {
           </>
         )}
       </Expander>
-      <Expander title="Réglages avancés">
-        {s && (
-          <>
-            <p className="muted">{s.keys ? `Modèle de langage actif (${s.keys > 1 ? `${s.keys} clés, ${s.usable} disponibles` : '1 clé'})` : <>Aucun modèle de langage configuré : tout fonctionne avec les solutions de repli. Les clés se définissent dans <code>.env</code> (<code>GEMINI_API_KEYS</code>).</>}</p>
-            <p className="muted">L’IA extrait seulement des valeurs de vos phrases et répond à partir de la base. L’éligibilité est décidée par le moteur de règles, jamais par l’IA.</p>
-            <p className="muted">Recherche : <strong>{s.search.length ? `hybride (${s.search.join('/')} embeddings + mots-clés)` : 'mots-clés seulement'}</strong>{!s.search.length && <> - lancez <code>python -m rag.build_index --provider gemini</code></>}{s.stale.length > 0 && ` - index périmé pour ${s.stale.join(', ')} : reconstruisez-le`}</p>
-            <p className="muted">Moteur de graphe : {s.graph}</p>
-          </>
-        )}
-        <button disabled={busy} onClick={async () => { if (await run(() => post('/session/reset'))) go('/') }}>Recommencer à zéro</button>
+      <div style={{ marginTop: '1.5rem' }}>
+        <button disabled={busy} onClick={async () => { if (confirm('Recommencer à zéro ? Votre identité, vos réponses, vos pièces et les documents construits seront effacés.') && await run(() => post('/session/reset'))) go('/') }}>Recommencer à zéro</button>
         <p className="muted" style={{ marginTop: '.5rem' }}>Efface toute la session : identité, réponses, pièces et documents construits.</p>
-      </Expander>
+      </div>
       {error && <Alert level="error">{error}</Alert>}
     </section>
   )
