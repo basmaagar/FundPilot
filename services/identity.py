@@ -23,6 +23,7 @@ from storage import net
 from storage.base import MAX_IMAGE_BYTES, StoreError
 from storage.handoff import Handoff, qr_png
 from storage.images import nettoyer
+from storage.pages import NOT_BUILT, phone_page
 
 from . import ServiceError
 
@@ -37,7 +38,7 @@ FORM_ORDER = [("last_name", "Nom"), ("first_name", "Prénom"), ("birth_date", "D
               ("father_name", "Père"), ("mother_name", "Mère"), ("address", "Adresse")]
 IMAGES = ("uploads", "live", "phone", "cards", "reports", "ocr")                    # images et lecture brute : courte durée
 RESULTS = ("confirmed", "face", "liveness", "poses", "pose_ok")
-PHONE_PAGE = Path(__file__).resolve().parent.parent / "web" / "dist" / "telephone.html"     # construite par « npm run build » ; lue au premier usage
+PHONE_PAGE = Path(__file__).resolve().parent.parent / "web" / "dist" / "telephone.html"     # construite par « npm --prefix web run build » ; lue au premier usage
 _lock = threading.RLock()
 log = logging.getLogger("fundpilot.identity")
 
@@ -58,7 +59,7 @@ def _handoff():
     vault = storage.get_vault()
     root = getattr(vault.store, "root", Path("data"))
     h = Handoff(vault, port=int(os.environ.get("FUNDPILOT_HANDOFF_PORT", "8765")), secret_path=root / ".handoff.key",
-                page=PHONE_PAGE.read_text(encoding="utf-8") if PHONE_PAGE.is_file() else None)
+                page=phone_page(PHONE_PAGE))
     vault.purge_expired()
     return h                                                # n'écoute pas encore le réseau : seulement quand un lien est demandé
 
@@ -447,7 +448,7 @@ def _phone_view(ss, handoff):
         take_phone(ss)                                   # les trois photos sont là : on continue tout seul
     got, link = vault.received(sid), ss.get("phone_link")
     ping = f"{handoff.base_url()}/ping"
-    return {"taken": bool(ss.get("phone")), "hosts": [{"ip": ip, "label": f"{ip}  ({n})" if n else ip} for ip, n, _ in handoff.candidates()],
+    return {"built": get_handoff().page is not NOT_BUILT, "taken": bool(ss.get("phone")), "hosts": [{"ip": ip, "label": f"{ip}  ({n})" if n else ip} for ip, n, _ in handoff.candidates()],
             "host": handoff.public_host, "link": link, "qr": _qr(link) if link else None, "received": [SLOT[g] for g in got],
             "card_ready": {"front", "back"} <= set(got), "ping": ping, "ping_qr": _qr(ping), "firewall": net.firewall_command(handoff.port)}
 

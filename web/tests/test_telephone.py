@@ -13,6 +13,7 @@ from unittest import mock
 from playwright.sync_api import expect, sync_playwright
 
 from storage.handoff import Handoff
+from storage.pages import NOT_BUILT
 from storage.memory import MemoryStore
 from storage.vault import Vault, new_session_id
 from submitter.browser import launch
@@ -111,6 +112,23 @@ class TestTelephone(unittest.TestCase):
                 p.screenshot(path=str(Path(SHOTS) / f"tel-{name}-{width}.png"), full_page=True)
         self.assertEqual(p.evaluate(LUM), [], name)
         p.set_viewport_size(size)
+
+    def test_the_network_test_and_the_page_not_built_wear_the_interface_style(self):
+        for path, page, code, title in (("/ping", None, 200, "Connecté"), ("/c/x.y", NOT_BUILT, 503, "Page du téléphone non construite")):
+            with self.subTest(title):
+                self.h.page = page or self.h.page
+                p = self.open(go=False)
+                self.assertEqual(p.goto(self.h.base_url() + path).status, code)
+                expect(p.get_by_role("heading", level=1)).to_have_text(title)
+                for width in (360, 390, 430):
+                    p.set_viewport_size({"width": width, "height": 844})
+                    self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), width)
+                    if SHOTS:
+                        p.screenshot(path=str(Path(SHOTS) / f"tel-{'ping' if code == 200 else 'non-construite'}-{width}.png"))
+                self.assertEqual(p.evaluate("document.fonts.ready.then(() => [document.fonts.check('500 32px \"Cormorant Garamond\"'), document.fonts.check('400 16px \"Hanken Grotesk\"'), getComputedStyle(document.body).backgroundColor])"),
+                                 [True, True, "rgb(245, 239, 228)"])
+                self.assertEqual(p.evaluate(LUM), [])
+        self.assertEqual((self.outside, [m for m in self.logged if "503" not in m]), ([], []))
 
     def test_front_check_back_done_on_an_iphone_and_a_pixel(self):
         for device in PHONES:

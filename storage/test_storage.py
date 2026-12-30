@@ -390,6 +390,15 @@ class TestPhoneServer(unittest.TestCase):
     def test_ping_page_needs_no_token(self):
         page = urllib.request.urlopen(f"http://127.0.0.1:{self.h.port}/ping").read().decode()
         self.assertIn("Connecté", page)
+        self.assertIn("--majorelle: #5B45D6", page)                       # les couleurs et les polices de l'interface, dans la page même
+        self.assertEqual(page.count("url(data:font/woff2;base64,"), 3)
+        self.assertNotRegex(page, r"https?://|url\(\.|system-ui")
+
+    def test_a_page_not_built_is_said_with_a_503_and_keeps_no_phone(self):
+        from storage.pages import NOT_BUILT
+        self.assertEqual(self.open_link(NOT_BUILT)[0], (503, "text/html; charset=utf-8", NOT_BUILT.encode()))
+        self.assertNotIn("<script", NOT_BUILT)
+        self.assertNotIn("capture=", NOT_BUILT)
 
     def test_a_busy_port_moves_to_the_next_one(self):
         import socket

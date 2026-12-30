@@ -24,6 +24,7 @@ from io import BytesIO
 from pathlib import Path
 
 from .base import MAX_IMAGE_BYTES, SLOTS, StoreError, session_key
+from .pages import NOT_BUILT, PING
 
 MAX_WRONG, WRONG_WINDOW_S = 20, 600          # refused tokens per address before it is ignored, and for how long
 GRACE_S = 120                                # the server goes on listening that long after the last link, to answer "expired"
@@ -33,6 +34,7 @@ MAX_UPLOADS = 15                             # per link: three photos, with a fe
 class TooMany(StoreError):
     pass
 
+# The page of a Handoff built without `page`: the applications never do that, they serve the page of the interface or NOT_BUILT (storage/pages.py).
 PAGE = r"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>FundPilot - photos</title>
 <style>body{font-family:system-ui,sans-serif;margin:0;padding:16px;max-width:520px;margin:auto;color:#1a1a1a}
@@ -118,10 +120,6 @@ async function refresh(){
   refresh(); setInterval(refresh, 3000);
 })();
 </script></body></html>"""
-
-PING = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FundPilot joignable</title></head><body style="font-family:system-ui,sans-serif;padding:24px;text-align:center">
-<h1 style="color:#0a7a2f">&#10003; Connecté</h1><p>Ce téléphone peut joindre FundPilot sur l'ordinateur.<br>Retournez scanner le vrai QR code.</p></body></html>"""
 
 
 def lan_ip():
@@ -304,6 +302,8 @@ class Handoff:
                         return self._send(404, '{"error":"not found"}')
                     kind, token = m.groups()
                     if kind == "c":
+                        if outer.page is NOT_BUILT:                    # before the token: no phone keeps a link that cannot be used
+                            return self._send(503, NOT_BUILT, "text/html; charset=utf-8")
                         code = 200
                         try:
                             outer._verify(token, self._client())

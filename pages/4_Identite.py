@@ -44,7 +44,7 @@ def get_handoff():
     vault = storage.get_vault()
     port = int(os.environ.get("FUNDPILOT_HANDOFF_PORT", "8765"))
     root = getattr(vault.store, "root", Path("data"))
-    h = Handoff(vault, port=port, secret_path=root / ".handoff.key")      # the local vault hands out relative upload links: they work on any address
+    h = Handoff(vault, port=port, secret_path=root / ".handoff.key", page=idsvc.phone_page(idsvc.PHONE_PAGE))      # the local vault hands out relative upload links: they work on any address
     vault.purge_expired()                              # safety net at start-up
     return h                                           # listens on the network only once a link is asked for
 
@@ -206,7 +206,10 @@ with tab_phone:
             if ip != handoff.public_host:
                 handoff.public_host = ip
                 ss.pop("phone_link", None)
-        if st.button("Afficher le QR code"):
+        if handoff.page is idsvc.NOT_BUILT:
+            st.error("Page du téléphone non construite : le transfert depuis le téléphone est indisponible. Lancez `npm --prefix web run build`, puis relancez FundPilot. "
+                     "En attendant, utilisez la webcam ou des fichiers.")
+        elif st.button("Afficher le QR code"):
             handoff.start()
             ss.phone_link = handoff.create_link(sid)
         if ss.get("phone_link"):

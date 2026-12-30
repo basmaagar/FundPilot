@@ -56,7 +56,8 @@ export interface IdentityView {
   settings: { engine: string; backend: string; cropped: boolean }; engines: string[]; backends: string[]
   live: { captured: Side[]; running: boolean; side: Side | null; error: string }; uploaded: Side[]
   phone: {
-    taken: boolean; hosts: { ip: string; label: string }[]; host: string; link: string | null; qr: string | null; received: string[]; card_ready: boolean
+    /** Faux : web/dist/telephone.html manque, le téléphone ne peut rien envoyer. */
+    built: boolean; taken: boolean; hosts: { ip: string; label: string }[]; host: string; link: string | null; qr: string | null; received: string[]; card_ready: boolean
     ping: string; ping_qr: string | null; firewall: string
   }
   ready: boolean; cards: { side: Side; label: string; found: boolean; ok: boolean; problems: string[] }[] | null; flags: string[]

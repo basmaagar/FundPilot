@@ -210,6 +210,7 @@ function Uploads({ v, busy, photo }: Part) {
 function Phone({ v, busy, send }: Part) {
   const p = v.phone
   if (!v.consent) return <Alert>Cochez d’abord la case de consentement ci-dessus : rien n’est envoyé sans elle.</Alert>
+  if (!p.built) return <Alert level="error">Page du téléphone non construite : le transfert depuis le téléphone est indisponible. Lancez <code>npm --prefix web run build</code>, puis relancez FundPilot. En attendant, utilisez la webcam ou des fichiers.</Alert>
   return (
     <>
       {p.taken && <Alert level="success">Photos reçues et supprimées du stockage. Cliquez sur « Lire la carte » ci-dessous.</Alert>}
