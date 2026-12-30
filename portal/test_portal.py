@@ -131,6 +131,11 @@ class Base(unittest.TestCase):
     def next(self):
         self.page.click("button[type=submit]")
 
+    def attach(self, slot, path):
+        """Joint une pièce et attend que le portail l'ait lue : « Continuer » avant cela signale à raison une pièce manquante."""
+        self.page.set_input_files(slot, path)
+        self.page.wait_for_function("(s) => document.querySelector(s).textContent.includes('Reçu')", arg=slot.replace("#doc-", "#st-"))
+
     def to_step(self, n, qs="captcha=off", prog="intelaka"):
         self.open(qs)
         self.choose(prog)
@@ -161,7 +166,7 @@ class TestFlow(Base):
     def test_full_submission_program_a(self):
         self.to_documents()
         for slot in ("cin_copy", "cv_promoters", "business_plan", "financing_plan", "financial_forecasts"):
-            self.page.set_input_files(f"#doc-{slot}", self.files["Plan_affaires.pdf" if slot != "cv_promoters" else "Plan_affaires.docx"])
+            self.attach(f"#doc-{slot}", self.files["Plan_affaires.pdf" if slot != "cv_promoters" else "Plan_affaires.docx"])
         self.next()
         self.page.wait_for_selector("#submit")
         self.page.click("#submit")
@@ -181,7 +186,7 @@ class TestFlow(Base):
             self.setUp()
             self.to_documents()
             for slot in ("cin_copy", "cv_promoters", "business_plan", "financing_plan", "financial_forecasts"):
-                self.page.set_input_files(f"#doc-{slot}", self.files["Plan_affaires.pdf"])
+                self.attach(f"#doc-{slot}", self.files["Plan_affaires.pdf"])
             self.next()
             self.page.click("#submit")
             self.page.wait_for_selector("#reference")
@@ -202,10 +207,10 @@ class TestFlow(Base):
         self.page.check("#robot")
         self.next()
         for slot in ("cin_copy", "cv_promoters", "business_plan", "financing_plan", "financial_forecasts"):
-            self.page.set_input_files(f"#doc-{slot}", self.files["Plan_affaires.pdf"])
+            self.attach(f"#doc-{slot}", self.files["Plan_affaires.pdf"])
         self.next()
         self.assertTrue(any("accord de principe" in t for t in self.err_text()))
-        self.page.set_input_files("#doc-bank_letter", self.files["Plan_affaires.pdf"])
+        self.attach("#doc-bank_letter", self.files["Plan_affaires.pdf"])
         self.next()
         self.page.wait_for_selector("#submit")
 
@@ -266,7 +271,7 @@ class TestAllProgrammes(Base):
         slots = self.page.evaluate("GD.slotsFor(%r, window.guichetDemo.state().data)" % pid)
         for s in slots:
             if s["required"]:
-                self.page.set_input_files(f"#doc-{s['id']}", self.files["Plan_affaires.pdf"])
+                self.attach(f"#doc-{s['id']}", self.files["Plan_affaires.pdf"])
         self.next()
         self.page.wait_for_selector("#submit")
         self.page.click("#submit")
@@ -491,7 +496,7 @@ class TestVariants(Base):
             self.to_documents(f"captcha=off&variant={v}")
             seen_labels.add(self.page.evaluate("GD.labelFor('nom', %d)" % v))
             for slot in ("cin_copy", "cv_promoters", "business_plan", "financing_plan", "financial_forecasts"):
-                self.page.set_input_files(f"#doc-{slot}", self.files["Plan_affaires.pdf"])
+                self.attach(f"#doc-{slot}", self.files["Plan_affaires.pdf"])
             self.next()
             self.page.click("#submit")
             self.page.wait_for_selector("#reference")
