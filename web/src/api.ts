@@ -7,8 +7,8 @@ interface Call { method?: string; json?: unknown; form?: FormData }
 // Jeton de la session : gardé en mémoire seulement, le temps de la page. Demandé au premier appel qui en a besoin.
 let token: Promise<string> | null = null
 const getToken = () => (token ??= fetch('/api/session/token').then(async (r) => { if (!r.ok) throw new Error(); return ((await r.json()) as { token: string }).token }).catch((e) => { token = null; throw e }))
-/** L'API le demande pour écrire, et pour suivre l'agent de dépôt et la caméra. */
-const guarded = (method: string, path: string) => method !== 'GET' || /^\/(portal|identity\/live)/.test(path)
+/** L'API le demande pour écrire, et pour suivre l'agent de dépôt, la revue et la caméra. */
+const guarded = (method: string, path: string) => method !== 'GET' || /^\/(portal|identity\/live|revue)/.test(path)
 
 async function ask(path: string, opt: Call, again = true): Promise<Response> {
   const method = opt.method ?? (opt.json !== undefined || opt.form ? 'POST' : 'GET')

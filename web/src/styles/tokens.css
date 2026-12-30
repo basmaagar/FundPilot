@@ -16,6 +16,8 @@
   /* accents */
   --majorelle: #5B45D6; --majorelle-texte: #4A35BF; --rose: #E9A48F; --rose-clair: #F8DFD7; --safran: #F2B53A; --safran-clair: #FBE7BD;
   --menthe: #CDE8D8; --menthe-texte: #26704C; --blanc: #FFFFFF;
+  /* revue du dossier : blanc sur rouille-texte 8,3 ; sur ocre 6,4 */
+  --rouille: #B4452E; --rouille-texte: #8A2E1A; --ocre: #7A5500; --menthe-nuit: #173D2D; --menthe-vive: #A5D6BB;
   /* lignes ; --trait-champ borde les champs (3:1 au moins sur papier) */
   --ligne: #DCCFBA; --ligne-2: #E6DCCB; --trait-champ: #857A92;
   /* panneau sombre */

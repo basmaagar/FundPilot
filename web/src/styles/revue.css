@@ -1,0 +1,72 @@
+/* Revue du dossier : fil des trois agents, avant / après, repères. Les couleurs viennent de tokens.css. */
+.revue { margin-top: 2rem; padding: 1.6rem 1.7rem 1.8rem; background: var(--blanc); border: 2px solid var(--lavande); border-radius: 1.75rem; }
+.revue-tete { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; }
+.revue-tete > div { flex: 1 1 20rem; min-width: 0; }
+.revue-tete h3 { font-size: 2.3rem; line-height: 1.05; margin: 0; }
+.revue-tete .eyebrow { margin-bottom: .2rem; }
+.revue > .muted { max-width: 46rem; margin: .7rem 0 1.4rem; }
+.revue button.stop { border: 2px solid var(--rouille); background: var(--blanc); color: var(--rouille-texte); font-weight: 600; }
+.revue button.valider { background: var(--menthe-texte); border-color: var(--menthe-texte); color: var(--blanc); font-weight: 600; }
+.revue button.valider:hover:not(:disabled) { background: var(--menthe-nuit); border-color: var(--menthe-nuit); color: var(--blanc); }
+.revue-corps { display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 1.6rem; align-items: start; }
+.fil { min-width: 0; }
+.fil ol { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .9rem; }
+.fil ol[hidden] { display: none; }
+.fil-vide { border: 2px dashed var(--pose-attente); border-radius: 1.25rem; padding: 1.5rem; color: var(--texte-2); }
+.message { display: flex; gap: .85rem; align-items: flex-start; animation: rise .3s ease-out; }
+.avatar { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; font: 600 1.5rem/1 var(--serif); background: var(--encre); color: var(--blanc); }
+.redacteur .avatar, .point.redacteur { background: var(--pose); color: var(--encre); }
+.banquier .avatar, .point.banquier { background: var(--safran); color: var(--encre); }
+.verificateur .avatar, .point.verificateur { background: var(--menthe-texte); color: var(--blanc); }
+.bulle { flex: 1; min-width: 0; padding: .95rem 1.15rem 1.05rem; border-radius: 1.25rem; background: var(--creme); overflow-wrap: anywhere; color: var(--encre); }
+.redacteur .bulle { background: var(--lavande); }
+.banquier .bulle { background: var(--safran-clair); }
+.verificateur .bulle { background: var(--menthe); }
+.bulle > :last-child { margin-bottom: 0; }
+.bulle p { margin: 0 0 .6rem; }
+.bulle .qui { margin-bottom: .3rem; }
+.bulle .qui span, .bulle small { font-size: .85rem; color: var(--encre); }
+.bulle small, .lignes small { display: block; }
+.lignes small { font-size: .85rem; color: var(--encre); }
+.outils { list-style: none; padding: 0; margin: 0 0 .7rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+.outils li { padding: .2rem .6rem; border-radius: .5rem; background: var(--papier); font: 600 .78rem/1.4 Consolas, Menlo, monospace; color: var(--encre); }
+.lignes { list-style: none; padding: 0; margin: .3rem 0 .6rem; display: grid; gap: .6rem; }
+.lignes li { display: flex; gap: .6rem; align-items: flex-start; font-size: .95rem; line-height: 1.45; color: var(--encre); }
+.lignes li > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.lignes a { display: inline-block; padding: .35rem 0; }
+.gravite { flex: none; padding: .15rem .6rem; border-radius: var(--pilule); font-size: .78rem; font-weight: 600; background: var(--majorelle-texte); color: var(--blanc); }
+.gravite.bloquant { background: var(--rouille-texte); }
+.gravite.a_revoir { background: var(--ocre); }
+.gravite.ok { background: var(--menthe-texte); }
+.diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .7rem; font-size: .92rem; line-height: 1.5; }
+.diff h4 { grid-column: 1 / -1; margin: 0; }
+.diff > div { padding: .7rem .85rem; border-radius: .75rem; background: var(--rose-clair); overflow-wrap: anywhere; }
+.diff > div:last-child { background: var(--menthe); }
+.diff p { margin: .2rem 0 0; white-space: pre-line; }
+.diff del { background: var(--rose); color: var(--encre); }
+.diff ins { background: var(--menthe-vive); color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+.notes { margin: .5rem 0 0; }
+.notes div { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--ligne); }
+.notes dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.decision { margin-top: 1rem; }
+.revue aside { display: grid; gap: .8rem; }
+.repere { padding: 1rem 1.15rem; border-radius: 1.25rem; background: var(--creme); font-size: .92rem; }
+.repere h4 { margin: 0 0 .6rem; color: var(--majorelle-texte); }
+.repere p { margin: 0 0 .7rem; }
+.repere p:last-child { margin: 0; }
+.point { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; margin-right: .5rem; }
+@media (max-width: 900px) {
+  .revue-corps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .revue { padding: 1.2rem 1rem 1.4rem; border-radius: 1.25rem; margin-inline: -.6rem; }
+  .revue-tete h3 { font-size: 1.8rem; }
+  .revue-tete button, .decision .row button { width: 100%; }
+  .message { flex-direction: column; gap: .4rem; }
+  .bulle { width: 100%; }
+  .diff { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .message { animation: none; } }
+.bulle details, .decision details { margin: 0 0 .6rem; }
+.bulle summary, .decision summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: .95rem; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+.decision > button { margin: 0 .6rem .6rem 0; }

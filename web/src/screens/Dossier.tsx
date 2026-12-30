@@ -4,6 +4,7 @@ import { call, post, upload, useView } from '../api'
 import type { Cv, Desk, DossierView, Value } from '../types'
 import { Alert, Checks, Expander, FilePick, Loading, ProfileFields, Progress, Screen, Select, short, Text } from '../ui'
 import Help from './Help'
+import Revue from './Revue'
 import Snippets from './Snippets'
 
 type Act = (fn: () => Promise<DossierView>) => Promise<boolean>
@@ -30,7 +31,7 @@ export default function Dossier() {
       {v.known.length > 0 && <p className="muted"><strong>Déjà repris de votre projet et de votre identité :</strong> {v.known.join(' · ')}</p>}
       <Expander title="Compléter mon profil"><Profile v={v} act={act} busy={busy} /></Expander>
       <Feedback v={v} error={error} />
-      {v.desks.map((d) => <DeskCard key={d.id} d={d} v={v} act={act} busy={busy} open={v.desks.length === 1} />)}
+      {v.desks.map((d) => <DeskCard key={d.id} d={d} v={v} act={act} busy={busy} open={v.desks.length === 1} reload={reload} />)}
       {v.desks.length > 0 && <Snippets items={v.snippets} act={act} busy={busy} />}
       <div className="row end">
         <button onClick={() => go('/identite')}>Retour</button>
@@ -57,7 +58,7 @@ function Profile({ v, act, busy }: { v: DossierView; act: Act; busy: boolean }) 
   )
 }
 
-function DeskCard({ d, v, act, busy, open }: { d: Desk; v: DossierView; act: Act; busy: boolean; open: boolean }) {
+function DeskCard({ d, v, act, busy, open, reload }: { d: Desk; v: DossierView; act: Act; busy: boolean; open: boolean; reload: () => void }) {
   const [start] = useState(open)
   const [mode, setMode] = useState<'plan' | 'questions'>('plan')
   const base = `/dossier/${d.id}/`
@@ -110,6 +111,7 @@ function DeskCard({ d, v, act, busy, open }: { d: Desk; v: DossierView; act: Act
         {d.build?.error && <Alert level="error">{d.build.error}</Alert>}
       </div>
       {d.out && !running && <Out d={d} />}
+      {d.revue.possible && !running && <Revue d={d} onChange={reload} />}
     </Expander>
   )
 }

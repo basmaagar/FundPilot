@@ -79,6 +79,20 @@ export interface Desk {
   cv: Cv | null; balance: { key: string; label: string }[]; pieces: { items: Piece[]; provided: number; total: number; ratio: number; missing_required: number }
   build: { running: boolean; fraction: number; text: string; error: string } | null
   out: { ready: number; total: number; findings: { level: string; text: string }[]; files: string[]; pieces: number } | null
+  revue: { possible: boolean; documents: number; modele: boolean; defaut: RevueMode; id: string }
+}
+export type RevueMode = 'modele' | 'automatique'
+export interface RevueRemarque { document: string; severite: 'bloquant' | 'a_revoir' | 'conseil'; texte: string; source: { fiche: string; titre: string; date: string; url: string } | null }
+export interface RevueMessage {
+  n: number; role: 'redacteur' | 'banquier' | 'verificateur' | 'systeme' | 'resultat'; nom: string; tour: number; texte: string; etiquette: string; outils: string[]; remarques: RevueRemarque[]
+  diffs: { document: string; section: string; titre: string; avant: string; apres: string; morceaux: { op: '=' | '-' | '+'; t: string }[] }[]
+  controles: { ok: boolean; texte: string }[]; scores: { document: string; nom: string; avant: number; apres: number }[]
+}
+export interface RevueVue {
+  id: string; programme: string; etat: 'en_cours' | 'terminee' | 'arretee' | 'erreur'; decision: 'acceptee' | 'gardee' | 'modifiee' | null; mode: RevueMode; bascule: string; banquier: string
+  tour: number; tours_max: number; appels: number; secondes: number; plafond_appel_s: number; plafond_total_s: number; perimee: boolean; avertissements: string[]
+  reutilisables: { kind: string; label: string; text: string }[]; evenements: RevueMessage[]
+  resultat: { documents: { id: string; nom: string; sections: { id: string; titre: string; avant: string; apres: string }[] }[]; restants: RevueRemarque[]; changes: string[] } | null
 }
 export interface DossierView {
   verified: boolean; route: string | null; llm: boolean; demo: boolean; available: { id: string; name: string }[]; selected: string[]; known: string[]
