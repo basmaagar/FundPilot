@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import programmes, { type Programme } from 'virtual:programmes'
 import { post, toNumber, useView } from '../api'
 import type { GoalResult, GoalView, Mail, Preference, Question } from '../types'
-import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, Profile, Screen, readMad, Select, short, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
+import { Alert, Check, Checks, Expander, Filters, KindBadges, KindFilters, Loading, Md, nb, Profile, Screen, readMad, Select, short, Tabs, SourceLink, Text, Verdict, Where, type Shown } from '../ui'
 
 type L = (fr: string, en: string) => string
 type Send = (action: string, data?: Record<string, unknown>) => Promise<boolean>
@@ -45,7 +45,7 @@ export default function Goal() {
       <div className="lang" role="group" aria-label="Langue / Language">
         {(['fr', 'en'] as const).map((l) => <button key={l} aria-pressed={v.lang === l} onClick={() => send('lang', { value: l })}>{l.toUpperCase()}</button>)}
       </div>
-      {result && v.goal_label && <p className="muted">{L('Objectif : ', 'Goal: ')}{v.goal_label}{v.to_finance && ` - ${v.to_finance} ${L('à financer', 'to finance')}`}</p>}
+      {result && v.goal_label && <p className="muted">{L('Objectif : ', 'Goal: ')}{v.goal_label}{v.to_finance && ` - ${nb(v.to_finance)} ${L('à financer', 'to finance')}`}</p>}
       <div className={result ? '' : 'with-arch'}><div>
       {error && <Alert level="error">{error}</Alert>}
       {v.stage === 'goal' && <Choices {...part} title={L('À quoi sert l’argent ?', 'What is the money for?')} action="choose" two />}
@@ -207,7 +207,7 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
         <section className="card lead zellige">
           <p><strong>{r.lead.eligible ? L('Meilleure piste pour vous', 'Best fit for you') : L('Meilleure piste possible, une fois les points ouverts confirmés', 'Best possible fit, once the open points are confirmed')} ({crit})</strong></p>
           <h3>{r.lead.name}</h3>
-          <p>{r.lead.amount ? <>{L('Jusqu’à ', 'Up to ')}<strong>{r.lead.amount}</strong>{L(`, soit ${r.lead.share} % des ${r.lead.need} dont vous avez besoin`, `, covering ${r.lead.share}% of the ${r.lead.need} you need`)}</>
+          <p>{r.lead.amount ? <>{L('Jusqu’à ', 'Up to ')}<strong>{nb(r.lead.amount)}</strong>{L(`, soit ${r.lead.share} % des ${nb(r.lead.need)} dont vous avez besoin`, `, covering ${r.lead.share}% of the ${r.lead.need} you need`)}</>
             : L('Pas une somme forfaitaire : ', 'Not a lump sum: ') + r.lead.how}</p>
           {list(r.lead.reasons)}
         </section>
@@ -225,7 +225,7 @@ function Result({ L, send, busy, r, next }: Part & { r: GoalResult; next: () => 
               <p><Verdict value={status} en={en} /> <KindBadges types={x.types} en={en} /></p>
               <h3>{x.name}</h3>
               <dl>
-                <div><dt>{L('Peut apporter', 'Can bring')}</dt><dd>{x.amount}</dd></div>
+                <div><dt>{L('Peut apporter', 'Can bring')}</dt><dd>{nb(x.amount)}</dd></div>
                 <div><dt>{L('Coût', 'Cost')}</dt><dd>{x.cost}</dd></div>
                 <div><dt>Documents</dt><dd>{x.docs}</dd></div>
                 {x.credit && <div><dt>{L('Durée du crédit', 'Credit length')}</dt><dd>{x.duree ?? L('non précisée', 'not stated')}</dd></div>}

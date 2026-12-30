@@ -6,6 +6,7 @@ import threading
 import unittest
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
 
 from delivery import Delivery, DeliveryError, DeliveryServer
 from delivery import receipt as R
@@ -53,6 +54,10 @@ def post(url, body, secret=SECRET):
 
 class T(unittest.TestCase):
     def setUp(self):
+        env = mock.patch.dict(os.environ)                  # une autre suite a pu charger le .env : jamais le vrai n8n dans un test
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("FUNDPILOT_N8N_RECEIPT_URL", None)
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.n8n = FakeN8n()
         self.d = Delivery(webhook_url=self.n8n.base + "fundpilot-submit", secret=SECRET, out_dir=self.tmp.name)

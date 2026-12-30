@@ -87,9 +87,12 @@ export function Tabs({ tabs, label }: { tabs: { name: string; body: ReactNode }[
   )
 }
 
+/** Un montant ne se coupe pas entre deux lignes. Pour l'affichage seulement : jamais sur une valeur renvoyée au serveur. */
+export const nb = (text: string) => text.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(?:MAD|MDH)\b)/g, '$1\u00a0')
+
 /** Le peu de Markdown des textes de l'application : gras, italique, code, liens http(s). Jamais de HTML brut. */
 export function Md({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g)
+  const parts = nb(text).split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g)
   return (
     <>
       {parts.map((p, i) => {

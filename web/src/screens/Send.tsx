@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { call, post, useView } from '../api'
 import { mark, onStop } from '../runs'
 import type { Counter, Missing, PortalView, Run, Sent, Transmis } from '../types'
-import { Alert, Check, Expander, FilePick, Loading, Screen, Select, Text } from '../ui'
+import { Alert, Check, Expander, FilePick, Loading, nb, Screen, Select, Text } from '../ui'
 import Help from './Help'
 
 type Act = (fn: () => Promise<Counter>) => Promise<boolean>
@@ -161,7 +161,7 @@ function Review({ t, text, mail }: { t: Transmis | null; text: string; mail: str
   const list = t?.liste ?? []
   const pages = [...new Set(list.map((x) => x.page))]
   const pieces = list.filter((x) => x.nature === 'piece')
-  const value = (x: Sent) => (x.nature === 'case' || show ? x.valeur : <><span aria-hidden="true">••••••</span><span className="sr">valeur masquée</span></>)
+  const value = (x: Sent) => (x.nature === 'case' || show ? nb(x.valeur) : <><span aria-hidden="true">••••••</span><span className="sr">valeur masquée</span></>)
   return (
     <section className="review" aria-label="Ce qui sera transmis">
       <h4>Ce qui sera transmis au portail</h4>

@@ -81,6 +81,7 @@ class TestControle(unittest.TestCase):
             p.set_viewport_size({"width": width, "height": 850})
             self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), width)
             self.assertEqual(p.evaluate(mesures.COUPES, ".review, .stopbar"), [])      # ni mot coupé, ni nom de fichier tronqué
+            self.assertEqual(p.evaluate(mesures.MONTANTS, ".review table"), [])
             self.shot(f"c2-relecture-{width}")
         for i in range(liste.locator("tbody tr").count()):     # à 390 px : le libellé, puis la valeur dessous, sur toute la largeur
             libelle, valeur = (liste.locator("tbody tr").nth(i).locator(x).bounding_box() for x in ("th", "td:last-child"))

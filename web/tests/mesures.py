@@ -14,6 +14,10 @@ COUPES = """(ou) => [...document.querySelectorAll(ou)].flatMap((e) => {
   return mots
 })"""
 
+# les montants (« 1 600 000 ») dont les tranches de chiffres sont sur deux lignes
+MONTANTS = COUPES.replace("/[^\\s\\u00a0_.\\-\\/@]+/g", "/\\d{1,3}(?:\\s\\d{3})+(?!\\d)/g")
+assert MONTANTS != COUPES
+
 # défilé jusqu'en bas : la barre et le bas du pied de page
 BARRE = """() => { window.scrollTo(0, document.documentElement.scrollHeight)
   const b = document.querySelector('.stopbar').getBoundingClientRect(), f = document.querySelector('.foot').getBoundingClientRect()

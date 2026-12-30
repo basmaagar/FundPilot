@@ -1,7 +1,9 @@
 """Offline tests of the note to oneself (a fake n8n runs on localhost). Run:  python -m unittest delivery.test_note -v"""
 import json
+import os
 import tempfile
 import unittest
+from unittest import mock
 
 from delivery import Delivery, DeliveryError, DeliveryServer
 from delivery import note as N
@@ -10,6 +12,10 @@ from delivery.test_receipt import SECRET, TO, FakeN8n, post
 
 class T(unittest.TestCase):
     def setUp(self):
+        env = mock.patch.dict(os.environ)                  # une autre suite a pu charger le .env : jamais le vrai n8n dans un test
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("FUNDPILOT_N8N_RECEIPT_URL", None)
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.n8n = FakeN8n()
         self.d = Delivery(webhook_url=self.n8n.base + "fundpilot-submit", secret=SECRET, out_dir=self.tmp.name)

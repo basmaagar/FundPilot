@@ -87,6 +87,8 @@ class TestCorrections(unittest.TestCase):
               const b = [...e.querySelectorAll('.badge')].map((x) => x.getBoundingClientRect())
               return b.flatMap((x, i) => b.slice(i + 1).filter((y) => y.top >= x.bottom - 2 && y.top - x.bottom < 4).map((y) => y.top - x.bottom)) })""")
             self.assertEqual(serres, [])
+            self.assertGreater(len(re.findall(r"\d\s\d{3}\s\d{3}", p.locator("main").inner_text())), 3)
+            self.assertEqual(p.evaluate(mesures.MONTANTS, "main"), [], width)          # « 1 600 000 MAD » reste d'un seul tenant
 
 
 if __name__ == "__main__":

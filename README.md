@@ -63,7 +63,7 @@ $env:FUNDPILOT_UI_ORIGIN="http://127.0.0.1:5173"; Start-Process .venv\Scripts\py
 Le port de l'API se change avec `FUNDPILOT_API_PORT` (en développement, le relais de Vite attend 8000). Les clés restent dans `.env`, côté serveur. Les sessions vivent en mémoire : arrêter l'API efface tout.
 
 L'API n'écoute que 127.0.0.1. Elle refuse tout autre en-tête `Host`, toute autre origine que l'interface (`FUNDPILOT_UI_ORIGIN` n'autorise que Vite, en développement), n'accorde aucun partage CORS, et exige un jeton aléatoire par session pour écrire et pour suivre l'agent ou la caméra. Seule la page du téléphone écoute le réseau local (0.0.0.0, port 8765), et seulement tant qu'un lien est valable : 10 minutes, un seul téléphone, essais limités ; elle cesse d'écouter deux minutes après le dernier lien.
-L'interface Streamlit reste disponible en secours : `streamlit run app.py`. Écrans, API, écarts et défauts connus : [docs/REACT_MIGRATION.md](docs/REACT_MIGRATION.md).
+L'interface Streamlit reste disponible en secours : `streamlit run app.py`. Écrans, API, écarts et défauts connus : [docs/REACT_MIGRATION.md](docs/REACT_MIGRATION.md). Captures à 1280 et 390 px, données fictives : [docs/captures/](docs/captures/) (état précédent dans `avant/`).
 
 ## Structure du dépôt
 
